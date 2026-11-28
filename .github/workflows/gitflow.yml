@@ -1,0 +1,34 @@
+name: gitflow
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  gitflow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch name and merge direction
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          name='^(feature|bugfix|release|hotfix)/[A-Za-z0-9._-]+$'
+
+          [[ "$HEAD_REF" =~ $name ]] || fail "Branch '$HEAD_REF' must be feature/*, bugfix/*, release/* or hotfix/* (letters, digits, . _ - after the slash)."
+
+          case "$BASE_REF" in
+            main)
+              [[ "$HEAD_REF" =~ ^(release|hotfix)/ ]] || fail "Only release/* or hotfix/* can merge into main (got '$HEAD_REF')." ;;
+            develop)
+              [[ "$HEAD_REF" =~ ^(feature|bugfix|release|hotfix)/ ]] || fail "Only feature/*, bugfix/*, release/* or hotfix/* can merge into develop (got '$HEAD_REF')." ;;
+            release/*)
+              [[ "$HEAD_REF" =~ ^bugfix/ ]] || fail "Only bugfix/* can merge into a release branch (got '$HEAD_REF')." ;;
+            *)
+              fail "PRs should target main, develop or a release/* branch (got '$BASE_REF')." ;;
+          esac
+
+          echo "OK: $HEAD_REF -> $BASE_REF"

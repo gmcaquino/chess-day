@@ -1,0 +1,14 @@
+# AWS Amplify Hosting custom headers.
+# COOP + COEP make the page cross-origin isolated, which enables
+# SharedArrayBuffer so Stockfish WASM can run multi-threaded.
+customHeaders:
+  - pattern: '**/*'
+    headers:
+      - key: Cross-Origin-Opener-Policy
+        value: same-origin
+      - key: Cross-Origin-Embedder-Policy
+        value: require-corp
+      - key: Cross-Origin-Resource-Policy
+        value: same-origin
+      - key: X-Content-Type-Options
+        value: nosniff
