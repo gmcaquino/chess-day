@@ -1,0 +1,127 @@
+<script>
+  import { onMount } from 'svelte';
+  import { Chessground } from '@lichess-org/chessground';
+  import { Chess } from 'chess.js';
+  import RatingChange from './RatingChange.svelte';
+  import { legalDests } from './chess.js';
+  import { getEngine } from './engine.js';
+  import { scoreToCp } from './uci.js';
+  import { moveNote } from './moveNotes.js';
+  import { progress } from './progress.svelte.js';
+  import { movesText } from './openings.js';
+  import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition } from './quiz.js';
+
+  /** Best-reply quiz over the study list. Props: lines (study lines), openings (all lines) */
+  let { lines, openings } = $props();
+
+  let el;
+  let ground;
+  let question = $state(null);
+  let pos = $state(null);
+  let result = $state(null); // { played, grade, note, change }
+  let checking = $state(false);
+  const line = $derived(question ? lines.find((l) => l.id === question.lineId) : null);
+
+  async function engineLoss(fen, answerUci, playedUci) {
+    try {
+      const { lines: graded } = await getEngine().analyse(fen, { depth: 12, searchMoves: [answerUci, playedUci] });
+      const cp = new Map(graded.map((l) => [l.pv[0], scoreToCp(l.score)]));
+      if (!cp.has(answerUci) || !cp.has(playedUci)) return null;
+      return Math.max(0, cp.get(answerUci) - cp.get(playedUci));
+    } catch {
+      return null;
+    }
+  }
+
+  async function onMove(from, to) {
+    const chess = new Chess(pos.fen);
+    const m = chess.move({ from, to, promotion: 'q' });
+    ground.set({ movable: { color: undefined, dests: new Map() } });
+    const prefix = line.san.slice(0, question.ply);
+    const alternatives = bookAlternatives(openings, prefix);
+    let loss = null;
+    const played = m.from + m.to + (m.promotion || '');
+    if (m.san !== pos.answer.san && !alternatives.has(m.san)) {
+      checking = true;
+      loss = await engineLoss(pos.fen, pos.answer.uci, played);
+      checking = false;
+    }
+    const grade = gradeAnswer({ playedSan: m.san, answerSan: pos.answer.san, alternatives, engineLoss: loss });
+    const change = progress.record('openings', question, grade.score);
+    if (grade.kind !== 'book') {
+      ground.setAutoShapes([{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
+    }
+    result = { played: m.san, grade, change, note: moveNote(pos.fen, pos.answer.san) };
+  }
+
+  function load() {
+    result = null;
+    question = nextQuestion(lines, progress.save.solved);
+    if (!question) return;
+    const l = lines.find((x) => x.id === question.lineId);
+    pos = questionPosition(l, question.ply);
+    const c = new Chess(pos.fen);
+    ground?.setAutoShapes([]);
+    ground?.set({
+      fen: pos.fen,
+      orientation: question.side,
+      turnColor: question.side,
+      lastMove: pos.lastMove,
+      check: c.inCheck(),
+      movable: { color: question.side, dests: legalDests(c) },
+    });
+  }
+
+  onMount(() => {
+    ground = Chessground(el, {
+      coordinates: true,
+      movable: { free: false, showDests: true },
+      events: { move: onMove },
+    });
+    load();
+    return () => ground.destroy();
+  });
+</script>
+
+<div class="quiz">
+  {#if question && line}
+    <p class="prompt">
+      <strong>{line.name}</strong><br />
+      <span class="muted">{question.ply ? movesText(line.san.slice(0, question.ply)) : 'Starting position'}</span><br />
+      {question.side === 'white' ? 'White' : 'Black'} to move: play the next move of the line.
+    </p>
+  {/if}
+  <div class="board-wrap"><div class="board" bind:this={el}></div></div>
+  <div class="note" aria-live="polite">
+    {#if checking}
+      <p class="muted">Checking your move...</p>
+    {:else if result}
+      <p class:good={result.grade.kind === 'book'} class:ok={result.grade.kind === 'alternative' || result.grade.kind === 'sound'} class:bad={result.grade.kind === 'mistake'}>
+        You played {result.played}. {result.grade.verdict}
+      </p>
+      {#if result.grade.kind !== 'book'}<p>The line continues <strong>{pos.answer.san}</strong> (green arrow).</p>{/if}
+      <p>{pos.answer.san}: {result.note}</p>
+      <div class="row">
+        <RatingChange label="Openings" {...result.change} />
+        <button class="primary" onclick={load}>Next question</button>
+      </div>
+    {:else if question}
+      <p class="muted">Quiz rating {question.rating}. A known alternative earns partial credit.</p>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .quiz { max-width: 640px; margin: 0 auto; display: grid; gap: 10px; }
+  p { margin: 0; }
+  .prompt { line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .board-wrap { width: min(100%, 560px, 62dvh); margin: 0 auto; }
+  .board { width: 100%; aspect-ratio: 1; }
+  .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .good { color: #2e8b57; font-weight: 600; }
+  .ok { color: #b9770e; font-weight: 600; }
+  .bad { color: #c0392b; font-weight: 600; }
+</style>

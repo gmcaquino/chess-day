@@ -2,6 +2,7 @@
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
   import OpeningStudy from '../lib/OpeningStudy.svelte';
+  import OpeningQuiz from '../lib/OpeningQuiz.svelte';
   import { getOpenings, linesOfFamily, movesText, searchOpenings, toggleStudy } from '../lib/openings.js';
 
   let data = $state(null);
@@ -48,6 +49,7 @@
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected={tab === 'mine'} class:on={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; }}>My openings ({study.length})</button>
   <button role="tab" aria-selected={tab === 'browse'} class:on={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; }}>Browse</button>
+  <button role="tab" aria-selected={tab === 'quiz'} class:on={tab === 'quiz'} onclick={() => { tab = 'quiz'; studying = null; }}>Quiz</button>
 </div>
 
 {#if error}
@@ -56,6 +58,13 @@
   <p class="muted">Loading openings...</p>
 {:else if studying}
   <OpeningStudy line={studying} openings={data.openings} onclose={() => (studying = null)} />
+{:else if tab === 'quiz'}
+  {#if mine.length}
+    <OpeningQuiz lines={mine} openings={data.openings} />
+  {:else}
+    <p class="muted">Add openings to your study list first. The quiz asks for moves from the lines you study.</p>
+    <button onclick={() => (tab = 'browse')}>Browse openings</button>
+  {/if}
 {:else if tab === 'mine'}
   {#if mine.length}
     <ul class="lines">
