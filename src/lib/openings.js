@@ -1,0 +1,43 @@
+// Browsing and choosing openings (data from public/data/openings.json).
+import { loadOpenings } from './data/openings.js';
+
+let cached;
+/** Load the openings file once per session. */
+export function getOpenings() {
+  cached ||= loadOpenings().catch((e) => {
+    cached = undefined;
+    throw e;
+  });
+  return cached;
+}
+
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+
+/**
+ * Search lines by name, family, ECO code or moves ("e4 c5").
+ * Every word must match. Shorter lines (main lines) come first.
+ */
+export function searchOpenings(openings, query, limit = 50) {
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const hits = openings.filter((o) => {
+    const hay = norm(`${o.name} ${o.eco} ${o.san.join(' ')}`);
+    return words.every((w) => hay.includes(w));
+  });
+  return hits.sort((a, b) => a.san.length - b.san.length || a.name.localeCompare(b.name)).slice(0, limit);
+}
+
+/** All lines of a family, main lines first. */
+export function linesOfFamily(openings, family) {
+  return openings.filter((o) => o.family === family).sort((a, b) => a.san.length - b.san.length || a.name.localeCompare(b.name));
+}
+
+/** Toggle an opening id in a study list (returns a new array). */
+export function toggleStudy(list, id) {
+  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+}
+
+/** Moves as numbered text: "1. e4 c5 2. Nf3". */
+export function movesText(san) {
+  return san.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${m}` : m)).join(' ');
+}
