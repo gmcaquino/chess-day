@@ -8,6 +8,7 @@
   import { generateCandidates } from '../lib/candidates.js';
   import { brushFor, midgamePosition } from '../lib/midgame.js';
   import { explainCandidate } from '../lib/explain.js';
+  import { addMiss, dueReviews, review, reviewPuzzle, INTERVALS } from '../lib/reviews.js';
 
   let puzzle = $state(null);
   let position = $state(null);
@@ -16,8 +17,11 @@
   let hovered = $state(null);
   let change = $state(null);
   let status = $state('loading'); // loading | thinking | choose | answered | error
+  let mode = $state('rated'); // 'rated' | 'review'
+  let reviewNote = $state('');
 
   const rating = $derived(progress.save.ratings.midgame.rating);
+  const due = $derived(dueReviews(progress.save.midgame.reviews));
 
   const shapes = $derived.by(() => {
     const arrow = (c, brush) => ({ orig: c.uci.slice(0, 2), dest: c.uci.slice(2, 4), brush });
@@ -31,9 +35,11 @@
     picked = null;
     hovered = null;
     change = null;
+    reviewNote = '';
     candidates = [];
+    if (mode === 'review' && !due.length) mode = 'rated';
     try {
-      const p = await nextPuzzle('midgame', rating, progress.save.solved);
+      const p = mode === 'review' ? reviewPuzzle(due[0]) : await nextPuzzle('midgame', rating, progress.save.solved);
       if (!p) throw new Error('No puzzles');
       puzzle = p;
       position = midgamePosition(p);
@@ -49,7 +55,33 @@
     if (status !== 'choose') return;
     picked = c;
     status = 'answered';
+    if (mode === 'review') {
+      let left;
+      progress.update((s) => {
+        review(s.midgame.reviews, puzzle.id, c.best);
+        left = s.midgame.reviews.find((r) => r.id === puzzle.id);
+      });
+      reviewNote = !c.best
+        ? 'Missed again. It comes back tomorrow.'
+        : left
+          ? `Correct. Next review in ${INTERVALS[left.step]} days.`
+          : 'Correct. This position is now retired from your reviews.';
+      return;
+    }
     change = progress.record('midgame', puzzle, c.credit);
+    if (!c.best) progress.update((s) => {
+      addMiss(s.midgame.reviews, puzzle);
+    });
+  }
+
+  function startReviews() {
+    mode = 'review';
+    load();
+  }
+
+  function startRated() {
+    mode = 'rated';
+    load();
   }
 
   const verdict = (c) => (c.best ? 'Best move' : c.credit >= 0.5 ? 'Decent' : 'Mistake');
@@ -61,6 +93,17 @@
 <div class="head">
   <h1>Midgame</h1>
   <span class="rating">Rating {rating}</span>
+</div>
+<div class="modes">
+  {#if mode === 'review'}
+    <span class="mode-label">Review mode: {due.length} due. Reviews do not change your rating.</span>
+    <button onclick={startRated}>Back to rated</button>
+  {:else if due.length}
+    <span class="mode-label">{due.length} review{due.length === 1 ? '' : 's'} due</span>
+    <button onclick={startReviews}>Review now</button>
+  {:else}
+    <span class="mode-label muted">{progress.save.midgame.reviews.length ? `${progress.save.midgame.reviews.length} in your review queue, none due yet` : 'Missed positions come back here for review.'}</span>
+  {/if}
 </div>
 
 {#if status === 'error'}
@@ -116,9 +159,11 @@
   {/if}
 
   <div class="bar">
-    {#if change}
+    {#if reviewNote}
+      <span class="review-note">{reviewNote}</span>
+    {:else if change}
       <RatingChange label="Midgame" {...change} />
-      <span class="credit">{Math.round(picked.credit * 100)}% credit</span>
+      <span class="credit">{Math.round(picked.credit * 100)}% credit{picked.best ? '' : '. Added to your reviews.'}</span>
     {:else}
       <span class="muted">Position rated {puzzle.rating}</span>
     {/if}
@@ -144,6 +189,9 @@
   .choice.bad { border-color: #c0392b; }
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: 560px; margin: 12px auto 0; }
   .credit { color: var(--muted); }
+  .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 560px; margin: 0 auto 8px; flex-wrap: wrap; }
+  .mode-label { font-size: 0.9rem; }
+  .review-note { font-weight: 600; }
   .explain { list-style: none; padding: 0; max-width: 560px; margin: 12px auto 0; display: grid; gap: 8px; }
   .explain li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   .explain li.best { border-color: #2e8b57; }

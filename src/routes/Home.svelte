@@ -2,6 +2,7 @@
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
   import { SEED_SOURCES } from '../lib/rating.js';
+  import { dueReviews } from '../lib/reviews.js';
 
   const cards = [
     { route: 'openings', title: 'Openings', blurb: 'Walk through, drill and quiz the openings you pick.', icon: '♞' },
@@ -10,6 +11,7 @@
   ];
 
   const ratings = $derived(progress.save.ratings);
+  const reviewsDue = $derived(dueReviews(progress.save.midgame.reviews).length);
 
   function startOver() {
     if (confirm('Delete all your ratings and progress on this device?')) progress.reset();
@@ -28,7 +30,10 @@
           <span class="rating" title="Your {card.title} rating">{r.rating}</span>
         </span>
         <p>{card.blurb}</p>
-        <span class="games">{r.games ? `${r.games} played` : 'Not started'}</span>
+        <span class="games">
+          {r.games ? `${r.games} played` : 'Not started'}
+          {#if card.route === 'midgame' && reviewsDue}<span class="due"> · {reviewsDue} review{reviewsDue === 1 ? '' : 's'} due</span>{/if}
+        </span>
       </span>
     </a>
   {/each}
@@ -66,6 +71,7 @@
   .rating { font-weight: 700; font-size: 1.2rem; color: var(--accent); font-variant-numeric: tabular-nums; }
   p { margin: 0; color: var(--muted); }
   .games { font-size: 0.85rem; color: var(--muted); }
+  .due { color: var(--accent); font-weight: 600; }
   footer {
     display: flex;
     justify-content: space-between;
