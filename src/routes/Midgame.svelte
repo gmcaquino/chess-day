@@ -1,4 +1,5 @@
 <script>
+  import TrainLayout from '../lib/TrainLayout.svelte';
   import PositionBoard from '../lib/PositionBoard.svelte';
   import RatingChange from '../lib/RatingChange.svelte';
   import { href } from '../lib/router.js';
@@ -112,8 +113,14 @@
 {:else if !position}
   <p class="muted">Loading position...</p>
 {:else}
+  <TrainLayout>
+  {#snippet prompt()}
   <p class="task"><strong>{position.color === 'white' ? 'White' : 'Black'} to move.</strong> Which of these three is best?</p>
+  {/snippet}
+  {#snippet stage()}
   <PositionBoard fen={position.fen} orientation={position.color} lastMove={position.lastMove} {shapes} />
+  {/snippet}
+  {#snippet panel()}
 
   {#if status === 'thinking' || status === 'loading'}
     <p class="muted center">Preparing candidate moves...</p>
@@ -169,17 +176,19 @@
     {/if}
     <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'}</button>
   </div>
+  {/snippet}
+  </TrainLayout>
 {/if}
 
 <style>
-  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: 560px; margin: 8px auto 4px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--content); margin: 8px auto 4px; }
   h1 { margin: 0; }
   .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .task { max-width: 560px; margin: 0 auto 12px; }
+  .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
   .center { text-align: center; }
   .error { color: #c0392b; }
-  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 560px; margin: 12px auto 0; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: var(--content); margin: 12px auto 0; }
   .choice { display: grid; gap: 2px; justify-items: center; padding: 10px 6px; height: auto; min-height: 56px; }
   .san { font-size: 1.2rem; font-weight: 700; }
   .verdict { font-size: 0.8rem; color: var(--muted); }
@@ -187,12 +196,12 @@
   .choice.best { border-color: #2e8b57; background: color-mix(in srgb, #2e8b57 12%, var(--surface)); }
   .choice.ok { border-color: #d4a017; }
   .choice.bad { border-color: #c0392b; }
-  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: 560px; margin: 12px auto 0; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: var(--content); margin: 12px auto 0; }
   .credit { color: var(--muted); }
-  .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 560px; margin: 0 auto 8px; flex-wrap: wrap; }
+  .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: 0 auto 8px; flex-wrap: wrap; }
   .mode-label { font-size: 0.9rem; }
   .review-note { font-weight: 600; }
-  .explain { list-style: none; padding: 0; max-width: 560px; margin: 12px auto 0; display: grid; gap: 8px; }
+  .explain { list-style: none; padding: 0; max-width: var(--content); margin: 12px auto 0; display: grid; gap: 8px; }
   .explain li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   .explain li.best { border-color: #2e8b57; }
   .explain .row { display: flex; gap: 8px; align-items: baseline; }

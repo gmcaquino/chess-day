@@ -99,7 +99,7 @@
 {/if}
 
 <style>
-  .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 8px; }
   h1 { margin: 0; }
   h2 { margin: 8px auto; font-size: 1.15rem; }
