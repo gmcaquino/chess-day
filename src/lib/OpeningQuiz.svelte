@@ -112,11 +112,11 @@
 </div>
 
 <style>
-  .quiz { max-width: 640px; margin: 0 auto; display: grid; gap: 10px; }
+  .quiz { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; }
   p { margin: 0; }
   .prompt { line-height: 1.5; }
   .muted { color: var(--muted); }
-  .board-wrap { width: min(100%, 560px, 62dvh); margin: 0 auto; }
+  .board-wrap { width: var(--board-size); margin: 0 auto; }
   .board { width: 100%; aspect-ratio: 1; }
   .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }

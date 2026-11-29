@@ -40,17 +40,19 @@
   </li>
 {/snippet}
 
-<a href={href('home')}>&larr; Home</a>
+<a class="back-link" href={href('home')}>&larr; Home</a>
 <div class="head">
   <h1>Openings</h1>
   <span class="rating">Rating {progress.save.ratings.openings.rating}</span>
 </div>
 
+{#if !studying}
 <div class="tabs" role="tablist">
-  <button role="tab" aria-selected={tab === 'mine'} class:on={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; }}>My openings ({study.length})</button>
+  <button role="tab" aria-selected={tab === 'mine'} class:on={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; }}>My list ({study.length})</button>
   <button role="tab" aria-selected={tab === 'browse'} class:on={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; }}>Browse</button>
   <button role="tab" aria-selected={tab === 'quiz'} class:on={tab === 'quiz'} onclick={() => { tab = 'quiz'; studying = null; }}>Quiz</button>
 </div>
+{/if}
 
 {#if error}
   <p class="error">{error}</p>
@@ -97,7 +99,7 @@
 {/if}
 
 <style>
-  .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: 560px; margin-left: auto; margin-right: auto; }
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 8px; }
   h1 { margin: 0; }
   h2 { margin: 8px auto; font-size: 1.15rem; }

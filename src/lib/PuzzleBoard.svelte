@@ -111,7 +111,7 @@
 
 <style>
   .board-wrap {
-    width: min(100%, 560px, 70dvh);
+    width: var(--board-size);
     margin: 0 auto;
     border-radius: 4px;
     transition: box-shadow 0.2s;
