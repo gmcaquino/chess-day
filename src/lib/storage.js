@@ -15,6 +15,7 @@ export function defaultSave() {
     createdAt: new Date().toISOString(),
     onboarded: false,
     seedElo: null, // the official rating the player entered, if any
+    seedSource: null, // 'lichess' | 'chesscom' | 'fide' | 'uscf' | 'other'
     ratings: Object.fromEntries(AREAS.map((a) => [a, { rating: DEFAULT_RATING, games: 0, history: [] }])),
     openings: { studyList: [], progress: {} }, // progress: { [openingId]: { walkthroughs, drills, lastPracticed, bestStreak } }
     midgame: { reviews: [] }, // spaced-repetition queue: [{ id, due, interval, ease, reps }]
