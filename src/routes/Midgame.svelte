@@ -5,7 +5,7 @@
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
   import { nextPuzzle } from '../lib/pool.js';
-  import { getEngine } from '../lib/engine.js';
+  import { getEngine, EngineError } from '../lib/engine.js';
   import { generateCandidates } from '../lib/candidates.js';
   import { brushFor, midgamePosition } from '../lib/midgame.js';
   import { explainCandidate } from '../lib/explain.js';
@@ -20,6 +20,7 @@
   let status = $state('loading'); // loading | thinking | choose | answered | error
   let mode = $state('rated'); // 'rated' | 'review'
   let reviewNote = $state('');
+  let errorKind = $state('load'); // 'load' | 'engine'
 
   const rating = $derived(progress.save.ratings.midgame.rating);
   const due = $derived(dueReviews(progress.save.midgame.reviews));
@@ -47,7 +48,8 @@
       status = 'thinking';
       candidates = await generateCandidates(getEngine(), position.fen, position.best);
       status = 'choose';
-    } catch {
+    } catch (e) {
+      errorKind = e instanceof EngineError ? 'engine' : 'load';
       status = 'error';
     }
   }
@@ -108,7 +110,11 @@
 </div>
 
 {#if status === 'error'}
-  <p class="error">Could not load a position. Check your connection and try again.</p>
+  {#if errorKind === 'engine'}
+    <p class="error">The chess engine stopped responding on this browser. Try again, or reload the page.</p>
+  {:else}
+    <p class="error">Could not load a position. Check your connection and try again.</p>
+  {/if}
   <button onclick={load}>Try again</button>
 {:else if !position}
   <p class="muted">Loading position...</p>
