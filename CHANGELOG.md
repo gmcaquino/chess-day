@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Midgame no longer hangs on "Preparing candidate moves" on browsers where the faster multi-threaded engine fails to start. The engine now switches to its single-threaded version, and if it still stops responding the screen offers "Try again" instead of waiting forever.
+
 ## 0.1.0 (first release)
 
 - Onboarding: enter your rating from Lichess, Chess.com, FIDE, USCF or other; it seeds a separate rating for each training area.
