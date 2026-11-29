@@ -9,7 +9,9 @@ class Progress {
   /** Apply a change and persist it. `fn` may mutate the draft in place. */
   update(fn) {
     const draft = $state.snapshot(this.save);
-    const next = fn(draft) ?? draft;
+    const out = fn(draft);
+    // Only accept a returned value if it is a whole save; otherwise keep the mutated draft.
+    const next = out && typeof out === 'object' && !Array.isArray(out) && 'ratings' in out ? out : draft;
     this.save = next;
     writeSave(next);
   }
