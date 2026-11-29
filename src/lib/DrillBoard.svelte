@@ -80,6 +80,6 @@
 </div>
 
 <style>
-  .board-wrap { width: min(100%, 560px, 62dvh); margin: 0 auto; }
+  .board-wrap { width: var(--board-size); margin: 0 auto; }
   .board { width: 100%; aspect-ratio: 1; }
 </style>

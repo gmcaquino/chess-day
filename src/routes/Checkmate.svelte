@@ -12,7 +12,7 @@
   const stats = $derived(progress.save.checkmate.patternsSeen);
 </script>
 
-<a href={href('home')}>&larr; Home</a>
+<a class="back-link" href={href('home')}>&larr; Home</a>
 <div class="head">
   <h1>Checkmate</h1>
   <span class="rating">Rating {rating}</span>

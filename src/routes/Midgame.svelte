@@ -89,7 +89,7 @@
   load();
 </script>
 
-<a href={href('home')}>&larr; Home</a>
+<a class="back-link" href={href('home')}>&larr; Home</a>
 <div class="head">
   <h1>Midgame</h1>
   <span class="rating">Rating {rating}</span>

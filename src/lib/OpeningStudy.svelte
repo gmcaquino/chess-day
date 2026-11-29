@@ -69,7 +69,7 @@
 <svelte:window onkeydown={onkey} />
 
 <div class="study">
-  <button class="back" onclick={onclose}>&larr; My openings</button>
+  <button class="back" onclick={onclose}>&larr; My list</button>
   <h2>{line.name}</h2>
   <p class="muted">{line.eco} · {movesText(line.san)}</p>
 
@@ -141,7 +141,7 @@
 </div>
 
 <style>
-  .study { max-width: 640px; margin: 0 auto; display: grid; gap: 10px; }
+  .study { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; }
   h2 { margin: 4px 0 0; font-size: 1.2rem; }
   p { margin: 0; }
   .back { justify-self: start; }

@@ -31,7 +31,9 @@
   header {
     display: flex;
     align-items: center;
-    padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+    /* Line the brand up with the content column; respect notches. */
+    padding: max(4px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right), calc((100% - 928px) / 2)) 4px
+      max(16px, env(safe-area-inset-left), calc((100% - 928px) / 2));
     border-bottom: 1px solid var(--border);
     background: var(--surface);
   }
@@ -40,10 +42,13 @@
     font-size: 1.15rem;
     color: var(--text);
     text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   main {
     max-width: 960px;
     margin: 0 auto;
-    padding: 16px;
+    padding: 8px max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 </style>
