@@ -1,0 +1,54 @@
+<script>
+  import { parseHash, href } from './lib/router.js';
+  import Home from './routes/Home.svelte';
+  import Openings from './routes/Openings.svelte';
+  import Midgame from './routes/Midgame.svelte';
+  import Checkmate from './routes/Checkmate.svelte';
+  import Onboarding from './routes/Onboarding.svelte';
+  import { progress } from './lib/progress.svelte.js';
+
+  const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate };
+
+  let route = $state(parseHash(location.hash));
+  const View = $derived(views[route]);
+</script>
+
+<svelte:window onhashchange={() => (route = parseHash(location.hash))} />
+
+<header>
+  <a class="brand" href={href('home')}>Chess Day</a>
+</header>
+
+<main>
+  {#if progress.save.onboarded}
+    <View />
+  {:else}
+    <Onboarding />
+  {/if}
+</main>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    /* Line the brand up with the content column; respect notches. */
+    padding: max(4px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right), calc((100% - 928px) / 2)) 4px
+      max(16px, env(safe-area-inset-left), calc((100% - 928px) / 2));
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--text);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 8px max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+</style>

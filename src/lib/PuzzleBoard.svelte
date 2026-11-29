@@ -1,0 +1,122 @@
+<script>
+  import { onMount } from 'svelte';
+  import { Chessground } from '@lichess-org/chessground';
+  import { PuzzleSession } from './puzzle.js';
+  import { legalDests } from './chess.js';
+
+  /**
+   * Plays one Lichess-style puzzle.
+   * Props:
+   *   puzzle   { id, fen, moves, rating, themes }
+   *   onfinish called once with { solved: boolean, mistakes }
+   *            (solved = found every move without a mistake)
+   * Exposes: hint(), giveUp()
+   */
+  let { puzzle, onfinish = () => {} } = $props();
+
+  let el;
+  let ground;
+  let session;
+  let status = $state('loading'); // 'loading' | 'play' | 'wrong' | 'correct' | 'solved' | 'failed'
+  let finished = false;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function sync(movable = true) {
+    const chess = session.chess;
+    ground.set({
+      fen: chess.fen(),
+      turnColor: chess.turn() === 'w' ? 'white' : 'black',
+      lastMove: session.lastMove,
+      check: chess.inCheck(),
+      movable: { color: movable && !session.done ? session.color : undefined, dests: movable ? legalDests(chess) : new Map() },
+    });
+  }
+
+  function finish(solved) {
+    if (finished) return;
+    finished = true;
+    onfinish({ solved, mistakes: session.mistakes });
+  }
+
+  async function onUserMove(from, to) {
+    const r = session.tryMove(from, to);
+    if (r.result === 'illegal') return sync();
+    if (r.result === 'wrong') {
+      status = 'wrong';
+      sync(false);
+      await wait(500);
+      sync();
+      // A first mistake means the puzzle counts as failed, but the player can keep trying.
+      finish(false);
+      return;
+    }
+    sync(false);
+    if (r.result === 'solved') {
+      if (r.reply) {
+        await wait(300);
+        sync(false);
+      }
+      status = 'solved';
+      finish(session.mistakes === 0);
+      return;
+    }
+    status = 'correct';
+    await wait(400); // let the player see their move before the reply lands
+    sync();
+  }
+
+  onMount(() => {
+    session = new PuzzleSession(puzzle);
+    ground = Chessground(el, {
+      fen: puzzle.fen,
+      orientation: session.color,
+      coordinates: true,
+      movable: { free: false, showDests: true },
+      draggable: { showGhost: true },
+      events: { move: (from, to) => onUserMove(from, to) },
+    });
+    // Show the starting position, then animate the opponent's setup move.
+    setTimeout(() => {
+      sync();
+      status = 'play';
+    }, 350);
+    return () => ground.destroy();
+  });
+
+  export function hint() {
+    const h = session?.hint();
+    if (h) ground.setShapes([{ orig: h[0], brush: 'green' }]);
+  }
+
+  export function giveUp() {
+    if (!session || session.done) return;
+    session.mistakes++;
+    finish(false);
+    const moves = session.revealAll();
+    status = 'failed';
+    ground.setShapes([]);
+    sync(false);
+    return moves;
+  }
+
+  export function getStatus() {
+    return status;
+  }
+</script>
+
+<div class="board-wrap" data-status={status}>
+  <div class="board" bind:this={el}></div>
+</div>
+
+<style>
+  .board-wrap {
+    width: var(--board-size);
+    margin: 0 auto;
+    border-radius: 4px;
+    transition: box-shadow 0.2s;
+  }
+  .board-wrap[data-status='wrong'] { box-shadow: 0 0 0 4px #c0392b; }
+  .board-wrap[data-status='solved'] { box-shadow: 0 0 0 4px #2e8b57; }
+  .board { width: 100%; aspect-ratio: 1; }
+</style>

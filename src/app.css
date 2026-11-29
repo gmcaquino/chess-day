@@ -1,0 +1,86 @@
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --text: #22211f;
+  --muted: #6b6862;
+  --accent: #7a4fd1;
+  --border: #e2dfd8;
+  --radius: 12px;
+  /* Board size: fill the column on phones, leave room for the controls on short screens. */
+  --board-size: min(100%, 560px, max(280px, 100dvh - 290px));
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1b20;
+    --surface: #2b2a33;
+    --text: #f2f0eb;
+    --muted: #a7a39b;
+    --accent: #a98bf0;
+    --border: #3d3b45;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: var(--accent); }
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Back link at the top of each card screen: a full-size touch target in the content column. */
+.back-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Chessground's base styles hang the coordinates outside the board, which
+   causes sideways scrolling on phones. Keep them inside the edge squares. */
+.cg-wrap coords.ranks {
+  left: auto;
+  right: 2px;
+  top: 0;
+  width: auto;
+}
+.cg-wrap coords.ranks coord {
+  transform: none;
+  padding-top: 2px;
+}
+.cg-wrap coords.files {
+  left: 0;
+  bottom: 0;
+  height: auto;
+}
+.cg-wrap coords.files coord {
+  text-align: left;
+  padding-left: 3px;
+}
+.cg-wrap coords {
+  font-size: clamp(9px, 1.6vw, 11px);
+  font-weight: 600;
+}
+
+/* Boards: no page zoom or scroll while dragging a piece. */
+cg-board { touch-action: none; }
