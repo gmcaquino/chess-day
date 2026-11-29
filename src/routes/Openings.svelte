@@ -1,6 +1,7 @@
 <script>
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
+  import OpeningStudy from '../lib/OpeningStudy.svelte';
   import { getOpenings, linesOfFamily, movesText, searchOpenings, toggleStudy } from '../lib/openings.js';
 
   let data = $state(null);
@@ -8,6 +9,7 @@
   let tab = $state(progress.save.openings.studyList.length ? 'mine' : 'browse');
   let query = $state('');
   let family = $state(null);
+  let studying = $state(null);
 
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
 
@@ -24,12 +26,13 @@
   }
 </script>
 
-{#snippet line(o)}
+{#snippet line(o, practise = false)}
   <li class="line">
     <div class="info">
       <span class="name">{o.name}</span>
       <span class="moves">{o.eco} · {movesText(o.san)}</span>
     </div>
+    {#if practise}<button class="practise" onclick={() => (studying = o)}>Practise</button>{/if}
     <button class="toggle" class:added={study.includes(o.id)} onclick={() => toggle(o.id)} aria-pressed={study.includes(o.id)}>
       {study.includes(o.id) ? 'Added' : 'Add'}
     </button>
@@ -43,18 +46,20 @@
 </div>
 
 <div class="tabs" role="tablist">
-  <button role="tab" aria-selected={tab === 'mine'} class:on={tab === 'mine'} onclick={() => (tab = 'mine')}>My openings ({study.length})</button>
-  <button role="tab" aria-selected={tab === 'browse'} class:on={tab === 'browse'} onclick={() => (tab = 'browse')}>Browse</button>
+  <button role="tab" aria-selected={tab === 'mine'} class:on={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; }}>My openings ({study.length})</button>
+  <button role="tab" aria-selected={tab === 'browse'} class:on={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; }}>Browse</button>
 </div>
 
 {#if error}
   <p class="error">{error}</p>
 {:else if !data}
   <p class="muted">Loading openings...</p>
+{:else if studying}
+  <OpeningStudy line={studying} openings={data.openings} onclose={() => (studying = null)} />
 {:else if tab === 'mine'}
   {#if mine.length}
     <ul class="lines">
-      {#each mine as o (o.id)}{@render line(o)}{/each}
+      {#each mine as o (o.id)}{@render line(o, true)}{/each}
     </ul>
   {:else}
     <p class="muted">Your study list is empty. Browse openings and add the ones you play.</p>
@@ -112,6 +117,7 @@
   .info { display: grid; gap: 2px; flex: 1; min-width: 0; }
   .name { font-weight: 600; }
   .moves { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+  .practise { flex-shrink: 0; background: var(--accent); border-color: var(--accent); color: #fff; }
   .toggle { flex-shrink: 0; min-width: 80px; }
   .toggle.added { background: var(--accent); border-color: var(--accent); color: #fff; }
   .families { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }

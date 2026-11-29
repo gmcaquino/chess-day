@@ -1,0 +1,85 @@
+<script>
+  import { onMount } from 'svelte';
+  import { Chessground } from '@lichess-org/chessground';
+  import { LineDrill } from './drill.js';
+  import { legalDests } from './chess.js';
+
+  /**
+   * Memory drill for one opening line: the player plays their side from memory.
+   * Props: line { san }, color 'white' | 'black', onfinish({ mistakes })
+   * Calls onstatus({ ply, status, expected }) after every step so the parent can show feedback.
+   */
+  let { line, color = 'white', onfinish = () => {}, onstatus = () => {} } = $props();
+
+  let el;
+  let ground;
+  let drill;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function sync(movable = true) {
+    const c = drill.chess;
+    ground.set({
+      fen: c.fen(),
+      turnColor: c.turn() === 'w' ? 'white' : 'black',
+      lastMove: drill.lastMove ?? undefined,
+      check: c.inCheck(),
+      movable: { color: movable && drill.playerTurn ? color : undefined, dests: movable ? legalDests(c) : new Map() },
+    });
+  }
+
+  async function opponent() {
+    while (!drill.done && !drill.playerTurn) {
+      await wait(350);
+      drill.advance();
+      sync(false);
+    }
+    if (drill.done) {
+      sync(false);
+      onstatus({ ply: drill.ply, status: 'done' });
+      onfinish({ mistakes: drill.mistakes });
+    } else {
+      sync();
+      onstatus({ ply: drill.ply, status: 'your-move' });
+    }
+  }
+
+  async function onMove(from, to) {
+    const r = drill.tryMove(from, to);
+    if (r.result === 'illegal') return sync();
+    if (r.result === 'wrong') {
+      const sq = drill.expectedSquares();
+      onstatus({ ply: drill.ply, status: 'wrong', expected: r.expected });
+      sync(false);
+      ground.setAutoShapes([{ orig: sq[0], dest: sq[1], brush: 'green' }]);
+      await wait(1400);
+      ground.setAutoShapes([]);
+      drill.playExpected();
+    } else {
+      onstatus({ ply: drill.ply, status: 'correct' });
+    }
+    sync(false);
+    await opponent();
+  }
+
+  onMount(() => {
+    drill = new LineDrill(line, color);
+    ground = Chessground(el, {
+      orientation: color,
+      coordinates: true,
+      movable: { free: false, showDests: true },
+      events: { move: onMove },
+    });
+    sync(false);
+    opponent();
+    return () => ground.destroy();
+  });
+</script>
+
+<div class="board-wrap">
+  <div class="board" bind:this={el}></div>
+</div>
+
+<style>
+  .board-wrap { width: min(100%, 560px, 62dvh); margin: 0 auto; }
+  .board { width: 100%; aspect-ratio: 1; }
+</style>
