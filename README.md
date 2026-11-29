@@ -21,6 +21,8 @@ Work happens on short-lived branches and reaches `main` only through a release o
 
 GPL-3.0. See [LICENSE](LICENSE). chessground is GPL-3.0, so this project is too.
 
+The pieces and the knight in the app icon are the cburnett set by Colin M.L. Burnett (CC BY-SA 3.0 / GPL), as shipped with chessground.
+
 ## Run locally
 
 Requires Node 20 or newer.
@@ -32,5 +34,9 @@ npm test         # unit tests
 npm run build    # static site in dist/
 npm run preview  # serve dist/ with the same COOP/COEP headers as production
 ```
+
+## Install on a phone
+
+On iPhone, open the site in Safari, tap Share, then **Add to Home Screen**. On Android or desktop Chrome, use **Install app**. The installed app opens full screen, and screens and puzzles you have already loaded work offline (`public/sw.js`).
 
 Routes are hash based (`#/openings`, `#/midgame`, `#/checkmate`), so the static build needs no server rewrites.

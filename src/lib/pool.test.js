@@ -11,3 +11,11 @@ describe('mateSetFor', () => {
     expect(mateSetFor(2500, () => 0.1)).toBe('mate3');
   });
 });
+
+import { mateSetsFor } from './pool.js';
+describe('mateSetsFor', () => {
+  it('puts the chosen set first, then the nearest lengths', () => {
+    expect(mateSetsFor(800)).toEqual(['mate1', 'mate2', 'mate3', 'mate4']);
+    expect(mateSetsFor(1400, () => 0.9)).toEqual(['mate3', 'mate2', 'mate4', 'mate1']);
+  });
+});

@@ -2,7 +2,7 @@
   import MateTrainer from '../lib/MateTrainer.svelte';
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
-  import { mateSetFor } from '../lib/pool.js';
+  import { mateSetsFor } from '../lib/pool.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
 
   let tab = $state('rated'); // 'rated' | 'patterns'
@@ -24,7 +24,7 @@
 </div>
 
 {#if tab === 'rated'}
-  <MateTrainer chooseSet={(r) => mateSetFor(r)} />
+  <MateTrainer chooseSet={(r) => mateSetsFor(r)} />
 {:else if pattern}
   <button class="back" onclick={() => (pattern = null)}>&larr; All patterns</button>
   <section class="lesson">
