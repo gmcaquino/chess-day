@@ -2,6 +2,7 @@
   import { Chess } from 'chess.js';
   import PositionBoard from './PositionBoard.svelte';
   import DrillBoard from './DrillBoard.svelte';
+  import TrainLayout from './TrainLayout.svelte';
   import { progress } from './progress.svelte.js';
   import { recordStudy } from './drill.js';
   import { moveNote, namesAlong, studySide } from './moveNotes.js';
@@ -17,6 +18,7 @@
   let drillStatus = $state(null);
   let drillResult = $state(null);
   let walkLogged = false;
+  let studyEl;
 
   // Positions, last moves and notes for each ply of the line.
   const steps = $derived.by(() => {
@@ -54,6 +56,9 @@
     drillStatus = null;
     drillResult = null;
     drillKey++;
+    // Starting from the button under the walkthrough can leave the board scrolled out of view.
+    const top = studyEl?.getBoundingClientRect().top ?? 0;
+    if (top < 0) studyEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   function finishDrill({ mistakes }) {
@@ -68,18 +73,27 @@
 
 <svelte:window onkeydown={onkey} />
 
-<div class="study">
+<div class="study" bind:this={studyEl}>
   <button class="back" onclick={onclose}>&larr; My list</button>
-  <h2>{line.name}</h2>
-  <p class="muted">{line.eco} · {movesText(line.san)}</p>
 
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected={mode === 'walk'} class:on={mode === 'walk'} onclick={() => (mode = 'walk')}>Walkthrough</button>
-    <button role="tab" aria-selected={mode === 'drill'} class:on={mode === 'drill'} onclick={startDrill}>Memory drill</button>
+  {#snippet heading()}
+  <div class="heading">
+    <h2>{line.name}</h2>
+    <p class="muted">{line.eco} · {movesText(line.san)}</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected={mode === 'walk'} class:on={mode === 'walk'} onclick={() => (mode = 'walk')}>Walkthrough</button>
+      <button role="tab" aria-selected={mode === 'drill'} class:on={mode === 'drill'} onclick={startDrill}>Memory drill</button>
+    </div>
   </div>
+  {/snippet}
 
   {#if mode === 'walk'}
+    <TrainLayout>
+    {#snippet prompt()}{@render heading()}{/snippet}
+    {#snippet stage()}
     <PositionBoard fen={step.fen} lastMove={step.lastMove} orientation={side} />
+    {/snippet}
+    {#snippet panel()}
     <div class="controls">
       <button onclick={() => go(0)} disabled={ply === 0} aria-label="Start">&laquo;</button>
       <button onclick={() => go(ply - 1)} disabled={ply === 0}>&lsaquo; Back</button>
@@ -98,15 +112,24 @@
         <button class="primary" onclick={startDrill}>Start the memory drill</button>
       {/if}
     </div>
+    {/snippet}
+    </TrainLayout>
   {:else}
-    <div class="side">
+    <TrainLayout>
+    {#snippet prompt()}
+    {@render heading()}
+    <div class="side-pick">
       Play as
       <button class:on={side === 'white'} onclick={() => { side = 'white'; startDrill(); }}>White</button>
       <button class:on={side === 'black'} onclick={() => { side = 'black'; startDrill(); }}>Black</button>
     </div>
+    {/snippet}
+    {#snippet stage()}
     {#key drillKey}
       <DrillBoard {line} color={side} onfinish={finishDrill} onstatus={(s) => (drillStatus = s)} />
     {/key}
+    {/snippet}
+    {#snippet panel()}
     <div class="note" aria-live="polite">
       {#if drillResult}
         {#if drillResult.length === 0}
@@ -131,6 +154,8 @@
         <p>Play your side of the line from memory. Your opponent's moves are played for you.</p>
       {/if}
     </div>
+    {/snippet}
+    </TrainLayout>
   {/if}
 
   {#if record}
@@ -141,13 +166,14 @@
 </div>
 
 <style>
-  .study { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; }
+  .study { max-width: var(--content); margin: 0 auto; display: grid; gap: 10px; }
+  .heading { display: grid; gap: 10px; margin-bottom: 10px; }
   h2 { margin: 4px 0 0; font-size: 1.2rem; }
   p { margin: 0; }
   .back { justify-self: start; }
   .muted { color: var(--muted); }
   .small { font-size: 0.85rem; }
-  .tabs, .controls, .row, .side { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tabs, .controls, .row, .side-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .tabs button { flex: 1; }
   .on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .controls { justify-content: center; }

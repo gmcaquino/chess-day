@@ -3,6 +3,7 @@
   import { Chessground } from '@lichess-org/chessground';
   import { Chess } from 'chess.js';
   import RatingChange from './RatingChange.svelte';
+  import TrainLayout from './TrainLayout.svelte';
   import { legalDests } from './chess.js';
   import { getEngine } from './engine.js';
   import { scoreToCp } from './uci.js';
@@ -84,6 +85,8 @@
 </script>
 
 <div class="quiz">
+  <TrainLayout>
+  {#snippet prompt()}
   {#if question && line}
     <p class="prompt">
       <strong>{line.name}</strong><br />
@@ -91,7 +94,11 @@
       {question.side === 'white' ? 'White' : 'Black'} to move: play the next move of the line.
     </p>
   {/if}
+  {/snippet}
+  {#snippet stage()}
   <div class="board-wrap"><div class="board" bind:this={el}></div></div>
+  {/snippet}
+  {#snippet panel()}
   <div class="note" aria-live="polite">
     {#if checking}
       <p class="muted">Checking your move...</p>
@@ -109,10 +116,12 @@
       <p class="muted">Quiz rating {question.rating}. A known alternative earns partial credit.</p>
     {/if}
   </div>
+  {/snippet}
+  </TrainLayout>
 </div>
 
 <style>
-  .quiz { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; }
+  .quiz { max-width: var(--content); margin: 0 auto; display: grid; gap: 10px; }
   p { margin: 0; }
   .prompt { line-height: 1.5; }
   .muted { color: var(--muted); }
