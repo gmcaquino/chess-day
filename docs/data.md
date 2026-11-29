@@ -43,3 +43,7 @@ Defined in `scripts/puzzle-sets.mjs`, from the Lichess theme tags:
 | `pattern-<theme>` | One set per named mating pattern (back-rank, smothered, Anastasia's, Arabian, Boden's and more; see `src/lib/data/patterns.js`) | 30 |
 
 A puzzle can be in several sets, for example `mate1` and `pattern-backRankMate`.
+
+## engine/
+
+Stockfish 19 lite builds (GPL-3.0) from the `stockfish` npm package, copied unmodified into `public/engine/`. See `public/engine/README.md`. `src/lib/engine.js` loads the multi-threaded build when the page is cross-origin isolated and the single-threaded build otherwise.
