@@ -46,6 +46,10 @@
     return () => ground.destroy();
   });
 
+  export function getFen() {
+    return chess.fen();
+  }
+
   export function reset() {
     chess.reset();
     sync();
