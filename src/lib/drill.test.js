@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { LineDrill, recordStudy } from './drill.js';
+import { moveNote, namesAlong, studySide } from './moveNotes.js';
+
+const italian = { san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], family: 'Italian Game' };
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+describe('LineDrill', () => {
+  it('plays White: player moves, opponent replies automatically', () => {
+    const d = new LineDrill(italian, 'white');
+    expect(d.autoPlay()).toEqual([]);
+    expect(d.tryMove('e2', 'e4').result).toBe('correct');
+    expect(d.autoPlay().map((m) => m.san)).toEqual(['e5']);
+    expect(d.tryMove('d2', 'd4')).toEqual({ result: 'wrong', expected: 'Nf3' });
+    expect(d.expectedSquares()).toEqual(['g1', 'f3']);
+    d.playExpected();
+    d.autoPlay();
+    expect(d.tryMove('f1', 'c4').result).toBe('correct');
+    expect(d.done).toBe(true);
+    expect(d.mistakes).toEqual([{ ply: 2, expected: 'Nf3', played: 'd4' }]);
+  });
+
+  it('plays Black: White moves first automatically', () => {
+    const d = new LineDrill(italian, 'black');
+    expect(d.autoPlay().map((m) => m.san)).toEqual(['e4']);
+    expect(d.playerTurn).toBe(true);
+    expect(d.tryMove('a2', 'a5').result).toBe('illegal');
+  });
+});
+
+describe('recordStudy', () => {
+  it('counts walkthroughs, drills and perfect drills', () => {
+    const map = {};
+    recordStudy(map, 7, 'walkthrough', 0, 1);
+    recordStudy(map, 7, 'drill', 0, 2);
+    recordStudy(map, 7, 'drill', 2, 3);
+    expect(map[7]).toEqual({ walkthroughs: 1, drills: 2, perfectDrills: 1, lastPracticed: 3 });
+  });
+});
+
+describe('move notes', () => {
+  it('describes common opening ideas', () => {
+    expect(moveNote(START, 'e4')).toMatch(/centre on e4/);
+    expect(moveNote(START, 'Nf3')).toMatch(/Develops the knight and eyes the centre \(d4, e5\)/);
+    expect(moveNote(START, 'c4')).toMatch(/from the side/);
+    expect(moveNote(START, 'g3')).toMatch(/fianchetto/);
+    expect(moveNote('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', 'O-O')).toMatch(/Castles kingside/);
+    expect(moveNote('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'exd5')).toMatch(/Captures the pawn on d5, which can be taken back/);
+  });
+
+  it('names positions along a line', () => {
+    const openings = [{ san: ['e4', 'e5'], name: "King's Pawn Game" }, { san: italian.san, name: 'Italian Game' }];
+    expect(namesAlong(italian, openings)).toEqual([null, "King's Pawn Game", null, null, 'Italian Game']);
+  });
+
+  it('picks a side to study from', () => {
+    expect(studySide({ family: 'Sicilian Defense' })).toBe('black');
+    expect(studySide({ family: 'Italian Game' })).toBe('white');
+  });
+});
