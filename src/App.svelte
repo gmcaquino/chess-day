@@ -4,6 +4,8 @@
   import Openings from './routes/Openings.svelte';
   import Midgame from './routes/Midgame.svelte';
   import Checkmate from './routes/Checkmate.svelte';
+  import Onboarding from './routes/Onboarding.svelte';
+  import { progress } from './lib/progress.svelte.js';
 
   const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate };
 
@@ -18,7 +20,11 @@
 </header>
 
 <main>
-  <View />
+  {#if progress.save.onboarded}
+    <View />
+  {:else}
+    <Onboarding />
+  {/if}
 </main>
 
 <style>
