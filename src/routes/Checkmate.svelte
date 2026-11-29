@@ -1,43 +1,15 @@
 <script>
-  import PuzzleBoard from '../lib/PuzzleBoard.svelte';
-  import RatingChange from '../lib/RatingChange.svelte';
+  import MateTrainer from '../lib/MateTrainer.svelte';
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
-  import { mateSetFor, nextPuzzle } from '../lib/pool.js';
-  import { mateLength } from '../lib/data/patterns.js';
+  import { mateSetFor } from '../lib/pool.js';
+  import { MATING_PATTERNS } from '../lib/data/patterns.js';
 
-  let puzzle = $state(null);
-  let board;
-  let change = $state(null);
-  let outcome = $state(null); // null | 'solved' | 'failed'
-  let error = $state('');
-  let key = $state(0);
+  let tab = $state('rated'); // 'rated' | 'patterns'
+  let pattern = $state(null); // selected pattern when practising one
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
-  const mateIn = $derived(puzzle ? mateLength(puzzle.themes) : null);
-
-  async function load() {
-    change = null;
-    outcome = null;
-    error = '';
-    puzzle = null;
-    try {
-      const set = mateSetFor(rating);
-      const p = await nextPuzzle(set, rating, progress.save.solved);
-      if (!p) throw new Error('No puzzles found');
-      puzzle = p;
-      key++;
-    } catch (e) {
-      error = 'Could not load a puzzle. Check your connection and try again.';
-    }
-  }
-
-  function finished({ solved }) {
-    outcome = solved ? 'solved' : 'failed';
-    change = progress.record('checkmate', puzzle, solved ? 1 : 0);
-  }
-
-  load();
+  const stats = $derived(progress.save.checkmate.patternsSeen);
 </script>
 
 <a href={href('home')}>&larr; Home</a>
@@ -46,60 +18,61 @@
   <span class="rating">Rating {rating}</span>
 </div>
 
-{#if error}
-  <p class="error">{error}</p>
-  <button onclick={load}>Try again</button>
-{:else if !puzzle}
-  <p class="muted">Loading puzzle...</p>
-{:else}
-  <p class="task">
-    <strong>{puzzle.fen.split(' ')[1] === 'w' ? 'Black' : 'White'} to move</strong>:
-    find mate in {mateIn}.
-  </p>
-  {#key key}
-    <PuzzleBoard bind:this={board} {puzzle} onfinish={finished} />
-  {/key}
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected={tab === 'rated'} class:on={tab === 'rated'} onclick={() => { tab = 'rated'; pattern = null; }}>Rated puzzles</button>
+  <button role="tab" aria-selected={tab === 'patterns'} class:on={tab === 'patterns'} onclick={() => { tab = 'patterns'; pattern = null; }}>Mating patterns</button>
+</div>
 
-  <div class="bar">
-    {#if change}
-      <RatingChange label="Checkmate" {...change} />
-    {:else}
-      <span class="muted">Puzzle rated {puzzle.rating}</span>
-    {/if}
-    <span class="actions">
-      {#if !outcome}
-        <button onclick={() => board.hint()}>Hint</button>
-        <button onclick={() => board.giveUp()}>Show solution</button>
-      {/if}
-      <button class:primary={outcome} onclick={load}>{outcome ? 'Next puzzle' : 'Skip'}</button>
-    </span>
-  </div>
-  {#if outcome === 'solved'}
-    <p class="result good">Checkmate! Well found.</p>
-  {:else if outcome === 'failed'}
-    <p class="result bad">Not this time. Play through the solution on the board, then try the next one.</p>
-  {/if}
+{#if tab === 'rated'}
+  <MateTrainer chooseSet={(r) => mateSetFor(r)} />
+{:else if pattern}
+  <button class="back" onclick={() => (pattern = null)}>&larr; All patterns</button>
+  <section class="lesson">
+    <h2>{pattern.name}</h2>
+    <p>{pattern.idea}</p>
+    <p class="muted">Practise it below. These puzzles all end in a {pattern.name.toLowerCase()} and count toward your Checkmate rating.</p>
+  </section>
+  {#key pattern.theme}
+    <MateTrainer chooseSet={() => `pattern-${pattern.theme}`} />
+  {/key}
+{:else}
+  <p class="muted intro">Learn the classic mating nets, then practise each one with real puzzles near your rating.</p>
+  <ul class="patterns">
+    {#each MATING_PATTERNS as p (p.theme)}
+      {@const s = stats[p.theme]}
+      <li>
+        <button onclick={() => (pattern = p)}>
+          <span class="name">{p.name}</span>
+          <span class="idea">{p.idea}</span>
+          <span class="stat">{s ? `${s.solved} solved, ${s.failed} missed` : 'Not practised yet'}</span>
+        </button>
+      </li>
+    {/each}
+  </ul>
 {/if}
 
 <style>
-  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: 560px; margin: 8px auto 4px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: 560px; margin: 8px auto 8px; }
   h1 { margin: 0; }
   .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .task { max-width: 560px; margin: 0 auto 12px; }
+  .tabs { display: flex; gap: 8px; max-width: 560px; margin: 0 auto 12px; }
+  .tabs button { flex: 1; }
+  .tabs .on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .muted { color: var(--muted); }
-  .error { color: #c0392b; }
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    max-width: 560px;
-    margin: 12px auto 0;
+  .intro, .lesson, .back { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .back { display: block; margin-bottom: 8px; }
+  .lesson h2 { margin: 4px 0; }
+  .lesson p { margin: 6px 0; line-height: 1.5; }
+  .patterns { list-style: none; padding: 0; max-width: 560px; margin: 0 auto; display: grid; gap: 8px; }
+  .patterns button {
+    width: 100%;
+    display: grid;
+    gap: 4px;
+    text-align: left;
+    padding: 12px 14px;
+    height: auto;
   }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  .result { max-width: 560px; margin: 12px auto 0; }
-  .good { color: #2e8b57; font-weight: 600; }
-  .bad { color: var(--muted); }
+  .name { font-weight: 700; }
+  .idea { color: var(--muted); font-size: 0.95rem; }
+  .stat { font-size: 0.85rem; color: var(--accent); }
 </style>
