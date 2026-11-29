@@ -48,7 +48,7 @@ export function fromRow([id, fen, moves, rating, themes]) {
 
 /**
  * Collect puzzles into sets and rating buckets, keeping at most `cap` per bucket.
- * `sets` is a list of { name, test(puzzle) }. A puzzle can land in several sets.
+ * `sets` is a list of { name, test(puzzle), cap? } (a set's own cap wins). A puzzle can land in several sets.
  * Returns a collector with add(puzzle) and result() -> { [set]: { [bucket]: rows[] } }.
  */
 export function createCollector(sets, cap) {
@@ -59,7 +59,7 @@ export function createCollector(sets, cap) {
         if (!s.test(p)) continue;
         const b = bucketOf(p.rating);
         const arr = (out[s.name][b] ||= []);
-        if (arr.length < cap) arr.push(toRow(p));
+        if (arr.length < (s.cap ?? cap)) arr.push(toRow(p));
       }
     },
     result: () => out,

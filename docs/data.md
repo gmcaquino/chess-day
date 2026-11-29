@@ -30,3 +30,16 @@ Every line is replayed with chess.js when the file is built; lines that fail are
 - `puzzles/<set>/<bucket>.json`: array of `[id, fen, moves, rating, themes]`
 
 `fen` is the position before the opponent's move; the first UCI move in `moves` is that move and the rest is the solution. Buckets run from 400 to 2900; ratings outside are clamped into the end buckets. The app loads only the bucket it needs.
+
+### Puzzle sets
+
+Defined in `scripts/puzzle-sets.mjs`, from the Lichess theme tags:
+
+| Set | What | Cap per bucket |
+| --- | --- | --- |
+| `midgame` | Middlegame (not opening or endgame), not a mate, solution wins material or a decisive edge (`advantage` or `crushing`). Used by the Midgame card. | 300 |
+| `mate1` to `mate3` | Mate in 1, 2 or 3 | 150 |
+| `mate4` | Mate in 4 or 5 | 150 |
+| `pattern-<theme>` | One set per named mating pattern (back-rank, smothered, Anastasia's, Arabian, Boden's and more; see `src/lib/data/patterns.js`) | 30 |
+
+A puzzle can be in several sets, for example `mate1` and `pattern-backRankMate`.
