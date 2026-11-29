@@ -20,3 +20,17 @@ Work happens on short-lived branches and reaches `main` only through a release o
 ## Licence
 
 GPL-3.0. See [LICENSE](LICENSE). chessground is GPL-3.0, so this project is too.
+
+## Run locally
+
+Requires Node 20 or newer.
+
+```sh
+npm install
+npm run dev      # http://localhost:5173
+npm test         # unit tests
+npm run build    # static site in dist/
+npm run preview  # serve dist/ with the same COOP/COEP headers as production
+```
+
+Routes are hash based (`#/openings`, `#/midgame`, `#/checkmate`), so the static build needs no server rewrites.
