@@ -31,6 +31,10 @@ Connect Amplify once there is something to build, i.e. when the scaffold (KAN-59
 
 Check after the first deploy: in the browser console, `crossOriginIsolated` must be `true`. Every asset (engine `.wasm`, fonts, piece images) must be served from the same origin, or it will be blocked under COEP. The service worker for the PWA must not strip these headers from cached responses.
 
+## Service worker (installable app)
+
+`public/sw.js` caches the page, built assets, engine, icons and any puzzle data already loaded, so the installed app opens offline. Cached responses keep the COOP/COEP headers they were fetched with. `customHttp.yml` serves `sw.js` with `Cache-Control: no-cache` so updates reach installed copies. The engine and icons are cached by fixed name: when replacing them, bump `VERSION` in `sw.js` so old caches are dropped.
+
 ## Public repo and previews
 
 Because the repo is public, anyone can open a PR from a fork, and Amplify may build it. Keep no secrets in Amplify environment variables (the app has none), and turn previews off if build minutes start to climb.
