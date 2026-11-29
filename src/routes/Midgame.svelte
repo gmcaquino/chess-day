@@ -1,49 +1,130 @@
 <script>
-  import Board from '../lib/Board.svelte';
+  import PositionBoard from '../lib/PositionBoard.svelte';
+  import RatingChange from '../lib/RatingChange.svelte';
   import { href } from '../lib/router.js';
+  import { progress } from '../lib/progress.svelte.js';
+  import { nextPuzzle } from '../lib/pool.js';
   import { getEngine } from '../lib/engine.js';
-  import { formatScore } from '../lib/uci.js';
+  import { generateCandidates } from '../lib/candidates.js';
+  import { brushFor, midgamePosition } from '../lib/midgame.js';
 
-  let board;
-  let last = $state('');
-  let hint = $state('');
+  let puzzle = $state(null);
+  let position = $state(null);
+  let candidates = $state([]);
+  let picked = $state(null);
+  let hovered = $state(null);
+  let change = $state(null);
+  let status = $state('loading'); // loading | thinking | choose | answered | error
 
-  async function ask() {
-    hint = 'Thinking...';
-    const engine = getEngine();
-    const { bestMove, lines } = await engine.analyse(board.getFen(), { depth: 12 });
-    hint = bestMove
-      ? `Engine (${engine.threaded ? 'multi-threaded' : 'single-threaded'}): ${bestMove}, ${formatScore(lines[0]?.score)}`
-      : 'No legal moves';
+  const rating = $derived(progress.save.ratings.midgame.rating);
+
+  const shapes = $derived.by(() => {
+    const arrow = (c, brush) => ({ orig: c.uci.slice(0, 2), dest: c.uci.slice(2, 4), brush });
+    if (status === 'answered') return candidates.map((c) => arrow(c, brushFor(c)));
+    const c = hovered ?? picked;
+    return c ? [arrow(c, 'blue')] : [];
+  });
+
+  async function load() {
+    status = 'loading';
+    picked = null;
+    hovered = null;
+    change = null;
+    candidates = [];
+    try {
+      const p = await nextPuzzle('midgame', rating, progress.save.solved);
+      if (!p) throw new Error('No puzzles');
+      puzzle = p;
+      position = midgamePosition(p);
+      status = 'thinking';
+      candidates = await generateCandidates(getEngine(), position.fen, position.best);
+      status = 'choose';
+    } catch {
+      status = 'error';
+    }
   }
+
+  function choose(c) {
+    if (status !== 'choose') return;
+    picked = c;
+    status = 'answered';
+    change = progress.record('midgame', puzzle, c.credit);
+  }
+
+  const verdict = (c) => (c.best ? 'Best move' : c.credit >= 0.5 ? 'Decent' : 'Mistake');
+
+  load();
 </script>
 
 <a href={href('home')}>&larr; Home</a>
-<h1>Midgame</h1>
-<p class="note">Positions near your rating with three candidate moves to choose from. Coming soon: for now the board below is free play.</p>
-
-<Board bind:this={board} onmove={(m) => (last = m.san)} />
-
-<div class="bar">
-  <span>{last ? `Last move: ${last}` : 'Make a move'}</span>
-  <span class="actions">
-    <button onclick={ask}>Engine move</button>
-    <button onclick={() => { board.reset(); last = ''; hint = ''; }}>Reset</button>
-  </span>
+<div class="head">
+  <h1>Midgame</h1>
+  <span class="rating">Rating {rating}</span>
 </div>
-{#if hint}<p class="hint">{hint}</p>{/if}
+
+{#if status === 'error'}
+  <p class="error">Could not load a position. Check your connection and try again.</p>
+  <button onclick={load}>Try again</button>
+{:else if !position}
+  <p class="muted">Loading position...</p>
+{:else}
+  <p class="task"><strong>{position.color === 'white' ? 'White' : 'Black'} to move.</strong> Which of these three is best?</p>
+  <PositionBoard fen={position.fen} orientation={position.color} lastMove={position.lastMove} {shapes} />
+
+  {#if status === 'thinking' || status === 'loading'}
+    <p class="muted center">Preparing candidate moves...</p>
+  {:else}
+    <div class="choices">
+      {#each candidates as c (c.uci)}
+        <button
+          class="choice"
+          class:picked={picked === c}
+          class:best={status === 'answered' && c.best}
+          class:ok={status === 'answered' && !c.best && c.credit >= 0.5}
+          class:bad={status === 'answered' && !c.best && c.credit < 0.5}
+          onmouseenter={() => (hovered = c)}
+          onmouseleave={() => (hovered = null)}
+          onfocus={() => (hovered = c)}
+          onblur={() => (hovered = null)}
+          onclick={() => choose(c)}
+        >
+          <span class="san">{c.san}</span>
+          {#if status === 'answered'}
+            <span class="verdict">{verdict(c)}{picked === c ? ' (your pick)' : ''}</span>
+          {/if}
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  <div class="bar">
+    {#if change}
+      <RatingChange label="Midgame" {...change} />
+      <span class="credit">{Math.round(picked.credit * 100)}% credit</span>
+    {:else}
+      <span class="muted">Position rated {puzzle.rating}</span>
+    {/if}
+    <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'}</button>
+  </div>
+{/if}
 
 <style>
-  .actions { display: flex; gap: 8px; }
-  .hint { max-width: 560px; margin: 8px auto 0; color: var(--muted); }
-  h1 { margin: 8px 0 4px; }
-  .note { color: var(--muted); margin: 0 0 16px; }
-  .bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    max-width: 560px;
-    margin: 12px auto 0;
-  }
+  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: 560px; margin: 8px auto 4px; }
+  h1 { margin: 0; }
+  .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .task { max-width: 560px; margin: 0 auto 12px; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .error { color: #c0392b; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 560px; margin: 12px auto 0; }
+  .choice { display: grid; gap: 2px; justify-items: center; padding: 10px 6px; height: auto; min-height: 56px; }
+  .san { font-size: 1.2rem; font-weight: 700; }
+  .verdict { font-size: 0.8rem; color: var(--muted); }
+  .choice.picked { outline: 2px solid var(--accent); }
+  .choice.best { border-color: #2e8b57; background: color-mix(in srgb, #2e8b57 12%, var(--surface)); }
+  .choice.ok { border-color: #d4a017; }
+  .choice.bad { border-color: #c0392b; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: 560px; margin: 12px auto 0; }
+  .credit { color: var(--muted); }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 </style>
