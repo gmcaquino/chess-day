@@ -7,6 +7,7 @@
   import { getEngine } from '../lib/engine.js';
   import { generateCandidates } from '../lib/candidates.js';
   import { brushFor, midgamePosition } from '../lib/midgame.js';
+  import { explainCandidate } from '../lib/explain.js';
 
   let puzzle = $state(null);
   let position = $state(null);
@@ -97,6 +98,23 @@
     </div>
   {/if}
 
+  {#if status === 'answered'}
+    <ul class="explain">
+      {#each [...candidates].sort((a, b) => a.loss - b.loss) as c (c.uci)}
+        {@const e = explainCandidate(position.fen, c)}
+        <li class:best={c.best}>
+          <div class="row">
+            <strong>{c.san}</strong>
+            <span class="tag">{verdict(c)}</span>
+            <span class="eval">{e.evaluation}</span>
+          </div>
+          <p>{e.summary}</p>
+          <p class="line">{e.line}</p>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
   <div class="bar">
     {#if change}
       <RatingChange label="Midgame" {...change} />
@@ -126,5 +144,13 @@
   .choice.bad { border-color: #c0392b; }
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: 560px; margin: 12px auto 0; }
   .credit { color: var(--muted); }
+  .explain { list-style: none; padding: 0; max-width: 560px; margin: 12px auto 0; display: grid; gap: 8px; }
+  .explain li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .explain li.best { border-color: #2e8b57; }
+  .explain .row { display: flex; gap: 8px; align-items: baseline; }
+  .explain .tag { color: var(--muted); font-size: 0.85rem; }
+  .explain .eval { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .explain p { margin: 4px 0 0; }
+  .explain .line { color: var(--muted); font-size: 0.9rem; font-family: ui-monospace, monospace; }
   .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 </style>
