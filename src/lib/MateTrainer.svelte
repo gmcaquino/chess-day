@@ -1,4 +1,5 @@
 <script>
+  import BoardPlaceholder from './BoardPlaceholder.svelte';
   import TrainLayout from './TrainLayout.svelte';
   import PuzzleBoard from './PuzzleBoard.svelte';
   import RatingChange from './RatingChange.svelte';
@@ -56,7 +57,10 @@
   <p class="error">{error}</p>
   <button onclick={load}>Try again</button>
 {:else if !puzzle}
-  <p class="muted">Loading puzzle...</p>
+  <TrainLayout>
+  {#snippet stage()}<BoardPlaceholder label="Loading puzzle" />{/snippet}
+  {#snippet panel()}{/snippet}
+  </TrainLayout>
 {:else}
   <TrainLayout>
   {#snippet prompt()}
@@ -88,9 +92,9 @@
   {#if outcome}
     <div class="after">
       {#if outcome === 'solved'}
-        <p class="good">Checkmate! Well found.</p>
+        <p class="result good" aria-live="polite">Checkmate. <span class="detail">Well found.</span></p>
       {:else}
-        <p class="muted">Not this time. The solution is on the board.</p>
+        <p class="result bad" aria-live="polite">Not this time. <span class="detail">The solution is on the board.</span></p>
       {/if}
       {#each patterns as p (p.theme)}
         <p class="pattern"><strong>{p.name}.</strong> {p.idea}</p>
@@ -116,9 +120,10 @@
     max-width: var(--content);
     margin: 12px auto 0;
   }
+  .bar, .after { width: 100%; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .after { max-width: var(--content); margin: 12px auto 0; }
-  .after p { margin: 6px 0; }
-  .good { color: var(--good); font-weight: 600; }
+  .after { display: grid; gap: 8px; }
+  .after p { margin: 0; }
   .pattern { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
 </style>
