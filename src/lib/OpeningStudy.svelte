@@ -175,15 +175,13 @@
   .small { font-size: 0.85rem; }
   .tabs, .controls, .row, .side-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .tabs button { flex: 1; }
-  .on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .controls { justify-content: center; }
   .count { min-width: 60px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 72px; }
   .mv { font-weight: 700; }
   .named { font-weight: 400; color: var(--accent); }
   .done { font-weight: 600; }
-  .good { color: #2e8b57; font-weight: 600; }
-  .bad { color: #c0392b; font-weight: 600; }
+  .good { color: var(--good); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
   .misses { margin: 0; padding-left: 18px; }
 </style>

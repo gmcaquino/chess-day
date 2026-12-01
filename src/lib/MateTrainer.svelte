@@ -106,7 +106,7 @@
 <style>
   .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
-  .error { color: #c0392b; }
+  .error { color: var(--bad); }
   .bar {
     display: flex;
     flex-wrap: wrap;
@@ -117,9 +117,8 @@
     margin: 12px auto 0;
   }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .after { max-width: var(--content); margin: 12px auto 0; }
   .after p { margin: 6px 0; }
-  .good { color: #2e8b57; font-weight: 600; }
+  .good { color: var(--good); font-weight: 600; }
   .pattern { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
 </style>

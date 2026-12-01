@@ -23,6 +23,8 @@ GPL-3.0. See [LICENSE](LICENSE). chessground is GPL-3.0, so this project is too.
 
 The pieces and the knight in the app icon are the cburnett set by Colin M.L. Burnett (CC BY-SA 3.0 / GPL), as shipped with chessground.
 
+The interface typeface is Instrument Sans (SIL Open Font License 1.1), bundled through Fontsource.
+
 ## Run locally
 
 Requires Node 20 or newer.

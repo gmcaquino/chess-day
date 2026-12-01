@@ -31,6 +31,7 @@
     .train {
       /* Board fills the height left under the header; the panel gets the rest. */
       --board-size: min(560px, 100dvh - 190px, 100vw - 32px - 380px);
+      --board-size: round(down, min(560px, 100dvh - 190px, 100vw - 32px - 380px), 8px);
       grid-template-columns: var(--board-size) minmax(300px, 1fr);
       grid-template-rows: auto 1fr;
       grid-template-areas: 'board top' 'board side';

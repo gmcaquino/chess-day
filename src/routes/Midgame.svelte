@@ -193,15 +193,15 @@
   .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
   .center { text-align: center; }
-  .error { color: #c0392b; }
+  .error { color: var(--bad); }
   .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: var(--content); margin: 12px auto 0; }
   .choice { display: grid; gap: 2px; justify-items: center; padding: 10px 6px; height: auto; min-height: 56px; }
   .san { font-size: 1.2rem; font-weight: 700; }
   .verdict { font-size: 0.8rem; color: var(--muted); }
   .choice.picked { outline: 2px solid var(--accent); }
-  .choice.best { border-color: #2e8b57; background: color-mix(in srgb, #2e8b57 12%, var(--surface)); }
-  .choice.ok { border-color: #d4a017; }
-  .choice.bad { border-color: #c0392b; }
+  .choice.best { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--surface)); }
+  .choice.ok { border-color: var(--warn); }
+  .choice.bad { border-color: var(--bad); }
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: var(--content); margin: 12px auto 0; }
   .credit { color: var(--muted); }
   .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: 0 auto 8px; flex-wrap: wrap; }
@@ -209,11 +209,10 @@
   .review-note { font-weight: 600; }
   .explain { list-style: none; padding: 0; max-width: var(--content); margin: 12px auto 0; display: grid; gap: 8px; }
   .explain li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-  .explain li.best { border-color: #2e8b57; }
+  .explain li.best { border-color: var(--good); }
   .explain .row { display: flex; gap: 8px; align-items: baseline; }
   .explain .tag { color: var(--muted); font-size: 0.85rem; }
   .explain .eval { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .explain p { margin: 4px 0 0; }
   .explain .line { color: var(--muted); font-size: 0.9rem; font-family: ui-monospace, monospace; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 </style>

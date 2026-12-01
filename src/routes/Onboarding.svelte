@@ -71,8 +71,7 @@
     color: var(--text);
   }
   .preview { margin: 0; color: var(--text); }
-  .error { color: #c0392b; }
+  .error { color: var(--bad); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .primary:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
