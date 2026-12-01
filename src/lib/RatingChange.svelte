@@ -25,8 +25,8 @@
   .label { color: var(--muted); font-size: 0.9rem; }
   .value { font-weight: 700; }
   .delta { font-weight: 700; }
-  .up .delta { color: #2e8b57; }
-  .down .delta { color: #c0392b; }
+  .up .delta { color: var(--good); }
+  .down .delta { color: var(--bad); }
   .same .delta { color: var(--muted); }
   @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .change { animation: none; } }

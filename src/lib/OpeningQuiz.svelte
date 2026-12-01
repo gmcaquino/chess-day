@@ -129,8 +129,7 @@
   .board { width: 100%; aspect-ratio: 1; }
   .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .good { color: #2e8b57; font-weight: 600; }
-  .ok { color: #b9770e; font-weight: 600; }
-  .bad { color: #c0392b; font-weight: 600; }
+  .good { color: var(--good); font-weight: 600; }
+  .ok { color: var(--warn); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
 </style>

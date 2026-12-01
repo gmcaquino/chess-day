@@ -106,9 +106,8 @@
   .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
   .tabs button { flex: 1; }
-  .tabs .on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .muted { color: var(--muted); }
-  .error { color: #c0392b; }
+  .error { color: var(--bad); }
   .search {
     display: block;
     width: 100%;
@@ -128,9 +127,9 @@
   .info { display: grid; gap: 2px; flex: 1; min-width: 0; }
   .name { font-weight: 600; }
   .moves { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
-  .practise { flex-shrink: 0; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .practise { flex-shrink: 0; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .toggle { flex-shrink: 0; min-width: 80px; }
-  .toggle.added { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .toggle.added { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .families { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .families button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; }
   .count { color: var(--muted); font-variant-numeric: tabular-nums; }

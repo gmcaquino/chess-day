@@ -57,7 +57,6 @@
   .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .tabs { display: flex; gap: 8px; max-width: var(--content); margin: 0 auto 12px; }
   .tabs button { flex: 1; }
-  .tabs .on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .muted { color: var(--muted); }
   .intro, .lesson, .back { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .back { display: block; margin-bottom: 8px; }

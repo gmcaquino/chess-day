@@ -116,7 +116,7 @@
     border-radius: 4px;
     transition: box-shadow 0.2s;
   }
-  .board-wrap[data-status='wrong'] { box-shadow: 0 0 0 4px #c0392b; }
-  .board-wrap[data-status='solved'] { box-shadow: 0 0 0 4px #2e8b57; }
+  .board-wrap[data-status='wrong'] { box-shadow: 0 0 0 4px var(--bad); }
+  .board-wrap[data-status='solved'] { box-shadow: 0 0 0 4px var(--good); }
   .board { width: 100%; aspect-ratio: 1; }
 </style>
