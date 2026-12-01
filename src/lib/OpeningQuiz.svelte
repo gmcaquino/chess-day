@@ -103,8 +103,8 @@
     {#if checking}
       <p class="muted">Checking your move...</p>
     {:else if result}
-      <p class:good={result.grade.kind === 'book'} class:ok={result.grade.kind === 'alternative' || result.grade.kind === 'sound'} class:bad={result.grade.kind === 'mistake'}>
-        You played {result.played}. {result.grade.verdict}
+      <p class="result" class:good={result.grade.kind === 'book'} class:ok={result.grade.kind === 'alternative' || result.grade.kind === 'sound'} class:bad={result.grade.kind === 'mistake'}>
+        {result.played}. <span class="detail">{result.grade.verdict}</span>
       </p>
       {#if result.grade.kind !== 'book'}<p>The line continues <strong>{pos.answer.san}</strong> (green arrow).</p>{/if}
       <p>{pos.answer.san}: {result.note}</p>
@@ -127,9 +127,6 @@
   .muted { color: var(--muted); }
   .board-wrap { width: var(--board-size); margin: 0 auto; }
   .board { width: 100%; aspect-ratio: 1; }
-  .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
+  .note { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  .good { color: var(--good); font-weight: 600; }
-  .ok { color: var(--warn); font-weight: 600; }
-  .bad { color: var(--bad); font-weight: 600; }
 </style>

@@ -133,9 +133,9 @@
     <div class="note" aria-live="polite">
       {#if drillResult}
         {#if drillResult.length === 0}
-          <p class="done">Perfect: you played the whole line from memory.</p>
+          <p class="result good">Perfect. <span class="detail">You played the whole line from memory.</span></p>
         {:else}
-          <p class="done">Line finished with {drillResult.length} {drillResult.length === 1 ? 'mistake' : 'mistakes'}:</p>
+          <p class="result ok">Line finished with {drillResult.length} {drillResult.length === 1 ? 'mistake' : 'mistakes'}.</p>
           <ul class="misses">
             {#each drillResult as m}
               <li>Move {moveLabel(m.ply)}: you played {m.played}</li>
@@ -147,9 +147,9 @@
           <button onclick={() => { mode = 'walk'; go(0); }}>Back to walkthrough</button>
         </div>
       {:else if drillStatus?.status === 'wrong'}
-        <p class="bad">Not quite. The line continues {drillStatus.expected} (shown by the arrow).</p>
+        <p class="result bad">Not quite. <span class="detail">The line continues {drillStatus.expected} (shown by the arrow).</span></p>
       {:else if drillStatus?.status === 'correct'}
-        <p class="good">Correct.</p>
+        <p class="result good">Correct.</p>
       {:else}
         <p>Play your side of the line from memory. Your opponent's moves are played for you.</p>
       {/if}
@@ -181,7 +181,5 @@
   .mv { font-weight: 700; }
   .named { font-weight: 400; color: var(--accent); }
   .done { font-weight: 600; }
-  .good { color: var(--good); font-weight: 600; }
-  .bad { color: var(--bad); font-weight: 600; }
   .misses { margin: 0; padding-left: 18px; }
 </style>

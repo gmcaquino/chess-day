@@ -112,6 +112,34 @@ button.on, button[aria-selected='true'], button[aria-pressed='true'] {
 }
 button:focus-visible { outline-offset: 2px; }
 
+/* Outcome of an answer: one tinted line that slides in once. */
+.result {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--accent-soft);
+  animation: result-in 180ms ease-out;
+}
+.result::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateY(-1px);
+}
+.result.good { color: var(--good); background: color-mix(in srgb, var(--good) 11%, transparent); }
+.result.ok { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.result.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.result .detail { font-weight: 450; color: var(--text); }
+@keyframes result-in { from { opacity: 0; transform: translateY(4px); } }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
