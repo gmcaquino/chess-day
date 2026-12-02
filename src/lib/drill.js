@@ -40,11 +40,11 @@ export class LineDrill {
    * On a wrong move the mistake is recorded and the board is left unchanged so
    * the UI can show the right move and then call playExpected().
    */
-  tryMove(from, to) {
+  tryMove(from, to, promotion = 'q') {
     const expected = this.line.san[this.ply];
     let m;
     try {
-      m = this.chess.move({ from, to, promotion: 'q' });
+      m = this.chess.move({ from, to, promotion });
     } catch {
       return { result: 'illegal', expected };
     }

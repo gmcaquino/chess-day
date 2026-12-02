@@ -53,3 +53,13 @@ describe('PuzzleSession', () => {
     expect(s.done).toBe(true);
   });
 });
+
+describe('PuzzleSession promotion', () => {
+  const under = { id: 'u', fen: '8/P6k/8/8/8/8/8/K7 b - - 0 1', moves: ['h7h6', 'a7a8n'], rating: 1500, themes: [] };
+  it('accepts the chosen underpromotion', () => {
+    expect(new PuzzleSession(under).tryMove('a7', 'a8', 'n').result).toBe('solved');
+  });
+  it('marks a different promotion piece as wrong', () => {
+    expect(new PuzzleSession(under).tryMove('a7', 'a8', 'q').result).toBe('wrong');
+  });
+});

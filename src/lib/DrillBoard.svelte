@@ -3,6 +3,8 @@
   import { Chessground } from '@lichess-org/chessground';
   import { LineDrill } from './drill.js';
   import { legalDests } from './chess.js';
+  import { needsPromotion } from './promotion.js';
+  import PromotionPicker from './PromotionPicker.svelte';
 
   /**
    * Memory drill for one opening line: the player plays their side from memory.
@@ -14,6 +16,7 @@
   let el;
   let ground;
   let drill;
+  let picker;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function sync(movable = true) {
@@ -44,7 +47,12 @@
   }
 
   async function onMove(from, to) {
-    const r = drill.tryMove(from, to);
+    let promotion;
+    if (needsPromotion(drill.chess.fen(), from, to)) {
+      promotion = await picker.ask(color);
+      if (!promotion) return sync();
+    }
+    const r = drill.tryMove(from, to, promotion);
     if (r.result === 'illegal') return sync();
     if (r.result === 'wrong') {
       const sq = drill.expectedSquares();
@@ -77,9 +85,10 @@
 
 <div class="board-wrap">
   <div class="board" bind:this={el}></div>
+  <PromotionPicker bind:this={picker} />
 </div>
 
 <style>
-  .board-wrap { width: var(--board-size); margin: 0 auto; }
+  .board-wrap { position: relative; width: var(--board-size); margin: 0 auto; }
   .board { width: 100%; aspect-ratio: 1; }
 </style>

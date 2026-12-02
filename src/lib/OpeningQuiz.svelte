@@ -5,6 +5,8 @@
   import RatingChange from './RatingChange.svelte';
   import TrainLayout from './TrainLayout.svelte';
   import { legalDests } from './chess.js';
+  import { needsPromotion } from './promotion.js';
+  import PromotionPicker from './PromotionPicker.svelte';
   import { getEngine } from './engine.js';
   import { scoreToCp } from './uci.js';
   import { moveNote } from './moveNotes.js';
@@ -17,6 +19,7 @@
 
   let el;
   let ground;
+  let picker;
   let question = $state(null);
   let pos = $state(null);
   let result = $state(null); // { played, grade, note, change }
@@ -35,8 +38,16 @@
   }
 
   async function onMove(from, to) {
+    let promotion;
+    if (needsPromotion(pos.fen, from, to)) {
+      promotion = await picker.ask(question.side);
+      if (!promotion) {
+        ground.set({ fen: pos.fen, movable: { color: question.side, dests: legalDests(new Chess(pos.fen)) } });
+        return;
+      }
+    }
     const chess = new Chess(pos.fen);
-    const m = chess.move({ from, to, promotion: 'q' });
+    const m = chess.move({ from, to, promotion: promotion ?? 'q' });
     ground.set({ movable: { color: undefined, dests: new Map() } });
     const prefix = line.san.slice(0, question.ply);
     const alternatives = bookAlternatives(openings, prefix);
@@ -96,7 +107,7 @@
   {/if}
   {/snippet}
   {#snippet stage()}
-  <div class="board-wrap"><div class="board" bind:this={el}></div></div>
+  <div class="board-wrap"><div class="board" bind:this={el}></div><PromotionPicker bind:this={picker} /></div>
   {/snippet}
   {#snippet panel()}
   <div class="note" aria-live="polite">
@@ -125,7 +136,7 @@
   p { margin: 0; }
   .prompt { line-height: 1.5; }
   .muted { color: var(--muted); }
-  .board-wrap { width: var(--board-size); margin: 0 auto; }
+  .board-wrap { position: relative; width: var(--board-size); margin: 0 auto; }
   .board { width: 100%; aspect-ratio: 1; }
   .note { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
