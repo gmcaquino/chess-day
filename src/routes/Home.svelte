@@ -3,15 +3,48 @@
   import { progress } from '../lib/progress.svelte.js';
   import { SEED_SOURCES } from '../lib/rating.js';
   import { dueReviews } from '../lib/reviews.js';
+  import { MATING_PATTERNS } from '../lib/data/patterns.js';
 
-  const cards = [
-    { route: 'openings', title: 'Openings', blurb: 'Walk through, drill and quiz the openings you pick.', icon: '♞' },
-    { route: 'midgame', title: 'Midgame', blurb: 'Pick the best of three candidate moves.', icon: '♜' },
-    { route: 'checkmate', title: 'Checkmate', blurb: 'Find the mate and learn the named patterns.', icon: '♛' },
-  ];
+  const save = $derived(progress.save);
+  const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
+  const listSize = $derived(save.openings.studyList.length);
+  const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-  const ratings = $derived(progress.save.ratings);
-  const reviewsDue = $derived(dueReviews(progress.save.midgame.reviews).length);
+  // What to do next in each area: one short line, highlighted when something is waiting.
+  const areas = $derived([
+    {
+      route: 'openings',
+      title: 'Openings',
+      piece: 'knight',
+      next: listSize ? `${plural(listSize, 'opening')} in your list` : 'Pick the openings you want to learn',
+      waiting: false,
+    },
+    {
+      route: 'midgame',
+      title: 'Midgame',
+      piece: 'rook',
+      next: reviewsDue
+        ? `${plural(reviewsDue, 'review')} due`
+        : save.ratings.midgame.games
+          ? `${plural(save.ratings.midgame.games, 'position')} played`
+          : 'Choose the best of three moves',
+      waiting: reviewsDue > 0,
+    },
+    {
+      route: 'checkmate',
+      title: 'Checkmate',
+      piece: 'queen',
+      next: patternsSeen
+        ? `${patternsSeen} of ${MATING_PATTERNS.length} mating patterns met`
+        : save.ratings.checkmate.games
+          ? `${plural(save.ratings.checkmate.games, 'puzzle')} played`
+          : 'Find the mate, learn the patterns',
+      waiting: false,
+    },
+  ]);
+
+  const lastDelta = (area) => save.ratings[area].history?.at(-1)?.d ?? null;
 
   function startOver() {
     if (confirm('Delete all your ratings and progress on this device?')) progress.reset();
@@ -19,67 +52,99 @@
 </script>
 
 <h1>Train today</h1>
-<div class="cards">
-  {#each cards as card (card.route)}
-    {@const r = ratings[card.route]}
-    <a class="card" href={href(card.route)}>
-      <span class="icon" aria-hidden="true">{card.icon}</span>
-      <span class="body">
-        <span class="top">
-          <h2>{card.title}</h2>
-          <span class="rating" title="Your {card.title} rating">{r.rating}</span>
+
+<ul class="areas">
+  {#each areas as a (a.route)}
+    {@const r = save.ratings[a.route]}
+    {@const d = lastDelta(a.route)}
+    <li>
+      <a class="area" href={href(a.route)}>
+        <span class="mark" aria-hidden="true"><span class="piece-icon {a.piece}"></span></span>
+        <span class="text">
+          <span class="title">{a.title}</span>
+          <span class="next" class:waiting={a.waiting}>{a.next}</span>
         </span>
-        <p>{card.blurb}</p>
-        <span class="games">
-          {r.games ? `${r.games} played` : 'Not started'}
-          {#if card.route === 'midgame' && reviewsDue}<span class="due"> · {reviewsDue} review{reviewsDue === 1 ? '' : 's'} due</span>{/if}
+        <span class="score" aria-label="{a.title} rating {r.rating}">
+          <span class="rating">{r.rating}</span>
+          {#if d}
+            <span class="delta" class:up={d > 0} class:down={d < 0}>{d > 0 ? `+${d}` : d} last</span>
+          {:else}
+            <span class="delta">rating</span>
+          {/if}
         </span>
-      </span>
-    </a>
+      </a>
+    </li>
   {/each}
-</div>
+</ul>
 
 <footer>
-  {#if progress.save.seedElo}
-    <span>Started from {progress.save.seedElo} ({SEED_SOURCES[progress.save.seedSource]?.label ?? 'official rating'}).</span>
+  {#if save.seedElo}
+    <span>Started from {save.seedElo} on {SEED_SOURCES[save.seedSource]?.label ?? 'an official list'}.</span>
+  {:else}
+    <span>Started at the default rating.</span>
   {/if}
   <button class="link" onclick={startOver}>Start over</button>
 </footer>
 
 <style>
-  h1 { font-size: 1.5rem; margin: 8px 0 16px; }
-  .cards {
-    display: grid;
-    gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  }
-  .card {
-    display: flex;
-    gap: 14px;
-    padding: 18px;
-    border-radius: var(--radius);
+  h1 { margin: 12px 0 16px; }
+  .areas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     border: 1px solid var(--border);
+    border-radius: var(--radius);
     background: var(--surface);
+    overflow: hidden;
+  }
+  li + li { border-top: 1px solid var(--border); }
+  .area {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
     color: var(--text);
     text-decoration: none;
+    transition: background-color 120ms ease;
   }
-  .card:hover, .card:focus-visible { border-color: var(--accent); }
-  .icon { font-size: 2rem; line-height: 1; }
-  .body { display: grid; gap: 6px; flex: 1; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  h2 { margin: 0; font-size: 1.2rem; }
-  .rating { font-weight: 700; font-size: 1.2rem; color: var(--accent); font-variant-numeric: tabular-nums; }
-  p { margin: 0; color: var(--muted); }
-  .games { font-size: 0.85rem; color: var(--muted); }
-  .due { color: var(--accent); font-weight: 600; }
+  .area:hover { background: var(--accent-soft); }
+  .area:focus-visible { outline-offset: -3px; }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 38px;
+  }
+  .text { display: grid; gap: 2px; min-width: 0; }
+  .title { font-size: var(--fs-lg); font-weight: 650; letter-spacing: -0.015em; }
+  .next { color: var(--muted); font-size: var(--fs-sm); }
+  .next.waiting { color: var(--accent); font-weight: 600; }
+  .score { display: grid; justify-items: end; gap: 0; }
+  .rating { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+  .delta { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--bad); }
   footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    margin-top: 24px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 16px;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
   }
-  .link { border: none; background: none; color: var(--muted); text-decoration: underline; padding: 0; min-height: 44px; }
+  .link { border: none; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 0; font-weight: 450; }
+  @media (max-width: 380px) {
+    .area { gap: 12px; padding: 16px; }
+    .mark { width: 44px; height: 44px; font-size: 32px; }
+  }
+  @media (min-width: 900px) {
+    h1, .areas, footer { max-width: 640px; margin-inline: auto; }
+  }
 </style>

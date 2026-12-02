@@ -1,4 +1,6 @@
 <script>
+  import BoardPlaceholder from './BoardPlaceholder.svelte';
+  import TrainLayout from './TrainLayout.svelte';
   import PuzzleBoard from './PuzzleBoard.svelte';
   import RatingChange from './RatingChange.svelte';
   import { progress } from './progress.svelte.js';
@@ -12,7 +14,7 @@
   let { chooseSet } = $props();
 
   let puzzle = $state(null);
-  let board;
+  let puzzleBoard;
   let change = $state(null);
   let outcome = $state(null);
   let error = $state('');
@@ -55,15 +57,23 @@
   <p class="error">{error}</p>
   <button onclick={load}>Try again</button>
 {:else if !puzzle}
-  <p class="muted">Loading puzzle...</p>
+  <TrainLayout>
+  {#snippet stage()}<BoardPlaceholder label="Loading puzzle" />{/snippet}
+  {#snippet panel()}{/snippet}
+  </TrainLayout>
 {:else}
+  <TrainLayout>
+  {#snippet prompt()}
   <p class="task">
     <strong>{puzzle.fen.split(' ')[1] === 'w' ? 'Black' : 'White'} to move</strong>: find mate in {mateIn}.
   </p>
+  {/snippet}
+  {#snippet stage()}
   {#key key}
-    <PuzzleBoard bind:this={board} {puzzle} onfinish={finished} />
+    <PuzzleBoard bind:this={puzzleBoard} {puzzle} onfinish={finished} />
   {/key}
-
+  {/snippet}
+  {#snippet panel()}
   <div class="bar">
     {#if change}
       <RatingChange label="Checkmate" {...change} />
@@ -72,8 +82,8 @@
     {/if}
     <span class="actions">
       {#if !outcome}
-        <button onclick={() => board.hint()}>Hint</button>
-        <button onclick={() => board.giveUp()}>Show solution</button>
+        <button onclick={() => puzzleBoard.hint()}>Hint</button>
+        <button onclick={() => puzzleBoard.giveUp()}>Show solution</button>
       {/if}
       <button class:primary={outcome} onclick={load}>{outcome ? 'Next puzzle' : 'Skip'}</button>
     </span>
@@ -82,9 +92,9 @@
   {#if outcome}
     <div class="after">
       {#if outcome === 'solved'}
-        <p class="good">Checkmate! Well found.</p>
+        <p class="result good" aria-live="polite">Checkmate. <span class="detail">Well found.</span></p>
       {:else}
-        <p class="muted">Not this time. The solution is on the board.</p>
+        <p class="result bad" aria-live="polite">Not this time. <span class="detail">The solution is on the board.</span></p>
       {/if}
       {#each patterns as p (p.theme)}
         <p class="pattern"><strong>{p.name}.</strong> {p.idea}</p>
@@ -93,25 +103,27 @@
       {/each}
     </div>
   {/if}
+  {/snippet}
+  </TrainLayout>
 {/if}
 
 <style>
-  .task { max-width: 560px; margin: 0 auto 12px; }
+  .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
-  .error { color: #c0392b; }
+  .error { color: var(--bad); }
   .bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    max-width: 560px;
+    max-width: var(--content);
     margin: 12px auto 0;
   }
+  .bar, .after { width: 100%; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  .after { max-width: 560px; margin: 12px auto 0; }
-  .after p { margin: 6px 0; }
-  .good { color: #2e8b57; font-weight: 600; }
+  .after { max-width: var(--content); margin: 12px auto 0; }
+  .after { display: grid; gap: 8px; }
+  .after p { margin: 0; }
   .pattern { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
 </style>

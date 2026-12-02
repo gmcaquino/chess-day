@@ -1,26 +1,55 @@
 :root {
-  --bg: #f6f5f2;
+  /* Palette: cool neutrals, one violet accent, three status colours. */
+  --bg: #f4f5f7;
   --surface: #ffffff;
-  --text: #22211f;
-  --muted: #6b6862;
-  --accent: #7a4fd1;
-  --border: #e2dfd8;
-  --radius: 12px;
+  --text: #17181c;
+  --muted: #60636b;
+  --border: #dfe1e6;
+  --accent: #5b45c9;
+  --accent-soft: rgb(91 69 201 / 0.1);
+  --on-accent: #ffffff;
+  --good: #1d8458;
+  --warn: #a8701a;
+  --bad: #c23d36;
+  --radius: 10px;
+  --radius-sm: 8px;
+  /* Type scale (1.25 ratio) */
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
   /* Board size: fill the column on phones, leave room for the controls on short screens. */
   --board-size: min(100%, 560px, max(280px, 100dvh - 290px));
+  /* Width of a screen's content column; widens on desktop for the side-by-side layout. */
+  --content: 560px;
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1c1b20;
-    --surface: #2b2a33;
-    --text: #f2f0eb;
-    --muted: #a7a39b;
-    --accent: #a98bf0;
-    --border: #3d3b45;
+    --bg: #131418;
+    --surface: #1c1d22;
+    --text: #ecedf0;
+    --muted: #9a9da6;
+    --border: #2e3038;
+    --accent: #a395f5;
+    --accent-soft: rgb(163 149 245 / 0.14);
+    --on-accent: #131418;
+    --good: #4cc38a;
+    --warn: #e0a43c;
+    --bad: #f06c63;
   }
+}
+
+/* Snap the board to whole pixels per square so square edges and pieces stay sharp. */
+@supports (width: round(down, 100px, 8px)) {
+  :root { --board-size: round(down, min(100%, 560px, max(280px, 100dvh - 290px)), 8px); }
 }
 
 * { box-sizing: border-box; }
@@ -34,17 +63,85 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; font-weight: 650; }
+h1 { font-size: var(--fs-xl); }
+h2 { font-size: var(--fs-lg); }
+h3 { font-size: var(--fs-md); }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+
+/* Ratings and counters line up digit for digit. */
+.rating, .count, .num { font-variant-numeric: tabular-nums; }
 
 button {
   font: inherit;
+  font-weight: 550;
   min-height: 44px;
   padding: 0 1rem;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--text) 28%, var(--border)); }
+button:active:not(:disabled) { background: var(--bg); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+/* Main action on a screen. */
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); border-color: transparent; }
+
+/* Chosen option in a set of tabs or toggles. */
+button.on, button[aria-selected='true'], button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:focus-visible { outline-offset: 2px; }
+
+/* Outcome of an answer: one tinted line that slides in once. */
+.result {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--accent-soft);
+  animation: result-in 180ms ease-out;
+}
+.result::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateY(-1px);
+}
+.result.good { color: var(--good); background: color-mix(in srgb, var(--good) 11%, transparent); }
+.result.ok { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.result.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.result .detail { font-weight: 450; color: var(--text); }
+@keyframes result-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }
 
 /* Back link at the top of each card screen: a full-size touch target in the content column. */
@@ -52,7 +149,7 @@ button {
   display: flex;
   align-items: center;
   min-height: 44px;
-  max-width: 560px;
+  max-width: var(--content);
   margin: 0 auto;
 }
 
@@ -84,3 +181,8 @@ button {
 
 /* Boards: no page zoom or scroll while dragging a piece. */
 cg-board { touch-action: none; }
+
+/* Desktop: room for the board and a side panel next to each other (see TrainLayout.svelte). */
+@media (min-width: 900px) and (min-height: 560px) {
+  :root { --content: 928px; }
+}

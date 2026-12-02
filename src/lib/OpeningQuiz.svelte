@@ -3,6 +3,7 @@
   import { Chessground } from '@lichess-org/chessground';
   import { Chess } from 'chess.js';
   import RatingChange from './RatingChange.svelte';
+  import TrainLayout from './TrainLayout.svelte';
   import { legalDests } from './chess.js';
   import { getEngine } from './engine.js';
   import { scoreToCp } from './uci.js';
@@ -84,6 +85,8 @@
 </script>
 
 <div class="quiz">
+  <TrainLayout>
+  {#snippet prompt()}
   {#if question && line}
     <p class="prompt">
       <strong>{line.name}</strong><br />
@@ -91,13 +94,17 @@
       {question.side === 'white' ? 'White' : 'Black'} to move: play the next move of the line.
     </p>
   {/if}
+  {/snippet}
+  {#snippet stage()}
   <div class="board-wrap"><div class="board" bind:this={el}></div></div>
+  {/snippet}
+  {#snippet panel()}
   <div class="note" aria-live="polite">
     {#if checking}
       <p class="muted">Checking your move...</p>
     {:else if result}
-      <p class:good={result.grade.kind === 'book'} class:ok={result.grade.kind === 'alternative' || result.grade.kind === 'sound'} class:bad={result.grade.kind === 'mistake'}>
-        You played {result.played}. {result.grade.verdict}
+      <p class="result" class:good={result.grade.kind === 'book'} class:ok={result.grade.kind === 'alternative' || result.grade.kind === 'sound'} class:bad={result.grade.kind === 'mistake'}>
+        {result.played}. <span class="detail">{result.grade.verdict}</span>
       </p>
       {#if result.grade.kind !== 'book'}<p>The line continues <strong>{pos.answer.san}</strong> (green arrow).</p>{/if}
       <p>{pos.answer.san}: {result.note}</p>
@@ -109,19 +116,17 @@
       <p class="muted">Quiz rating {question.rating}. A known alternative earns partial credit.</p>
     {/if}
   </div>
+  {/snippet}
+  </TrainLayout>
 </div>
 
 <style>
-  .quiz { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; }
+  .quiz { max-width: var(--content); margin: 0 auto; display: grid; gap: 10px; }
   p { margin: 0; }
   .prompt { line-height: 1.5; }
   .muted { color: var(--muted); }
   .board-wrap { width: var(--board-size); margin: 0 auto; }
   .board { width: 100%; aspect-ratio: 1; }
-  .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
+  .note { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .good { color: #2e8b57; font-weight: 600; }
-  .ok { color: #b9770e; font-weight: 600; }
-  .bad { color: #c0392b; font-weight: 600; }
 </style>

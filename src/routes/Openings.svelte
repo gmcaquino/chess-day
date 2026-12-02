@@ -99,16 +99,15 @@
 {/if}
 
 <style>
-  .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 8px; }
   h1 { margin: 0; }
   h2 { margin: 8px auto; font-size: 1.15rem; }
   .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
   .tabs button { flex: 1; }
-  .tabs .on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .muted { color: var(--muted); }
-  .error { color: #c0392b; }
+  .error { color: var(--bad); }
   .search {
     display: block;
     width: 100%;
@@ -128,9 +127,9 @@
   .info { display: grid; gap: 2px; flex: 1; min-width: 0; }
   .name { font-weight: 600; }
   .moves { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
-  .practise { flex-shrink: 0; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .practise { flex-shrink: 0; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .toggle { flex-shrink: 0; min-width: 80px; }
-  .toggle.added { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .toggle.added { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .families { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .families button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; }
   .count { color: var(--muted); font-variant-numeric: tabular-nums; }

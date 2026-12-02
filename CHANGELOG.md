@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- New look: a cool neutral palette with one violet accent, a bundled typeface (works offline), consistent buttons with a visible focus ring, and light and dark modes tuned together.
+- Sharper board: a quiet slate board theme with matching move highlights, sized to whole pixels per square so lines and pieces stay crisp.
+- Desktop layout: on laptop and desktop screens the board sits on the left and the task, choices and notes on the right, so everything fits without scrolling.
+- Clearer feedback: a board-shaped placeholder while positions load, clear best, decent and mistake states, a "Your pick" tag in Midgame, and a rating change that stands out.
+- New home screen: each training area with its rating, the last change and what to do next. Onboarding is shorter, with the rating source as buttons and a live preview of your starting rating.
+
 ## 0.1.1
 
 - Midgame no longer hangs on "Preparing candidate moves" on browsers where the faster multi-threaded engine fails to start. The engine now switches to its single-threaded version, and if it still stops responding the screen offers "Try again" instead of waiting forever.

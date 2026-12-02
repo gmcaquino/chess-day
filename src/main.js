@@ -1,7 +1,9 @@
 import { mount } from 'svelte';
 import '@lichess-org/chessground/assets/chessground.base.css';
-import '@lichess-org/chessground/assets/chessground.brown.css';
+import '@fontsource-variable/instrument-sans/wght.css';
 import '@lichess-org/chessground/assets/chessground.cburnett.css';
+import './board-theme.css';
+import './piece-icons.css';
 import './app.css';
 import App from './App.svelte';
 

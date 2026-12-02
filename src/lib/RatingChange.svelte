@@ -20,14 +20,13 @@
     border: 1px solid var(--border);
     background: var(--surface);
     font-variant-numeric: tabular-nums;
-    animation: pop 0.25s ease-out;
   }
-  .label { color: var(--muted); font-size: 0.9rem; }
-  .value { font-weight: 700; }
-  .delta { font-weight: 700; }
-  .up .delta { color: #2e8b57; }
-  .down .delta { color: #c0392b; }
+  .label { color: var(--muted); font-size: var(--fs-sm); }
+  .value { font-weight: 700; font-size: 1.1rem; }
+  .delta { font-weight: 700; font-size: 1.1rem; }
+  .up { border-color: color-mix(in srgb, var(--good) 45%, var(--border)); }
+  .down { border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); }
+  .up .delta { color: var(--good); }
+  .down .delta { color: var(--bad); }
   .same .delta { color: var(--muted); }
-  @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .change { animation: none; } }
 </style>

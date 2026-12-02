@@ -1,5 +1,7 @@
 <script>
+  import TrainLayout from '../lib/TrainLayout.svelte';
   import PositionBoard from '../lib/PositionBoard.svelte';
+  import BoardPlaceholder from '../lib/BoardPlaceholder.svelte';
   import RatingChange from '../lib/RatingChange.svelte';
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
@@ -116,19 +118,32 @@
   {/if}
   <button onclick={load}>Try again</button>
 {:else if !position}
-  <p class="muted">Loading position...</p>
+  <TrainLayout>
+  {#snippet stage()}<BoardPlaceholder />{/snippet}
+  {#snippet panel()}{/snippet}
+  </TrainLayout>
 {:else}
+  <TrainLayout>
+  {#snippet prompt()}
   <p class="task"><strong>{position.color === 'white' ? 'White' : 'Black'} to move.</strong> Which of these three is best?</p>
+  {/snippet}
+  {#snippet stage()}
   <PositionBoard fen={position.fen} orientation={position.color} lastMove={position.lastMove} {shapes} />
+  {/snippet}
+  {#snippet panel()}
 
   {#if status === 'thinking' || status === 'loading'}
-    <p class="muted center">Preparing candidate moves...</p>
+    <div class="choices" aria-busy="true">
+      {#each [0, 1, 2] as i (i)}<span class="choice skeleton"></span>{/each}
+    </div>
+    <p class="muted center small">Preparing candidate moves...</p>
   {:else}
     <div class="choices">
       {#each candidates as c (c.uci)}
         <button
           class="choice"
           class:picked={picked === c}
+          class:answered={status === 'answered'}
           class:best={status === 'answered' && c.best}
           class:ok={status === 'answered' && !c.best && c.credit >= 0.5}
           class:bad={status === 'answered' && !c.best && c.credit < 0.5}
@@ -140,7 +155,8 @@
         >
           <span class="san">{c.san}</span>
           {#if status === 'answered'}
-            <span class="verdict">{verdict(c)}{picked === c ? ' (your pick)' : ''}</span>
+            <span class="verdict">{verdict(c)}</span>
+            {#if picked === c}<span class="mine">Your pick</span>{/if}
           {/if}
         </button>
       {/each}
@@ -148,6 +164,10 @@
   {/if}
 
   {#if status === 'answered'}
+    <p class="result" class:good={picked.best} class:ok={!picked.best && picked.credit >= 0.5} class:bad={!picked.best && picked.credit < 0.5} aria-live="polite">
+      {picked.best ? 'Best move.' : picked.credit >= 0.5 ? 'Decent, but not the best.' : 'Mistake.'}
+      <span class="detail">{picked.best ? `${picked.san} was the strongest choice.` : `The best move was ${candidates.find((c) => c.best)?.san}.`}</span>
+    </p>
     <ul class="explain">
       {#each [...candidates].sort((a, b) => a.loss - b.loss) as c (c.uci)}
         {@const e = explainCandidate(position.fen, c)}
@@ -175,36 +195,48 @@
     {/if}
     <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'}</button>
   </div>
+  {/snippet}
+  </TrainLayout>
 {/if}
 
 <style>
-  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: 560px; margin: 8px auto 4px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--content); margin: 8px auto 4px; }
   h1 { margin: 0; }
   .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .task { max-width: 560px; margin: 0 auto 12px; }
+  .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
   .center { text-align: center; }
-  .error { color: #c0392b; }
-  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 560px; margin: 12px auto 0; }
-  .choice { display: grid; gap: 2px; justify-items: center; padding: 10px 6px; height: auto; min-height: 56px; }
-  .san { font-size: 1.2rem; font-weight: 700; }
-  .verdict { font-size: 0.8rem; color: var(--muted); }
-  .choice.picked { outline: 2px solid var(--accent); }
-  .choice.best { border-color: #2e8b57; background: color-mix(in srgb, #2e8b57 12%, var(--surface)); }
-  .choice.ok { border-color: #d4a017; }
-  .choice.bad { border-color: #c0392b; }
-  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: 560px; margin: 12px auto 0; }
+  .error { color: var(--bad); }
+  .small { font-size: var(--fs-sm); margin: 8px 0 0; }
+  .choices, .result, .bar, .explain { width: 100%; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: var(--content); margin: 12px auto 0; }
+  .choice { position: relative; display: grid; gap: 2px; justify-items: center; align-content: center; padding: 10px 6px; height: auto; min-height: 64px; }
+  .choice.skeleton { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); animation: breathe 1.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: 0.5; } }
+  .san { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.01em; }
+  .verdict { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+  .mine { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 999px; font-size: 0.7rem; line-height: 18px; font-weight: 650; background: var(--text); color: var(--bg); white-space: nowrap; }
+  .choice.answered { cursor: default; }
+  .choice.answered:not(.picked):not(.best) { opacity: 0.7; }
+  .choice.best { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface)); }
+  .choice.best .verdict { color: var(--good); }
+  .choice.ok { border-color: var(--warn); }
+  .choice.ok .verdict { color: var(--warn); }
+  .choice.bad { border-color: var(--bad); }
+  .choice.bad .verdict { color: var(--bad); }
+  .choice.picked { border-width: 2px; }
+  .result { max-width: var(--content); margin: 14px auto 0; flex-wrap: wrap; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: var(--content); margin: 12px auto 0; }
   .credit { color: var(--muted); }
-  .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 560px; margin: 0 auto 8px; flex-wrap: wrap; }
+  .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: 0 auto 8px; flex-wrap: wrap; }
   .mode-label { font-size: 0.9rem; }
   .review-note { font-weight: 600; }
-  .explain { list-style: none; padding: 0; max-width: 560px; margin: 12px auto 0; display: grid; gap: 8px; }
+  .explain { list-style: none; padding: 0; max-width: var(--content); margin: 12px auto 0; display: grid; gap: 8px; }
   .explain li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-  .explain li.best { border-color: #2e8b57; }
+  .explain li.best { border-color: var(--good); }
   .explain .row { display: flex; gap: 8px; align-items: baseline; }
   .explain .tag { color: var(--muted); font-size: 0.85rem; }
   .explain .eval { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .explain p { margin: 4px 0 0; }
-  .explain .line { color: var(--muted); font-size: 0.9rem; font-family: ui-monospace, monospace; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .explain .line { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; word-spacing: 0.15em; }
 </style>
