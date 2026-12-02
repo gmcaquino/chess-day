@@ -20,58 +20,69 @@
 </script>
 
 <section class="onboarding">
+  <span class="piece-icon knight mark" aria-hidden="true"></span>
   <h1>Welcome to Chess Day</h1>
-  <p>
-    Train openings, midgame decisions and checkmates. Enter your official rating so the
-    puzzles start at the right level. It only sets your starting point: each area then keeps
-    its own rating that moves with your results.
-  </p>
+  <p class="lead">Openings, midgame decisions and checkmates, at your level. Tell us your rating and we'll pick where you start.</p>
 
   <form onsubmit={start}>
-    <label>
-      <span>Where is your rating from?</span>
-      <select bind:value={source}>
+    <fieldset>
+      <legend>Your rating is from</legend>
+      <div class="sources">
         {#each Object.entries(SEED_SOURCES) as [key, s] (key)}
-          <option value={key}>{s.label}</option>
+          <button type="button" aria-pressed={source === key} onclick={() => (source = key)}>{s.label}</button>
         {/each}
-      </select>
-    </label>
+      </div>
+    </fieldset>
 
     <label>
-      <span>Your rating</span>
-      <input type="number" inputmode="numeric" min="100" max="3500" placeholder="e.g. 1200" bind:value={elo} />
+      <span>Rating</span>
+      <input type="number" inputmode="numeric" min="100" max="3500" placeholder="1200" bind:value={elo} />
     </label>
 
-    {#if valid}
-      <p class="preview">You will start at <strong>{seedRating(value, source)}</strong> in every area.</p>
-    {:else if elo !== ''}
-      <p class="preview error">Enter a rating between 100 and 3500.</p>
-    {/if}
+    <p class="preview" class:error={!valid && elo !== ''} aria-live="polite">
+      {#if valid}
+        You'll start at <strong class="num">{seedRating(value, source)}</strong> in each area. Each one then moves with your results.
+      {:else if elo !== ''}
+        Enter a rating between 100 and 3500.
+      {:else}
+        Each area keeps its own rating after this.
+      {/if}
+    </p>
 
-    <div class="buttons">
-      <button type="submit" class="primary" disabled={!valid}>Start training</button>
-      <button type="button" onclick={skip}>Skip, start at 1200</button>
-    </div>
+    <button type="submit" class="primary" disabled={!valid}>Start training</button>
+    <button type="button" class="link" onclick={skip}>I don't have a rating, start at 1200</button>
   </form>
 </section>
 
 <style>
-  .onboarding { max-width: 480px; margin: 24px auto; }
-  h1 { font-size: 1.6rem; margin: 0 0 8px; }
-  p { color: var(--muted); line-height: 1.5; }
-  form { display: grid; gap: 16px; margin-top: 20px; }
-  label { display: grid; gap: 6px; font-weight: 600; }
-  select, input {
+  .onboarding { max-width: 440px; margin: 32px auto; display: grid; gap: 8px; }
+  .mark { font-size: 56px; width: 64px; height: 64px; border-radius: 50%; background-color: var(--accent-soft); background-size: 78%; }
+  h1 { margin: 12px 0 0; }
+  .lead { margin: 0; color: var(--muted); }
+  form { display: grid; gap: 18px; margin-top: 20px; }
+  fieldset { border: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  legend, label > span { font-weight: 600; font-size: var(--fs-sm); padding: 0; margin-bottom: 8px; }
+  label { display: grid; }
+  .sources { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sources button { flex: 1 1 auto; padding: 0 14px; }
+  input {
     font: inherit;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: var(--radius);
+    font-size: var(--fs-xl);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    min-height: 60px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
   }
-  .preview { margin: 0; color: var(--text); }
-  .error { color: var(--bad); }
-  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  input::placeholder { color: color-mix(in srgb, var(--muted) 50%, transparent); }
+  input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .preview { margin: -6px 0 0; color: var(--muted); font-size: var(--fs-sm); min-height: 1.5em; }
+  .preview strong { color: var(--text); }
+  .preview.error { color: var(--bad); }
+  .primary { min-height: 52px; }
+  .link { border: none; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-weight: 450; }
 </style>
