@@ -39,14 +39,15 @@ export class PuzzleSession {
   }
 
   /**
-   * The player tries a move (from, to; promotion defaults to the expected one or queen).
+   * The player tries a move (from, to, promotion). Without a promotion piece it
+   * defaults to the expected one or a queen.
    * Returns { result: 'wrong' | 'correct' | 'solved', reply?: move } where reply is the
    * opponent's answer to play after a correct move.
    */
-  tryMove(from, to) {
+  tryMove(from, to, chosen) {
     if (this.done) return { result: 'solved' };
     const expected = this.puzzle.moves[this.ply];
-    const promotion = expected && expected.startsWith(from + to) && expected[4] ? expected[4] : 'q';
+    const promotion = chosen ?? (expected && expected.startsWith(from + to) && expected[4] ? expected[4] : 'q');
     let move;
     try {
       move = this.chess.move({ from, to, promotion });
