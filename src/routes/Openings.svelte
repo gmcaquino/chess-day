@@ -31,12 +31,18 @@
   <li class="line">
     <div class="info">
       <span class="name">{o.name}</span>
-      <span class="moves">{o.eco} · {movesText(o.san)}</span>
+      <span class="moves"><span class="chip">{o.eco}</span> {movesText(o.san)}</span>
     </div>
-    {#if practise}<button class="practise" onclick={() => (studying = o)}>Practise</button>{/if}
-    <button class="toggle" class:added={study.includes(o.id)} onclick={() => toggle(o.id)} aria-pressed={study.includes(o.id)}>
-      {study.includes(o.id) ? 'Added' : 'Add'}
-    </button>
+    <div class="actions">
+      {#if practise}<button class="primary" onclick={() => (studying = o)}>Practise</button>{/if}
+      {#if practise}
+        <button class="remove" onclick={() => toggle(o.id)} aria-label="Remove {o.name} from my list">Remove</button>
+      {:else}
+        <button class="toggle" onclick={() => toggle(o.id)} aria-pressed={study.includes(o.id)}>
+          {study.includes(o.id) ? 'In my list' : 'Add'}
+        </button>
+      {/if}
+    </div>
   </li>
 {/snippet}
 
@@ -47,10 +53,10 @@
 </div>
 
 {#if !studying}
-<div class="tabs" role="tablist">
-  <button role="tab" aria-selected={tab === 'mine'} class:on={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; }}>My list ({study.length})</button>
-  <button role="tab" aria-selected={tab === 'browse'} class:on={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; }}>Browse</button>
-  <button role="tab" aria-selected={tab === 'quiz'} class:on={tab === 'quiz'} onclick={() => { tab = 'quiz'; studying = null; }}>Quiz</button>
+<div class="tabs segmented" role="tablist">
+  <button role="tab" aria-selected={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; }}>My list ({study.length})</button>
+  <button role="tab" aria-selected={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; }}>Browse</button>
+  <button role="tab" aria-selected={tab === 'quiz'} onclick={() => { tab = 'quiz'; studying = null; }}>Quiz</button>
 </div>
 {/if}
 
@@ -69,7 +75,7 @@
   {/if}
 {:else if tab === 'mine'}
   {#if mine.length}
-    <ul class="lines">
+    <ul class="lines list">
       {#each mine as o (o.id)}{@render line(o, true)}{/each}
     </ul>
   {:else}
@@ -81,18 +87,18 @@
 
   {#if query.trim()}
     {#if results.length}
-      <ul class="lines">{#each results as o (o.id)}{@render line(o)}{/each}</ul>
+      <ul class="lines list">{#each results as o (o.id)}{@render line(o)}{/each}</ul>
     {:else}
       <p class="muted">No openings match "{query}".</p>
     {/if}
   {:else if family}
     <button class="back" onclick={() => (family = null)}>&larr; All families</button>
     <h2>{family}</h2>
-    <ul class="lines">{#each familyLines as o (o.id)}{@render line(o)}{/each}</ul>
+    <ul class="lines list">{#each familyLines as o (o.id)}{@render line(o)}{/each}</ul>
   {:else}
-    <ul class="families">
+    <ul class="families list">
       {#each data.families as f (f.name)}
-        <li><button onclick={() => (family = f.name)}><span>{f.name}</span><span class="count">{f.count}</span></button></li>
+        <li><button class="row-button family" onclick={() => (family = f.name)}><span>{f.name}</span><span class="count">{f.count}</span></button></li>
       {/each}
     </ul>
   {/if}
@@ -100,37 +106,32 @@
 
 <style>
   .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: var(--content); margin-left: auto; margin-right: auto; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 8px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 12px; }
   h1 { margin: 0; }
-  h2 { margin: 8px auto; font-size: 1.15rem; }
-  .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tabs button { flex: 1; }
+  h2 { margin: 12px auto 10px; }
+  .rating { font-weight: 650; color: var(--accent); }
+  .tabs { margin-bottom: 16px; }
   .muted { color: var(--muted); }
   .error { color: var(--bad); }
-  .search {
-    display: block;
-    width: 100%;
-    font: inherit;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    margin-bottom: 12px;
-  }
+  .search { display: block; width: 100%; margin-bottom: 12px; }
   .back { display: block; }
-  ul { list-style: none; padding: 0; }
-  .lines { display: grid; gap: 6px; }
-  .line { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-  .info { display: grid; gap: 2px; flex: 1; min-width: 0; }
+  .line { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+  .info { display: grid; gap: 4px; flex: 1; min-width: 0; }
   .name { font-weight: 600; }
-  .moves { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
-  .practise { flex-shrink: 0; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .toggle { flex-shrink: 0; min-width: 80px; }
-  .toggle.added { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .families { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-  .families button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; }
-  .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .moves { color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .moves .chip { margin-right: 4px; }
+  .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .actions button { min-height: 40px; padding: 0 12px; }
+  .toggle { min-width: 92px; }
+  .remove { border-color: transparent; background: none; color: var(--muted); font-weight: 450; }
+  .families { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  /* Grid rows: draw dividers on every cell so two columns line up. */
+  .families > li + li { border-top: none; }
+  .families > li { border-bottom: 1px solid var(--border); margin-bottom: -1px; }
+  .family { display: flex; justify-content: space-between; gap: 8px; padding: 0 14px; min-height: 48px; align-items: center; }
+  .count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
+  @media (max-width: 420px) {
+    .line { flex-wrap: wrap; }
+    .actions { width: 100%; justify-content: flex-end; }
+  }
 </style>
