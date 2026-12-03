@@ -4,10 +4,11 @@
   import Openings from './routes/Openings.svelte';
   import Midgame from './routes/Midgame.svelte';
   import Checkmate from './routes/Checkmate.svelte';
+  import Stats from './routes/Stats.svelte';
   import Onboarding from './routes/Onboarding.svelte';
   import { progress } from './lib/progress.svelte.js';
 
-  const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate };
+  const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate, stats: Stats };
 
   let route = $state(parseHash(location.hash));
   const View = $derived(views[route]);
