@@ -4,6 +4,7 @@
   import { SEED_SOURCES } from '../lib/rating.js';
   import { dueReviews } from '../lib/reviews.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
+  import { downloadBackup, readBackup, puzzlesPlayed } from '../lib/backup.js';
 
   const save = $derived(progress.save);
   const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
@@ -46,6 +47,29 @@
 
   const lastDelta = (area) => save.ratings[area].history?.at(-1)?.d ?? null;
 
+  let fileInput = $state();
+  let backupNote = $state(null);
+
+  function backUp() {
+    downloadBackup($state.snapshot(save));
+    backupNote = { kind: 'good', text: 'Backup downloaded. Keep the file to restore on any device.' };
+  }
+
+  async function restore(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file) return;
+    const r = readBackup(await file.text());
+    if (!r.ok) {
+      backupNote = { kind: 'bad', text: r.error };
+      return;
+    }
+    const n = puzzlesPlayed(r.save);
+    if (!confirm(`Replace your progress on this device with the backup (${plural(n, 'puzzle')} played)?`)) return;
+    progress.replace(r.save);
+    backupNote = { kind: 'good', text: 'Progress restored.' };
+  }
+
   function startOver() {
     if (confirm('Delete all your ratings and progress on this device?')) progress.reset();
   }
@@ -83,8 +107,16 @@
   {:else}
     <span>Started at the default rating.</span>
   {/if}
-  <button class="link" onclick={startOver}>Start over</button>
+  <span class="actions">
+    <button class="link" onclick={backUp}>Back up</button>
+    <button class="link" onclick={() => fileInput.click()}>Restore</button>
+    <button class="link" onclick={startOver}>Start over</button>
+  </span>
+  <input bind:this={fileInput} type="file" accept="application/json,.json" hidden onchange={restore} />
 </footer>
+{#if backupNote}
+  <p class="note {backupNote.kind}" role="status">{backupNote.text}</p>
+{/if}
 
 <style>
   h1 { margin: 12px 0 16px; }
@@ -139,12 +171,16 @@
     color: var(--muted);
     font-size: var(--fs-sm);
   }
+  .actions { display: flex; gap: 16px; }
+  .note { margin: 12px 0 0; font-size: var(--fs-sm); }
+  .note.good { color: var(--good); }
+  .note.bad { color: var(--bad); }
   .link { border: none; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 0; font-weight: 450; }
   @media (max-width: 380px) {
     .area { gap: 12px; padding: 16px; }
     .mark { width: 44px; height: 44px; font-size: 32px; }
   }
   @media (min-width: 900px) {
-    h1, .areas, footer { max-width: 640px; margin-inline: auto; }
+    h1, .areas, footer, .note { max-width: 640px; margin-inline: auto; }
   }
 </style>

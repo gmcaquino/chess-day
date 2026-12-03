@@ -25,6 +25,12 @@ class Progress {
     return change;
   }
 
+  /** Replace everything with a restored save and persist it. */
+  replace(save) {
+    this.save = save;
+    writeSave(save);
+  }
+
   reset() {
     clearSave();
     this.save = defaultSave();
