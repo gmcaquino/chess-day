@@ -10,6 +10,7 @@
   import { generateCandidates } from '../lib/candidates.js';
   import { brushFor, midgamePosition } from '../lib/midgame.js';
   import { explainCandidate } from '../lib/explain.js';
+  import { playResult } from '../lib/sound.js';
   import { addMiss, dueReviews, review, reviewPuzzle, INTERVALS } from '../lib/reviews.js';
 
   let puzzle = $state(null);
@@ -59,6 +60,7 @@
     if (status !== 'choose') return;
     picked = c;
     status = 'answered';
+    playResult(c.best || c.credit >= 0.5);
     if (mode === 'review') {
       let left;
       progress.update((s) => {

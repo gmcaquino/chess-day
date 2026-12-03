@@ -6,6 +6,7 @@
   import { legalDests } from './chess.js';
   import { needsPromotion } from './promotion.js';
   import PromotionPicker from './PromotionPicker.svelte';
+  import { playMove, playResult } from './sound.js';
 
   /**
    * Plays one Lichess-style puzzle.
@@ -23,11 +24,14 @@
   let picker;
   let status = $state('loading'); // 'loading' | 'play' | 'wrong' | 'correct' | 'solved' | 'failed'
   let finished = false;
+  let shownFen; // last position drawn, for the move sound
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function sync(movable = true) {
     const chess = session.chess;
+    playMove(shownFen, chess.fen());
+    shownFen = chess.fen();
     ground.set({
       fen: chess.fen(),
       turnColor: chess.turn() === 'w' ? 'white' : 'black',
@@ -53,6 +57,7 @@
     if (r.result === 'illegal') return sync();
     if (r.result === 'wrong') {
       status = 'wrong';
+      playResult(false);
       sync(false);
       await wait(500);
       sync();
@@ -67,6 +72,7 @@
         sync(false);
       }
       status = 'solved';
+      playResult(true);
       finish(session.mistakes === 0);
       return;
     }
@@ -77,6 +83,7 @@
 
   onMount(() => {
     session = new PuzzleSession(puzzle);
+    shownFen = puzzle.fen;
     ground = Chessground(el, {
       fen: puzzle.fen,
       orientation: session.color,

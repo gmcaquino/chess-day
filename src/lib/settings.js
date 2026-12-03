@@ -1,12 +1,13 @@
 // Player preferences for every board, saved with progress (so backups keep them).
 import { progress } from './progress.svelte.js';
 
-export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true };
+export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false };
 
 export const SETTING_LABELS = {
   coordinates: { label: 'Show coordinates', hint: 'Files and ranks along the edge of the board.' },
   showDests: { label: 'Show legal moves', hint: 'Dots on the squares a picked-up piece can move to.' },
   animation: { label: 'Animate moves', hint: 'Pieces slide instead of jumping. Off when your device asks for reduced motion.' },
+  sounds: { label: 'Sounds', hint: 'A click for each move and a short tone for right and wrong answers.' },
 };
 
 /** Chessground options from a settings object (pure, for tests). */
