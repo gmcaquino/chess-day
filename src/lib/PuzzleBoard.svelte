@@ -3,6 +3,8 @@
   import { Chessground } from '@lichess-org/chessground';
   import { PuzzleSession } from './puzzle.js';
   import { legalDests } from './chess.js';
+  import { needsPromotion } from './promotion.js';
+  import PromotionPicker from './PromotionPicker.svelte';
 
   /**
    * Plays one Lichess-style puzzle.
@@ -17,6 +19,7 @@
   let el;
   let ground;
   let session;
+  let picker;
   let status = $state('loading'); // 'loading' | 'play' | 'wrong' | 'correct' | 'solved' | 'failed'
   let finished = false;
 
@@ -40,7 +43,12 @@
   }
 
   async function onUserMove(from, to) {
-    const r = session.tryMove(from, to);
+    let promotion;
+    if (needsPromotion(session.chess.fen(), from, to)) {
+      promotion = await picker.ask(session.color);
+      if (!promotion) return sync();
+    }
+    const r = session.tryMove(from, to, promotion);
     if (r.result === 'illegal') return sync();
     if (r.result === 'wrong') {
       status = 'wrong';
@@ -107,10 +115,12 @@
 
 <div class="board-wrap" data-status={status}>
   <div class="board" bind:this={el}></div>
+  <PromotionPicker bind:this={picker} />
 </div>
 
 <style>
   .board-wrap {
+    position: relative;
     width: var(--board-size);
     margin: 0 auto;
     border-radius: 4px;

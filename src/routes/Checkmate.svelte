@@ -18,9 +18,9 @@
   <span class="rating">Rating {rating}</span>
 </div>
 
-<div class="tabs" role="tablist">
-  <button role="tab" aria-selected={tab === 'rated'} class:on={tab === 'rated'} onclick={() => { tab = 'rated'; pattern = null; }}>Rated puzzles</button>
-  <button role="tab" aria-selected={tab === 'patterns'} class:on={tab === 'patterns'} onclick={() => { tab = 'patterns'; pattern = null; }}>Mating patterns</button>
+<div class="tabs segmented" role="tablist">
+  <button role="tab" aria-selected={tab === 'rated'} onclick={() => { tab = 'rated'; pattern = null; }}>Rated puzzles</button>
+  <button role="tab" aria-selected={tab === 'patterns'} onclick={() => { tab = 'patterns'; pattern = null; }}>Mating patterns</button>
 </div>
 
 {#if tab === 'rated'}
@@ -37,14 +37,15 @@
   {/key}
 {:else}
   <p class="muted intro">Learn the classic mating nets, then practise each one with real puzzles near your rating.</p>
-  <ul class="patterns">
+  <ul class="patterns list">
     {#each MATING_PATTERNS as p (p.theme)}
       {@const s = stats[p.theme]}
       <li>
-        <button onclick={() => (pattern = p)}>
+        <button class="row-button" onclick={() => (pattern = p)}>
           <span class="name">{p.name}</span>
           <span class="idea">{p.idea}</span>
-          <span class="stat">{s ? `${s.solved} solved, ${s.failed} missed` : 'Not practised yet'}</span>
+          <span class="stat" class:seen={s}>{s ? `${s.solved} solved, ${s.failed} missed` : 'Not practised yet'}</span>
+          <span class="go" aria-hidden="true">›</span>
         </button>
       </li>
     {/each}
@@ -52,26 +53,33 @@
 {/if}
 
 <style>
-  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--content); margin: 8px auto 8px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--content); margin: 8px auto 12px; }
   h1 { margin: 0; }
-  .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .tabs { display: flex; gap: 8px; max-width: var(--content); margin: 0 auto 12px; }
-  .tabs button { flex: 1; }
+  .rating { font-weight: 650; color: var(--accent); }
+  .tabs { max-width: var(--content); margin: 0 auto 16px; }
   .muted { color: var(--muted); }
   .intro, .lesson, .back { max-width: var(--content); margin-left: auto; margin-right: auto; }
+  .intro { margin-top: 0; }
   .back { display: block; margin-bottom: 8px; }
-  .lesson h2 { margin: 4px 0; }
-  .lesson p { margin: 6px 0; line-height: 1.5; }
-  .patterns { list-style: none; padding: 0; max-width: var(--content); margin: 0 auto; display: grid; gap: 8px; }
-  .patterns button {
-    width: 100%;
+  .lesson { padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; }
+  .lesson h2 { margin: 0 0 6px; }
+  .lesson p { margin: 6px 0 0; }
+  .patterns { max-width: var(--content); margin: 0 auto; }
+  .row-button {
     display: grid;
-    gap: 4px;
-    text-align: left;
-    padding: 12px 14px;
-    height: auto;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 14px 16px;
   }
-  .name { font-weight: 700; }
-  .idea { color: var(--muted); font-size: 0.95rem; }
-  .stat { font-size: 0.85rem; color: var(--accent); }
+  .name { font-weight: 650; }
+  .idea { grid-column: 1; color: var(--muted); font-size: var(--fs-sm); }
+  .stat { grid-column: 1; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stat.seen { color: var(--accent); font-weight: 600; }
+  .go { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 1.5rem; color: var(--muted); line-height: 1; }
+  @media (min-width: 900px) {
+    .patterns { display: grid; grid-template-columns: 1fr 1fr; }
+    .patterns > li + li { border-top: none; }
+    .patterns > li { border-bottom: 1px solid var(--border); margin-bottom: -1px; }
+    .patterns > li:nth-child(odd) { border-right: 1px solid var(--border); }
+  }
 </style>

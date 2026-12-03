@@ -112,6 +112,78 @@ button.on, button[aria-selected='true'], button[aria-pressed='true'] {
 }
 button:focus-visible { outline-offset: 2px; }
 
+/* Tabs: a segmented control. Buttons inside take the selected style from aria-selected. */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--border) 55%, transparent);
+}
+.segmented button {
+  flex: 1;
+  min-height: 40px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 10px;
+}
+.segmented button:hover:not(:disabled) { border-color: transparent; color: var(--text); }
+.segmented button[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+/* Grouped list: one bordered block, rows divided by hairlines (home, openings, patterns). */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.list > li + li { border-top: 1px solid var(--border); }
+.list .row-button {
+  width: 100%;
+  height: auto;
+  border: none;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font-weight: 450;
+}
+.list .row-button:hover:not(:disabled) { background: var(--accent-soft); }
+.list .row-button:focus-visible { outline-offset: -3px; }
+
+input[type='search'], input[type='text'] {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+input[type='search']:focus, input[type='text']:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* Small secondary label, e.g. an ECO code. */
+.chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Outcome of an answer: one tinted line that slides in once. */
 .result {
   display: flex;

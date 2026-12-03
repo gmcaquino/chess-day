@@ -80,9 +80,9 @@
   <div class="heading">
     <h2>{line.name}</h2>
     <p class="muted">{line.eco} · {movesText(line.san)}</p>
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected={mode === 'walk'} class:on={mode === 'walk'} onclick={() => (mode = 'walk')}>Walkthrough</button>
-      <button role="tab" aria-selected={mode === 'drill'} class:on={mode === 'drill'} onclick={startDrill}>Memory drill</button>
+    <div class="tabs segmented" role="tablist">
+      <button role="tab" aria-selected={mode === 'walk'} onclick={() => (mode = 'walk')}>Walkthrough</button>
+      <button role="tab" aria-selected={mode === 'drill'} onclick={startDrill}>Memory drill</button>
     </div>
   </div>
   {/snippet}
@@ -173,8 +173,7 @@
   .back { justify-self: start; }
   .muted { color: var(--muted); }
   .small { font-size: 0.85rem; }
-  .tabs, .controls, .row, .side-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .tabs button { flex: 1; }
+  .controls, .row, .side-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .controls { justify-content: center; }
   .count { min-width: 60px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
   .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 72px; }
