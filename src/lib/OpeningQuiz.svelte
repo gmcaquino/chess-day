@@ -1,4 +1,5 @@
 <script>
+  import { boardPrefs } from './settings.js';
   import { onMount } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
   import { Chess } from 'chess.js';
@@ -86,8 +87,9 @@
 
   onMount(() => {
     ground = Chessground(el, {
-      coordinates: true,
-      movable: { free: false, showDests: true },
+      coordinates: boardPrefs().coordinates,
+      animation: { enabled: boardPrefs().animation },
+      movable: { free: false, showDests: boardPrefs().showDests },
       events: { move: onMove },
     });
     load();

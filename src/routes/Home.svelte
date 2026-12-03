@@ -123,6 +123,7 @@
     <span>Started at the default rating.</span>
   {/if}
   <span class="actions">
+    <a class="link" href={href('settings')}>Settings</a>
     <button class="link" onclick={backUp}>Back up</button>
     <button class="link" onclick={() => fileInput.click()}>Restore</button>
     <button class="link" onclick={startOver}>Start over</button>

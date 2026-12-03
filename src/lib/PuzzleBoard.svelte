@@ -1,4 +1,5 @@
 <script>
+  import { boardPrefs } from './settings.js';
   import { onMount } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
   import { PuzzleSession } from './puzzle.js';
@@ -79,8 +80,9 @@
     ground = Chessground(el, {
       fen: puzzle.fen,
       orientation: session.color,
-      coordinates: true,
-      movable: { free: false, showDests: true },
+      coordinates: boardPrefs().coordinates,
+      animation: { enabled: boardPrefs().animation },
+      movable: { free: false, showDests: boardPrefs().showDests },
       draggable: { showGhost: true },
       events: { move: (from, to) => onUserMove(from, to) },
     });
