@@ -258,3 +258,24 @@ cg-board { touch-action: none; }
 @media (min-width: 900px) and (min-height: 560px) {
   :root { --content: 928px; }
 }
+
+/* Keyboard shortcut hint inside a button; hidden where there is no keyboard. */
+kbd.key {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--muted);
+  background: transparent;
+}
+button.primary kbd.key { color: inherit; border-color: color-mix(in srgb, currentColor 45%, transparent); }
+@media (hover: none), (pointer: coarse) {
+  kbd.key { display: none; }
+}

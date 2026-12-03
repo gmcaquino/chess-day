@@ -13,6 +13,7 @@
   import { scoreToCp } from './uci.js';
   import { moveNote } from './moveNotes.js';
   import { progress } from './progress.svelte.js';
+  import { shortcutKey, isNext } from './shortcuts.js';
   import { movesText } from './openings.js';
   import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition } from './quiz.js';
 
@@ -98,7 +99,16 @@
     load();
     return () => ground.destroy();
   });
+
+  function onkey(e) {
+    if (result && !checking && isNext(shortcutKey(e))) {
+      e.preventDefault();
+      load();
+    }
+  }
 </script>
+
+<svelte:window onkeydown={onkey} />
 
 <div class="quiz">
   <TrainLayout>
@@ -126,7 +136,7 @@
       <p>{pos.answer.san}: {result.note}</p>
       <div class="row">
         <RatingChange label="Openings" {...result.change} />
-        <button class="primary" onclick={load}>Next question</button>
+        <button class="primary" onclick={load}>Next question <kbd class="key">N</kbd></button>
       </div>
     {:else if question}
       <p class="muted">Quiz rating {question.rating}. A known alternative earns partial credit.</p>

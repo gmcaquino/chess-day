@@ -4,6 +4,7 @@
   import PuzzleBoard from './PuzzleBoard.svelte';
   import RatingChange from './RatingChange.svelte';
   import { progress } from './progress.svelte.js';
+  import { shortcutKey, isNext } from './shortcuts.js';
   import { nextPuzzle } from './pool.js';
   import { mateLength, patternsOf } from './data/patterns.js';
 
@@ -51,7 +52,19 @@
   }
 
   load();
+
+  function onkey(e) {
+    const k = shortcutKey(e);
+    if (!k || !puzzle || error) return;
+    if (k === 'h' && !outcome) puzzleBoard?.hint();
+    else if (k === 's' && !outcome) puzzleBoard?.giveUp();
+    else if (isNext(k)) load();
+    else return;
+    e.preventDefault();
+  }
 </script>
+
+<svelte:window onkeydown={onkey} />
 
 {#if error}
   <p class="error">{error}</p>
@@ -82,10 +95,10 @@
     {/if}
     <span class="actions">
       {#if !outcome}
-        <button onclick={() => puzzleBoard.hint()}>Hint</button>
-        <button onclick={() => puzzleBoard.giveUp()}>Show solution</button>
+        <button onclick={() => puzzleBoard.hint()}>Hint <kbd class="key">H</kbd></button>
+        <button onclick={() => puzzleBoard.giveUp()}>Show solution <kbd class="key">S</kbd></button>
       {/if}
-      <button class:primary={outcome} onclick={load}>{outcome ? 'Next puzzle' : 'Skip'}</button>
+      <button class:primary={outcome} onclick={load}>{outcome ? 'Next puzzle' : 'Skip'} <kbd class="key">N</kbd></button>
     </span>
   </div>
 

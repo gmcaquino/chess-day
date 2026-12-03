@@ -1,0 +1,20 @@
+// Keyboard shortcuts for the training screens.
+
+/**
+ * The shortcut a keydown means, lower-cased ('h', 'n', '1', 'enter', ...),
+ * or null when it should be left alone: a modifier is held, the player is
+ * typing in a field, Enter is pressed on a focused control (the browser
+ * already clicks it), or a dialog such as the promotion picker is open.
+ */
+export function shortcutKey(e, doc = globalThis.document) {
+  if (!e || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return null;
+  const t = e.target;
+  if (t?.closest?.('input, textarea, select, [contenteditable="true"]')) return null;
+  if (doc?.querySelector?.('[role="dialog"]')) return null;
+  const key = (e.key || '').toLowerCase();
+  if (key === 'enter' && t?.closest?.('button, a, [role="button"], [role="tab"]')) return null;
+  return key || null;
+}
+
+/** Is this the "next" shortcut (N or Enter)? */
+export const isNext = (key) => key === 'n' || key === 'enter';
