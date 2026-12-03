@@ -4,12 +4,14 @@
   import { progress } from '../lib/progress.svelte.js';
   import { mateSetsFor } from '../lib/pool.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
+  import { suggestPattern } from '../lib/weakness.js';
 
   let tab = $state('rated'); // 'rated' | 'patterns'
   let pattern = $state(null); // selected pattern when practising one
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
   const stats = $derived(progress.save.checkmate.patternsSeen);
+  const suggestion = $derived(suggestPattern(MATING_PATTERNS, stats));
 </script>
 
 <a class="back-link" href={href('home')}>&larr; Home</a>
@@ -37,6 +39,18 @@
   {/key}
 {:else}
   <p class="muted intro">Learn the classic mating nets, then practise each one with real puzzles near your rating.</p>
+  {#if suggestion}
+    {@const sp = suggestion.pattern}
+    {@const ss = stats[sp.theme]}
+    <section class="suggest" aria-labelledby="suggest-h">
+      <div class="suggest-text">
+        <span class="eyebrow" id="suggest-h">{suggestion.reason === 'weak' ? 'Practise your weak spot' : 'Try a new pattern'}</span>
+        <span class="suggest-name">{sp.name}</span>
+        <span class="suggest-why">{suggestion.reason === 'weak' ? `${ss.solved} solved, ${ss.failed} missed` : sp.idea}</span>
+      </div>
+      <button class="primary" onclick={() => (pattern = sp)}>Practise</button>
+    </section>
+  {/if}
   <ul class="patterns list">
     {#each MATING_PATTERNS as p (p.theme)}
       {@const s = stats[p.theme]}
@@ -60,6 +74,24 @@
   .muted { color: var(--muted); }
   .intro, .lesson, .back { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .intro { margin-top: 0; }
+  .suggest {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: var(--content);
+    margin: 0 auto 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--surface);
+  }
+  .suggest-text { display: grid; gap: 2px; min-width: 0; }
+  .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+  .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
+  .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
+  .suggest .primary { flex: none; }
   .back { display: block; margin-bottom: 8px; }
   .lesson { padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; }
   .lesson h2 { margin: 0 0 6px; }
