@@ -11,6 +11,7 @@
   import { brushFor, midgamePosition } from '../lib/midgame.js';
   import { explainCandidate } from '../lib/explain.js';
   import { playResult } from '../lib/sound.js';
+  import { shortcutKey, isNext } from '../lib/shortcuts.js';
   import { addMiss, dueReviews, review, reviewPuzzle, INTERVALS } from '../lib/reviews.js';
 
   let puzzle = $state(null);
@@ -93,7 +94,19 @@
   const verdict = (c) => (c.best ? 'Best move' : c.credit >= 0.5 ? 'Decent' : 'Mistake');
 
   load();
+
+  function onkey(e) {
+    const k = shortcutKey(e);
+    if (!k) return;
+    const n = Number(k);
+    if (status === 'choose' && n >= 1 && n <= candidates.length) choose(candidates[n - 1]);
+    else if ((status === 'choose' || status === 'answered') && isNext(k)) load();
+    else return;
+    e.preventDefault();
+  }
 </script>
+
+<svelte:window onkeydown={onkey} />
 
 <a class="back-link" href={href('home')}>&larr; Home</a>
 <div class="head">
@@ -141,7 +154,7 @@
     <p class="muted center small">Preparing candidate moves...</p>
   {:else}
     <div class="choices">
-      {#each candidates as c (c.uci)}
+      {#each candidates as c, i (c.uci)}
         <button
           class="choice"
           class:picked={picked === c}
@@ -156,6 +169,7 @@
           onclick={() => choose(c)}
         >
           <span class="san">{c.san}</span>
+          {#if status === 'choose'}<kbd class="key">{i + 1}</kbd>{/if}
           {#if status === 'answered'}
             <span class="verdict">{verdict(c)}</span>
             {#if picked === c}<span class="mine">Your pick</span>{/if}
@@ -195,7 +209,7 @@
     {:else}
       <span class="muted">Position rated {puzzle.rating}</span>
     {/if}
-    <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'}</button>
+    <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'} <kbd class="key">N</kbd></button>
   </div>
   {/snippet}
   </TrainLayout>
@@ -213,6 +227,7 @@
   .choices, .result, .bar, .explain { width: 100%; }
   .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: var(--content); margin: 12px auto 0; }
   .choice { position: relative; display: grid; gap: 2px; justify-items: center; align-content: center; padding: 10px 6px; height: auto; min-height: 64px; }
+  .choice .key { position: absolute; top: 4px; left: 4px; margin: 0; }
   .choice.skeleton { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); animation: breathe 1.6s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: 0.5; } }
   .san { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.01em; }
