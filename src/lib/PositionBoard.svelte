@@ -1,4 +1,5 @@
 <script>
+  import { boardPrefs } from './settings.js';
   import { onMount } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
 
@@ -17,7 +18,8 @@
       orientation,
       lastMove,
       viewOnly: true,
-      coordinates: true,
+      coordinates: boardPrefs().coordinates,
+      animation: { enabled: boardPrefs().animation },
       drawable: { enabled: false, visible: true },
     });
     return () => ground.destroy();

@@ -1,4 +1,5 @@
 <script>
+  import { boardPrefs } from './settings.js';
   import { onMount, untrack } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
   import { Chess, legalDests, toColor } from './chess.js';
@@ -30,8 +31,9 @@
     ground = Chessground(el, {
       fen: chess.fen(),
       orientation,
-      coordinates: true,
-      movable: { free: false, showDests: true },
+      coordinates: boardPrefs().coordinates,
+      animation: { enabled: boardPrefs().animation },
+      movable: { free: false, showDests: boardPrefs().showDests },
       draggable: { showGhost: true },
       events: {
         move: (from, to) => {

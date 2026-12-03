@@ -1,0 +1,72 @@
+<script>
+  import { href } from '../lib/router.js';
+  import { progress } from '../lib/progress.svelte.js';
+  import { DEFAULT_SETTINGS, SETTING_LABELS } from '../lib/settings.js';
+
+  const settings = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings });
+
+  function toggle(key) {
+    progress.update((s) => {
+      s.settings = { ...DEFAULT_SETTINGS, ...s.settings, [key]: !settings[key] };
+    });
+  }
+</script>
+
+<a class="back-link" href={href('home')}>&larr; Home</a>
+<h1>Settings</h1>
+
+<ul class="list settings">
+  {#each Object.entries(SETTING_LABELS) as [key, { label, hint }] (key)}
+    <li>
+      <label class="row">
+        <span class="text">
+          <span class="label">{label}</span>
+          <span class="hint">{hint}</span>
+        </span>
+        <input type="checkbox" role="switch" checked={settings[key]} onchange={() => toggle(key)} />
+      </label>
+    </li>
+  {/each}
+</ul>
+<p class="fine">Changes apply to the next board you open. They are saved on this device and included in backups.</p>
+
+<style>
+  h1 { margin: 8px 0 16px; }
+  .settings, .fine, h1, .back-link { max-width: 640px; margin-inline: auto; }
+  .back-link { display: block; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; cursor: pointer; }
+  .text { display: grid; gap: 2px; }
+  .label { font-weight: 600; }
+  .hint, .fine { color: var(--muted); font-size: var(--fs-sm); }
+  .fine { margin-top: 12px; }
+  input[type='checkbox'] {
+    appearance: none;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+    margin: 0;
+  }
+  input[type='checkbox']::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: transform 150ms ease;
+  }
+  input[type='checkbox']:checked { background: var(--accent); }
+  input[type='checkbox']:checked::after { transform: translateX(18px); }
+  input[type='checkbox']:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    input[type='checkbox'], input[type='checkbox']::after { transition: none; }
+  }
+</style>

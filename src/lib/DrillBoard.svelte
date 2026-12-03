@@ -1,4 +1,5 @@
 <script>
+  import { boardPrefs } from './settings.js';
   import { onMount } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
   import { LineDrill } from './drill.js';
@@ -73,8 +74,9 @@
     drill = new LineDrill(line, color);
     ground = Chessground(el, {
       orientation: color,
-      coordinates: true,
-      movable: { free: false, showDests: true },
+      coordinates: boardPrefs().coordinates,
+      animation: { enabled: boardPrefs().animation },
+      movable: { free: false, showDests: boardPrefs().showDests },
       events: { move: onMove },
     });
     sync(false);

@@ -22,6 +22,7 @@ export function defaultSave() {
     checkmate: { patternsSeen: {} }, // { [theme]: { solved, failed } }
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
     activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak
+    settings: { coordinates: true, showDests: true, animation: true }, // board preferences
   };
 }
 
