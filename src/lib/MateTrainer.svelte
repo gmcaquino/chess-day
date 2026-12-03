@@ -5,6 +5,8 @@
   import RatingChange from './RatingChange.svelte';
   import { progress } from './progress.svelte.js';
   import { shortcutKey, isNext } from './shortcuts.js';
+  import { analysisUrl } from './lichess.js';
+  import { midgamePosition } from './midgame.js';
   import { nextPuzzle } from './pool.js';
   import { mateLength, patternsOf } from './data/patterns.js';
 
@@ -20,6 +22,7 @@
   let outcome = $state(null);
   let error = $state('');
   let key = $state(0);
+  const start = $derived(puzzle ? midgamePosition(puzzle) : null); // the position the player faced
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
   const mateIn = $derived(puzzle ? mateLength(puzzle.themes) : null);
@@ -114,6 +117,7 @@
       {:else}
         <p class="muted">No named pattern for this one.</p>
       {/each}
+      <a class="analyse" href={analysisUrl(start?.fen ?? '', start?.color)} target="_blank" rel="noopener noreferrer">Analyse on Lichess &nearr;</a>
     </div>
   {/if}
   {/snippet}
