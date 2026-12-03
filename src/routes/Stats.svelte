@@ -1,0 +1,66 @@
+<script>
+  import { href } from '../lib/router.js';
+  import { progress } from '../lib/progress.svelte.js';
+  import { areaStats } from '../lib/stats.js';
+  import RatingChart from '../lib/RatingChart.svelte';
+
+  const AREAS = [
+    { key: 'openings', title: 'Openings', unit: 'quiz question' },
+    { key: 'midgame', title: 'Midgame', unit: 'position' },
+    { key: 'checkmate', title: 'Checkmate', unit: 'puzzle' },
+  ];
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]) })));
+</script>
+
+<h1>Your progress</h1>
+
+<div class="areas">
+  {#each stats as { key, title, unit, s } (key)}
+    <section class="area" aria-labelledby="h-{key}">
+      <div class="head">
+        <h2 id="h-{key}">{title}</h2>
+        <span class="rating">{s.rating}</span>
+      </div>
+      {#if s.points.length > 1}
+        <RatingChart points={s.points} label="{title} rating" />
+        <dl class="nums">
+          <div><dt>Played</dt><dd>{s.games}</dd></div>
+          <div><dt>Success</dt><dd>{s.successRate}%</dd></div>
+          <div><dt>Best</dt><dd>{s.best}</dd></div>
+          <div><dt>Streak</dt><dd>{s.streak}</dd></div>
+        </dl>
+        {#if s.recent < s.games}
+          <p class="fine">Chart and success rate cover your last {plural(s.recent, unit)}.</p>
+        {/if}
+      {:else}
+        <p class="empty">No results yet. <a href={href(key)}>Start training</a></p>
+      {/if}
+    </section>
+  {/each}
+</div>
+
+<style>
+  h1 { margin: 12px 0 16px; }
+  .areas { display: grid; gap: 12px; }
+  .area {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 16px 20px 18px;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+  h2 { margin: 0; }
+  .rating { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
+  .nums div { display: grid; gap: 2px; }
+  dt { color: var(--muted); font-size: 0.75rem; }
+  dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fine, .empty { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+  @media (min-width: 900px) {
+    h1, .areas { max-width: 640px; margin-inline: auto; }
+  }
+</style>

@@ -101,6 +101,11 @@
   {/each}
 </ul>
 
+<a class="stats-link" href={href('stats')}>
+  <span>Your progress</span>
+  <span class="chev" aria-hidden="true">›</span>
+</a>
+
 <footer>
   {#if save.seedElo}
     <span>Started from {save.seedElo} on {SEED_SOURCES[save.seedSource]?.label ?? 'an official list'}.</span>
@@ -161,6 +166,22 @@
   .delta { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .delta.up { color: var(--good); }
   .delta.down { color: var(--bad); }
+  .stats-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 120ms ease;
+  }
+  .stats-link:hover { background: var(--accent-soft); }
+  .chev { color: var(--muted); font-size: 1.25rem; line-height: 1; }
   footer {
     display: flex;
     justify-content: space-between;
@@ -181,6 +202,6 @@
     .mark { width: 44px; height: 44px; font-size: 32px; }
   }
   @media (min-width: 900px) {
-    h1, .areas, footer, .note { max-width: 640px; margin-inline: auto; }
+    h1, .areas, .stats-link, footer, .note { max-width: 640px; margin-inline: auto; }
   }
 </style>
