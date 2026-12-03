@@ -5,6 +5,7 @@
   import { LineDrill } from './drill.js';
   import { legalDests } from './chess.js';
   import { needsPromotion } from './promotion.js';
+  import { playMove, playResult } from './sound.js';
   import PromotionPicker from './PromotionPicker.svelte';
 
   /**
@@ -18,10 +19,13 @@
   let ground;
   let drill;
   let picker;
+  let shownFen; // last position drawn, for the move sound
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function sync(movable = true) {
     const c = drill.chess;
+    playMove(shownFen, c.fen());
+    shownFen = c.fen();
     ground.set({
       fen: c.fen(),
       turnColor: c.turn() === 'w' ? 'white' : 'black',
@@ -40,6 +44,7 @@
     if (drill.done) {
       sync(false);
       onstatus({ ply: drill.ply, status: 'done' });
+      playResult(drill.mistakes === 0);
       onfinish({ mistakes: drill.mistakes });
     } else {
       sync();
@@ -58,6 +63,7 @@
     if (r.result === 'wrong') {
       const sq = drill.expectedSquares();
       onstatus({ ply: drill.ply, status: 'wrong', expected: r.expected });
+      playResult(false);
       sync(false);
       ground.setAutoShapes([{ orig: sq[0], dest: sq[1], brush: 'green' }]);
       await wait(1400);
@@ -72,6 +78,7 @@
 
   onMount(() => {
     drill = new LineDrill(line, color);
+    shownFen = drill.chess.fen();
     ground = Chessground(el, {
       orientation: color,
       coordinates: boardPrefs().coordinates,

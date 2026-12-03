@@ -1,5 +1,6 @@
 <script>
   import { boardPrefs } from './settings.js';
+  import { playMove } from './sound.js';
   import { onMount, untrack } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
   import { Chess, legalDests, toColor } from './chess.js';
@@ -38,7 +39,9 @@
       events: {
         move: (from, to) => {
           // Auto-queen for now; a promotion picker can come later.
+          const before = chess.fen();
           const move = chess.move({ from, to, promotion: 'q' });
+          if (move) playMove(before, chess.fen());
           sync();
           if (move) onmove(move);
         },

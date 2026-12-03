@@ -1,5 +1,6 @@
 <script>
   import { boardPrefs } from './settings.js';
+  import { playMove, playResult } from './sound.js';
   import { onMount } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
   import { Chess } from 'chess.js';
@@ -49,6 +50,7 @@
     }
     const chess = new Chess(pos.fen);
     const m = chess.move({ from, to, promotion: promotion ?? 'q' });
+    playMove(pos.fen, chess.fen());
     ground.set({ movable: { color: undefined, dests: new Map() } });
     const prefix = line.san.slice(0, question.ply);
     const alternatives = bookAlternatives(openings, prefix);
@@ -61,6 +63,7 @@
     }
     const grade = gradeAnswer({ playedSan: m.san, answerSan: pos.answer.san, alternatives, engineLoss: loss });
     const change = progress.record('openings', question, grade.score);
+    playResult(grade.kind === 'book' || grade.score >= 0.5);
     if (grade.kind !== 'book') {
       ground.setAutoShapes([{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
     }
