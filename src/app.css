@@ -279,3 +279,6 @@ button.primary kbd.key { color: inherit; border-color: color-mix(in srgb, curren
 @media (hover: none), (pointer: coarse) {
   kbd.key { display: none; }
 }
+
+/* Link out to the Lichess analysis board after a position is finished. */
+a.analyse { display: inline-block; margin-top: 8px; font-size: var(--fs-sm); }
