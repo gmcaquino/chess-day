@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Openings and Checkmate screens: tabs and clean list rows, an ECO tag on each opening, Practise and Remove in your list, and mating patterns in two columns on desktop with your record per pattern.
+- Promotion picker: when a pawn reaches the last rank you choose queen, rook, bishop or knight, so underpromotion works in puzzles, drills and the quiz.
+
 ## 0.2.0
 
 - New look: a cool neutral palette with one violet accent, a bundled typeface (works offline), consistent buttons with a visible focus ring, and light and dark modes tuned together.
