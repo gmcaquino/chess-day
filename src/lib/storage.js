@@ -21,6 +21,7 @@ export function defaultSave() {
     midgame: { reviews: [] }, // spaced-repetition queue: [{ id, due, interval, ease, reps }]
     checkmate: { patternsSeen: {} }, // { [theme]: { solved, failed } }
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
+    activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak
   };
 }
 

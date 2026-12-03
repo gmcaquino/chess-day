@@ -1,4 +1,5 @@
 import { applyResult } from './rating.js';
+import { logActivity } from './streak.js';
 
 /**
  * Record a finished puzzle on a save draft: moves that area's rating and
@@ -11,6 +12,7 @@ export function recordResult(save, area, puzzle, score, now = Date.now()) {
   save.ratings[area] = entry;
   save.solved[puzzle.id] = now;
   pruneSeen(save.solved);
+  logActivity(save, now);
   return { before, after: entry.rating, delta };
 }
 

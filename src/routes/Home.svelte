@@ -4,12 +4,14 @@
   import { SEED_SOURCES } from '../lib/rating.js';
   import { dueReviews } from '../lib/reviews.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
+  import { trainingStreak } from '../lib/streak.js';
   import { downloadBackup, readBackup, puzzlesPlayed } from '../lib/backup.js';
 
   const save = $derived(progress.save);
   const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
   const listSize = $derived(save.openings.studyList.length);
   const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
+  const day = $derived(trainingStreak(save));
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
   // What to do next in each area: one short line, highlighted when something is waiting.
@@ -75,7 +77,15 @@
   }
 </script>
 
-<h1>Train today</h1>
+<div class="title-row">
+  <h1>Train today</h1>
+  {#if day.streak || day.today}
+    <p class="streak">
+      {#if day.streak}<strong>{day.streak}-day streak</strong>{/if}
+      {#if day.today}<span>{day.today} today</span>{:else}<span>train today to keep it</span>{/if}
+    </p>
+  {/if}
+</div>
 
 <ul class="areas">
   {#each areas as a (a.route)}
@@ -124,7 +134,11 @@
 {/if}
 
 <style>
-  h1 { margin: 12px 0 16px; }
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin: 12px 0 16px; }
+  h1 { margin: 0; }
+  .streak { display: flex; gap: 6px; margin: 0; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .streak > * + *::before { content: '·'; margin-right: 6px; color: var(--muted); }
+  .streak strong { color: var(--accent); font-weight: 650; }
   .areas {
     list-style: none;
     margin: 0;
@@ -202,6 +216,6 @@
     .mark { width: 44px; height: 44px; font-size: 32px; }
   }
   @media (min-width: 900px) {
-    h1, .areas, .stats-link, footer, .note { max-width: 640px; margin-inline: auto; }
+    .title-row, .areas, .stats-link, footer, .note { max-width: 640px; margin-inline: auto; }
   }
 </style>
