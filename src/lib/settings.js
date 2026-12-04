@@ -1,7 +1,19 @@
 // Player preferences for every board, saved with progress (so backups keep them).
 import { progress } from './progress.svelte.js';
 
-export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, dailyGoal: 10 };
+export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, dailyGoal: 10, boardTheme: 'slate' };
+
+/** Board colour choices: [light, dark] square colours, used for the Settings swatches. */
+export const BOARD_THEMES = {
+  slate: { label: 'Slate', colors: ['#ecebf0', '#b2adc3'] },
+  green: { label: 'Green', colors: ['#eeeed2', '#769656'] },
+  wood: { label: 'Wood', colors: ['#f0d9b5', '#b58863'] },
+};
+
+/** The saved board theme, falling back to slate for unknown values. */
+export function boardTheme(settings = {}) {
+  return BOARD_THEMES[settings.boardTheme] ? settings.boardTheme : 'slate';
+}
 
 /** Daily goal choices (results per day); 0 turns the goal off. */
 export const GOAL_CHOICES = [0, 5, 10, 20];

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 vi.mock('./progress.svelte.js', () => ({ progress: { save: {} } }));
-import { groundOptions, DEFAULT_SETTINGS } from './settings.js';
+import { groundOptions, DEFAULT_SETTINGS, boardTheme } from './settings.js';
 import { defaultSave, migrate } from './storage.js';
 
 describe('board settings', () => {
@@ -14,5 +14,13 @@ describe('board settings', () => {
     const old = defaultSave();
     delete old.settings;
     expect(migrate(old).settings).toEqual(DEFAULT_SETTINGS);
+  });
+});
+
+describe('boardTheme', () => {
+  it('defaults to slate and rejects unknown themes', () => {
+    expect(boardTheme()).toBe('slate');
+    expect(boardTheme({ boardTheme: 'neon' })).toBe('slate');
+    expect(boardTheme({ boardTheme: 'wood' })).toBe('wood');
   });
 });

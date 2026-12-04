@@ -8,11 +8,17 @@
   import Settings from './routes/Settings.svelte';
   import Onboarding from './routes/Onboarding.svelte';
   import { progress } from './lib/progress.svelte.js';
+  import { boardTheme } from './lib/settings.js';
 
   const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate, stats: Stats, settings: Settings };
 
   let route = $state(parseHash(location.hash));
   const View = $derived(views[route]);
+
+  // Board colours live on <html> so every board picks them up at once.
+  $effect(() => {
+    document.documentElement.dataset.board = boardTheme(progress.save.settings);
+  });
 </script>
 
 <svelte:window onhashchange={() => (route = parseHash(location.hash))} />
