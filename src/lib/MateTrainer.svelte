@@ -3,6 +3,8 @@
   import TrainLayout from './TrainLayout.svelte';
   import PuzzleBoard from './PuzzleBoard.svelte';
   import RatingChange from './RatingChange.svelte';
+  import SessionScore from './SessionScore.svelte';
+  import { EMPTY_TALLY, addAnswer } from './session.js';
   import { progress } from './progress.svelte.js';
   import { shortcutKey, isNext } from './shortcuts.js';
   import { analysisUrl } from './lichess.js';
@@ -20,6 +22,7 @@
   let puzzle = $state(null);
   let puzzleBoard;
   let change = $state(null);
+  let tally = $state(EMPTY_TALLY);
   let outcome = $state(null);
   let error = $state('');
   let key = $state(0);
@@ -47,6 +50,7 @@
 
   function finished({ solved }) {
     outcome = solved ? 'solved' : 'failed';
+    tally = addAnswer(tally, solved);
     change = progress.record('checkmate', puzzle, solved ? 1 : 0);
     progress.update((s) => {
       for (const p of patterns) {
@@ -106,6 +110,7 @@
       <button class:primary={outcome} onclick={load}>{outcome ? 'Next puzzle' : 'Skip'} <kbd class="key">N</kbd></button>
     </span>
   </div>
+  <SessionScore {tally} />
 
   {#if outcome}
     <div class="after">

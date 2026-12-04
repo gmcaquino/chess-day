@@ -5,6 +5,8 @@
   import { Chessground } from '@lichess-org/chessground';
   import { Chess } from 'chess.js';
   import RatingChange from './RatingChange.svelte';
+  import SessionScore from './SessionScore.svelte';
+  import { EMPTY_TALLY, addAnswer } from './session.js';
   import TrainLayout from './TrainLayout.svelte';
   import { legalDests } from './chess.js';
   import { needsPromotion } from './promotion.js';
@@ -27,6 +29,7 @@
   let pos = $state(null);
   let result = $state(null); // { played, grade, note, change }
   let checking = $state(false);
+  let tally = $state(EMPTY_TALLY);
   const line = $derived(question ? lines.find((l) => l.id === question.lineId) : null);
 
   async function engineLoss(fen, answerUci, playedUci) {
@@ -65,6 +68,7 @@
     const grade = gradeAnswer({ playedSan: m.san, answerSan: pos.answer.san, alternatives, engineLoss: loss });
     const change = progress.record('openings', question, grade.score);
     playResult(grade.kind === 'book' || grade.score >= 0.5);
+    tally = addAnswer(tally, grade.kind === 'book' || grade.score >= 0.5);
     if (grade.kind !== 'book') {
       ground.setAutoShapes([{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
     }
@@ -138,6 +142,7 @@
         <RatingChange label="Openings" {...result.change} />
         <button class="primary" onclick={load}>Next question <kbd class="key">N</kbd></button>
       </div>
+      <SessionScore {tally} />
     {:else if question}
       <p class="muted">Quiz rating {question.rating}. A known alternative earns partial credit.</p>
     {/if}
