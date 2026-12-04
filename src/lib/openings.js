@@ -41,3 +41,15 @@ export function toggleStudy(list, id) {
 export function movesText(san) {
   return san.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${m}` : m)).join(' ');
 }
+
+/** Common opening families for the Browse shortcuts, in display order. */
+export const POPULAR_FAMILIES = [
+  'Italian Game', 'Ruy Lopez', 'Scotch Game', 'Sicilian Defense', 'French Defense', 'Caro-Kann Defense',
+  'Scandinavian Defense', "Queen's Gambit Declined", 'Slav Defense', "King's Indian Defense", 'London System', 'English Opening',
+];
+
+/** The popular families present in the data, in display order. */
+export function popularFamilies(families, names = POPULAR_FAMILIES) {
+  const have = new Set(families.map((f) => f.name));
+  return names.filter((n) => have.has(n));
+}

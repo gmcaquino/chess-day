@@ -3,7 +3,7 @@
   import { progress } from '../lib/progress.svelte.js';
   import OpeningStudy from '../lib/OpeningStudy.svelte';
   import OpeningQuiz from '../lib/OpeningQuiz.svelte';
-  import { getOpenings, linesOfFamily, movesText, searchOpenings, toggleStudy } from '../lib/openings.js';
+  import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { nextToPractise, studySummary } from '../lib/drill.js';
 
   let data = $state(null);
@@ -22,6 +22,7 @@
   const next = $derived(nextToPractise(mine.map((o) => o.id), progress.save.openings.progress));
   const nextLine = $derived(next ? byId.get(next.id) : null);
   const results = $derived(data && query.trim() ? searchOpenings(data.openings, query) : []);
+  const popular = $derived(data ? popularFamilies(data.families) : []);
   const familyLines = $derived(data && family ? linesOfFamily(data.openings, family) : []);
 
   function play(o, from) {
@@ -127,6 +128,14 @@
     <h2>{family}</h2>
     <ul class="lines list">{#each familyLines as o (o.id)}{@render line(o)}{/each}</ul>
   {:else}
+    {#if popular.length}
+      <section class="popular" aria-labelledby="popular-h">
+        <h2 id="popular-h" class="eyebrow">Popular</h2>
+        <div class="chips">
+          {#each popular as name (name)}<button class="pop" onclick={() => (family = name)}>{name}</button>{/each}
+        </div>
+      </section>
+    {/if}
     <ul class="families list">
       {#each data.families as f (f.name)}
         <li><button class="row-button family" onclick={() => (family = f.name)}><span>{f.name}</span><span class="count">{f.count}</span></button></li>
@@ -175,6 +184,10 @@
   .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
   .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
   .suggest .primary { flex: none; }
+  .popular { max-width: var(--content); margin: 0 auto 14px; }
+  .popular .eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pop { min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 550; }
   @media (max-width: 420px) {
     .line { flex-wrap: wrap; }
     .actions { width: 100%; justify-content: flex-end; }
