@@ -88,3 +88,23 @@ export class PuzzleSession {
     return played;
   }
 }
+
+/**
+ * The solution in move notation, numbered from the puzzle's own move number,
+ * starting after the opponent's setup move: "23. Qxh7+ Kxh7 24. Rh3#",
+ * or "23... Qxh2+ 24. Kf1 Qh1#" when Black is to move.
+ */
+export function solutionText(puzzle) {
+  const chess = new Chess(puzzle.fen);
+  const play = (uci) => chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  play(puzzle.moves[0]);
+  const parts = [];
+  for (const [i, uci] of puzzle.moves.slice(1).entries()) {
+    const white = chess.turn() === 'w';
+    const n = chess.moveNumber();
+    const m = play(uci);
+    if (white) parts.push(`${n}. ${m.san}`);
+    else parts.push(i === 0 ? `${n}... ${m.san}` : m.san);
+  }
+  return parts.join(' ');
+}

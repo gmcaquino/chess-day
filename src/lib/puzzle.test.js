@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PuzzleSession } from './puzzle.js';
+import { PuzzleSession, solutionText } from './puzzle.js';
 
 // Real Lichess puzzle 00sHx (mate in 2).
 const mateIn2 = {
@@ -61,5 +61,17 @@ describe('PuzzleSession promotion', () => {
   });
   it('marks a different promotion piece as wrong', () => {
     expect(new PuzzleSession(under).tryMove('a7', 'a8', 'q').result).toBe('wrong');
+  });
+});
+
+describe('solutionText', () => {
+  it('numbers a White solution after the setup move', () => {
+    // Black plays ...a6, then White mates on the back rank.
+    const puzzle = { fen: '6k1/p4ppp/8/8/8/8/5PPP/3R2K1 b - - 0 30', moves: ['a7a6', 'd1d8'] };
+    expect(solutionText(puzzle)).toBe('31. Rd8#');
+  });
+  it('uses "..." when Black moves first and continues the numbering', () => {
+    const puzzle = { fen: '3r2k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 30', moves: ['g1f1', 'd8d1', 'f1e2', 'd1d2', 'e2e3'] };
+    expect(solutionText(puzzle)).toBe('30... Rd1+ 31. Ke2 Rd2+ 32. Ke3');
   });
 });

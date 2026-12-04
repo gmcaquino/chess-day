@@ -7,6 +7,7 @@
   import { shortcutKey, isNext } from './shortcuts.js';
   import { analysisUrl } from './lichess.js';
   import { midgamePosition } from './midgame.js';
+  import { solutionText } from './puzzle.js';
   import { nextPuzzle } from './pool.js';
   import { mateLength, patternsOf } from './data/patterns.js';
 
@@ -23,6 +24,7 @@
   let error = $state('');
   let key = $state(0);
   const start = $derived(puzzle ? midgamePosition(puzzle) : null); // the position the player faced
+  const solution = $derived(puzzle ? solutionText(puzzle) : '');
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
   const mateIn = $derived(puzzle ? mateLength(puzzle.themes) : null);
@@ -112,6 +114,7 @@
       {:else}
         <p class="result bad" aria-live="polite">Not this time. <span class="detail">The solution is on the board.</span></p>
       {/if}
+      <p class="solution"><span class="label">Solution</span> {solution}</p>
       {#each patterns as p (p.theme)}
         <p class="pattern"><strong>{p.name}.</strong> {p.idea}</p>
       {:else}
@@ -125,6 +128,8 @@
 {/if}
 
 <style>
+  .solution { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere; }
+  .solution .label { margin-right: 6px; color: var(--muted); font-weight: 450; }
   .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
   .error { color: var(--bad); }
