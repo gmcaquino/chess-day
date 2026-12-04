@@ -62,7 +62,10 @@ export function trainingSummary(save, patterns = [], now = Date.now()) {
 
   const seen = save.checkmate?.patternsSeen ?? {};
   const practised = patterns.filter((p) => (seen[p.theme]?.solved ?? 0) + (seen[p.theme]?.failed ?? 0) > 0).length;
-  const checkmate = `${practised} of ${plural(patterns.length, 'mating pattern')} practised`;
+  const mateQueue = save.checkmate?.reviews ?? [];
+  const mateDue = mateQueue.filter((r) => r.due <= now).length;
+  const checkmate = `${practised} of ${plural(patterns.length, 'mating pattern')} practised`
+    + (mateQueue.length ? ` · ${plural(mateQueue.length, 'puzzle')} to review · ${mateDue} due today` : '');
 
   return { openings, midgame, checkmate };
 }
