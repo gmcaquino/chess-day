@@ -54,12 +54,15 @@ describe('trainingSummary', () => {
     const save = {
       openings: { studyList: [1, 2, 3], progress: { 1: { perfectDrills: 2 }, 2: { perfectDrills: 0 }, 9: { perfectDrills: 1 } } },
       midgame: { reviews: [{ due: now - 1 }, { due: now + 1000 }] },
-      checkmate: { patternsSeen: { backRankMate: { solved: 1, failed: 0 }, smotheredMate: { solved: 0, failed: 0 }, other: { solved: 4, failed: 0 } } },
+      checkmate: {
+        patternsSeen: { backRankMate: { solved: 1, failed: 0 }, smotheredMate: { solved: 0, failed: 0 }, other: { solved: 4, failed: 0 } },
+        reviews: [{ due: now - 5 }],
+      },
     };
     expect(trainingSummary(save, patterns, now)).toEqual({
       openings: '3 openings in your list · 1 known',
       midgame: '2 positions to review · 1 due today',
-      checkmate: '1 of 3 mating patterns practised',
+      checkmate: '1 of 3 mating patterns practised · 1 puzzle to review · 1 due today',
     });
   });
 

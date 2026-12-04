@@ -15,7 +15,7 @@
 **Checkmate**
 - Choose the mate length (Auto, 1, 2, 3 or 4+).
 - Try again on a missed puzzle as an unrated practice try.
-- Missed puzzles come back for review after 1, 3 and 7 days, as in Midgame, and the home screen shows when reviews are due.
+- Missed puzzles come back for review after 1, 3 and 7 days, as in Midgame. The home screen shows when reviews are due, and Your progress shows the queue.
 - The full mating line is shown as text after each puzzle.
 - A suggestion for which mating pattern to practise next.
 
