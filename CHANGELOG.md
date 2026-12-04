@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+**Home and progress**
+- Progress screen: a rating history chart and a training summary for each area, with your best rating, and a "Last 14 days" activity chart with your daily goal line.
+- Daily streak and a daily goal you can set, shown on the home screen.
+- Back up your progress to a file and restore it on another browser or device.
+
+**Openings**
+- My list shows how well you know each line, and suggests which one to practise next.
+- Popular openings at the top of Browse, and you can play any line straight from Browse.
+- Quiz: Show answer (counts as a miss) and Skip (not rated).
+
+**Checkmate**
+- Choose the mate length (Auto, 1, 2, 3 or 4+).
+- Try again on a missed puzzle as an unrated practice try.
+- The full mating line is shown as text after each puzzle.
+- A suggestion for which mating pattern to practise next.
+
+**Everywhere**
+- Session score: right answers and current run for this sitting.
+- Analyse on Lichess and Copy position (FEN) under each puzzle.
+- Settings: board colours (slate, green, wood), coordinates, legal-move dots, animation and move sounds.
+- Keyboard shortcuts for the main actions on desktop.
+- The result banner no longer covers the buttons below the board.
+
 ## 0.3.0
 
 - Openings and Checkmate screens: tabs and clean list rows, an ECO tag on each opening, Practise and Remove in your list, and mating patterns in two columns on desktop with your record per pattern.
