@@ -4,7 +4,7 @@
   import OpeningStudy from '../lib/OpeningStudy.svelte';
   import OpeningQuiz from '../lib/OpeningQuiz.svelte';
   import { getOpenings, linesOfFamily, movesText, searchOpenings, toggleStudy } from '../lib/openings.js';
-  import { studySummary } from '../lib/drill.js';
+  import { nextToPractise, studySummary } from '../lib/drill.js';
 
   let data = $state(null);
   let error = $state('');
@@ -19,6 +19,8 @@
   const study = $derived(progress.save.openings.studyList);
   const byId = $derived(data ? new Map(data.openings.map((o) => [o.id, o])) : new Map());
   const mine = $derived(study.map((id) => byId.get(id)).filter(Boolean));
+  const next = $derived(nextToPractise(mine.map((o) => o.id), progress.save.openings.progress));
+  const nextLine = $derived(next ? byId.get(next.id) : null);
   const results = $derived(data && query.trim() ? searchOpenings(data.openings, query) : []);
   const familyLines = $derived(data && family ? linesOfFamily(data.openings, family) : []);
 
@@ -94,6 +96,16 @@
   {/if}
 {:else if tab === 'mine'}
   {#if mine.length}
+    {#if nextLine}
+      <section class="suggest" aria-labelledby="next-h">
+        <div class="suggest-text">
+          <span class="eyebrow" id="next-h">Practise next</span>
+          <span class="suggest-name">{nextLine.name}</span>
+          <span class="suggest-why">{next.reason}</span>
+        </div>
+        <button class="primary" onclick={() => play(nextLine, 'mine')}>Practise</button>
+      </section>
+    {/if}
     <ul class="lines list">
       {#each mine as o (o.id)}{@render line(o, true)}{/each}
     </ul>
@@ -152,6 +164,17 @@
   .families > li { border-bottom: 1px solid var(--border); margin-bottom: -1px; }
   .family { display: flex; justify-content: space-between; gap: 8px; padding: 0 14px; min-height: 48px; align-items: center; }
   .count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
+  .suggest {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    max-width: var(--content); margin: 0 auto 16px; padding: 14px 16px;
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface);
+  }
+  .suggest-text { display: grid; gap: 2px; min-width: 0; }
+  .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+  .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
+  .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
+  .suggest .primary { flex: none; }
   @media (max-width: 420px) {
     .line { flex-wrap: wrap; }
     .actions { width: 100%; justify-content: flex-end; }
