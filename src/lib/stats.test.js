@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { areaStats, yRange } from './stats.js';
+import { areaStats, trainingSummary, yRange } from './stats.js';
 
 describe('areaStats', () => {
   it('handles an area with no results', () => {
@@ -35,5 +35,39 @@ describe('yRange', () => {
     expect(lo).toBeLessThanOrEqual(1130);
     expect(hi).toBeGreaterThanOrEqual(1310);
     expect(((hi - lo) / 2) % 25).toBe(0);
+  });
+});
+
+describe('trainingSummary', () => {
+  const patterns = [{ theme: 'backRankMate' }, { theme: 'smotheredMate' }, { theme: 'anastasiaMate' }];
+  const now = 1_000_000;
+
+  it('describes an empty save', () => {
+    expect(trainingSummary({}, patterns, now)).toEqual({
+      openings: 'No openings in your list yet',
+      midgame: 'Review queue empty',
+      checkmate: '0 of 3 mating patterns practised',
+    });
+  });
+
+  it('counts list, known lines, reviews due and patterns practised', () => {
+    const save = {
+      openings: { studyList: [1, 2, 3], progress: { 1: { perfectDrills: 2 }, 2: { perfectDrills: 0 }, 9: { perfectDrills: 1 } } },
+      midgame: { reviews: [{ due: now - 1 }, { due: now + 1000 }] },
+      checkmate: { patternsSeen: { backRankMate: { solved: 1, failed: 0 }, smotheredMate: { solved: 0, failed: 0 }, other: { solved: 4, failed: 0 } } },
+    };
+    expect(trainingSummary(save, patterns, now)).toEqual({
+      openings: '3 openings in your list · 1 known',
+      midgame: '2 positions to review · 1 due today',
+      checkmate: '1 of 3 mating patterns practised',
+    });
+  });
+
+  it('uses the singular for one', () => {
+    const save = { openings: { studyList: [1] }, midgame: { reviews: [{ due: now }] } };
+    const s = trainingSummary(save, [{ theme: 'x' }], now);
+    expect(s.openings).toBe('1 opening in your list · 0 known');
+    expect(s.midgame).toBe('1 position to review · 1 due today');
+    expect(s.checkmate).toBe('0 of 1 mating pattern practised');
   });
 });

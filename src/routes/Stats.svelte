@@ -1,7 +1,8 @@
 <script>
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
-  import { areaStats } from '../lib/stats.js';
+  import { areaStats, trainingSummary } from '../lib/stats.js';
+  import { MATING_PATTERNS } from '../lib/data/patterns.js';
   import RatingChart from '../lib/RatingChart.svelte';
 
   const AREAS = [
@@ -11,6 +12,7 @@
   ];
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]) })));
+  const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS));
 </script>
 
 <h1>Your progress</h1>
@@ -22,6 +24,7 @@
         <h2 id="h-{key}">{title}</h2>
         <span class="rating">{s.rating}</span>
       </div>
+      <p class="summary">{summary[key]}</p>
       {#if s.points.length > 1}
         <RatingChart points={s.points} label="{title} rating" />
         <dl class="nums">
@@ -54,6 +57,7 @@
   }
   .head { display: flex; justify-content: space-between; align-items: baseline; }
   h2 { margin: 0; }
+  .summary { margin: -6px 0 0; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .rating { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
   .nums div { display: grid; gap: 2px; }

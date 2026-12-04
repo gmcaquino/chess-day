@@ -40,3 +40,29 @@ export function yRange(values, step = 25) {
   if (((hi - lo) / step) % 2) hi += step; // keep the middle gridline on a round number
   return [lo, hi];
 }
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/**
+ * One line per area on what the player has built up, beyond ratings:
+ * { openings, midgame, checkmate }. `patterns` is the list of named mating
+ * patterns ({ theme }); passed in so this stays free of data imports.
+ */
+export function trainingSummary(save, patterns = [], now = Date.now()) {
+  const list = save.openings?.studyList ?? [];
+  const records = save.openings?.progress ?? {};
+  const known = list.filter((id) => (records[id]?.perfectDrills ?? 0) > 0).length;
+  const openings = list.length
+    ? `${plural(list.length, 'opening')} in your list · ${known} known`
+    : 'No openings in your list yet';
+
+  const queue = save.midgame?.reviews ?? [];
+  const due = queue.filter((r) => r.due <= now).length;
+  const midgame = queue.length ? `${plural(queue.length, 'position')} to review · ${due} due today` : 'Review queue empty';
+
+  const seen = save.checkmate?.patternsSeen ?? {};
+  const practised = patterns.filter((p) => (seen[p.theme]?.solved ?? 0) + (seen[p.theme]?.failed ?? 0) > 0).length;
+  const checkmate = `${practised} of ${plural(patterns.length, 'mating pattern')} practised`;
+
+  return { openings, midgame, checkmate };
+}
