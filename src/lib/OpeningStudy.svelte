@@ -8,8 +8,13 @@
   import { moveNote, namesAlong, studySide } from './moveNotes.js';
   import { movesText } from './openings.js';
 
-  /** Walkthrough and memory drill for one opening line. Props: line, openings (all lines), onclose */
-  let { line, openings, onclose = () => {} } = $props();
+  /**
+   * Walkthrough and memory drill for one opening line.
+   * Props: line, openings (all lines), onclose, backLabel (where Back goes),
+   *        inList (is the line in My list), onadd (add it; shown when not in the list)
+   */
+  let { line, openings, onclose = () => {}, backLabel = 'My list', inList = true, onadd = null } = $props();
+  let addedHere = $state(false); // added from this screen, so keep showing the confirmation
 
   let mode = $state('walk'); // 'walk' | 'drill'
   let side = $state(studySide(line));
@@ -74,7 +79,14 @@
 <svelte:window onkeydown={onkey} />
 
 <div class="study" bind:this={studyEl}>
-  <button class="back" onclick={onclose}>&larr; My list</button>
+  <div class="top">
+    <button class="back" onclick={onclose}>&larr; {backLabel}</button>
+    {#if onadd && !inList}
+      <button class="add" onclick={() => { addedHere = true; onadd(); }}>Add to my list</button>
+    {:else if addedHere}
+      <span class="added" aria-live="polite">Added to my list</span>
+    {/if}
+  </div>
 
   {#snippet heading()}
   <div class="heading">
@@ -170,7 +182,8 @@
   .heading { display: grid; gap: 10px; margin-bottom: 10px; }
   h2 { margin: 4px 0 0; font-size: 1.2rem; }
   p { margin: 0; }
-  .back { justify-self: start; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .added { color: var(--good); font-weight: 600; font-size: var(--fs-sm); }
   .muted { color: var(--muted); }
   .small { font-size: 0.85rem; }
   .controls, .row, .side-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

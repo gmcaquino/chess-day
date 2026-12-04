@@ -11,6 +11,7 @@
   let query = $state('');
   let family = $state(null);
   let studying = $state(null);
+  let studyFrom = $state('mine'); // tab the study screen was opened from, for Back
 
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
 
@@ -19,6 +20,11 @@
   const mine = $derived(study.map((id) => byId.get(id)).filter(Boolean));
   const results = $derived(data && query.trim() ? searchOpenings(data.openings, query) : []);
   const familyLines = $derived(data && family ? linesOfFamily(data.openings, family) : []);
+
+  function play(o, from) {
+    studyFrom = from;
+    studying = o;
+  }
 
   function toggle(id) {
     progress.update((s) => {
@@ -34,7 +40,8 @@
       <span class="moves"><span class="chip">{o.eco}</span> {movesText(o.san)}</span>
     </div>
     <div class="actions">
-      {#if practise}<button class="primary" onclick={() => (studying = o)}>Practise</button>{/if}
+      {#if practise}<button class="primary" onclick={() => play(o, 'mine')}>Practise</button>{/if}
+      {#if !practise}<button class="primary" onclick={() => play(o, 'browse')} aria-label="Play {o.name}">Play</button>{/if}
       {#if practise}
         <button class="remove" onclick={() => toggle(o.id)} aria-label="Remove {o.name} from my list">Remove</button>
       {:else}
@@ -65,7 +72,14 @@
 {:else if !data}
   <p class="muted">Loading openings...</p>
 {:else if studying}
-  <OpeningStudy line={studying} openings={data.openings} onclose={() => (studying = null)} />
+  <OpeningStudy
+    line={studying}
+    openings={data.openings}
+    onclose={() => (studying = null)}
+    backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
+    inList={study.includes(studying.id)}
+    onadd={() => toggle(studying.id)}
+  />
 {:else if tab === 'quiz'}
   {#if mine.length}
     <OpeningQuiz lines={mine} openings={data.openings} />
