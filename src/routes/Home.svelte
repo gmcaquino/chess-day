@@ -10,6 +10,7 @@
 
   const save = $derived(progress.save);
   const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
+  const mateReviewsDue = $derived(dueReviews(save.checkmate.reviews ?? []).length);
   const listSize = $derived(save.openings.studyList.length);
   const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
   const day = $derived(trainingStreak(save));
@@ -40,12 +41,14 @@
       route: 'checkmate',
       title: 'Checkmate',
       piece: 'queen',
-      next: patternsSeen
+      next: mateReviewsDue
+        ? `${plural(mateReviewsDue, 'review')} due`
+        : patternsSeen
         ? `${patternsSeen} of ${MATING_PATTERNS.length} mating patterns met`
         : save.ratings.checkmate.games
           ? `${plural(save.ratings.checkmate.games, 'puzzle')} played`
           : 'Find the mate, learn the patterns',
-      waiting: false,
+      waiting: mateReviewsDue > 0,
     },
   ]);
 

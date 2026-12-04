@@ -11,13 +11,16 @@
   import { midgamePosition } from './midgame.js';
   import { solutionText } from './puzzle.js';
   import { nextPuzzle } from './pool.js';
+  import { addMiss, dueReviews, review, reviewPuzzle, INTERVALS } from './reviews.js';
   import { mateLength, patternsOf } from './data/patterns.js';
 
   /**
    * Rated checkmate puzzles. `chooseSet(rating)` picks which puzzle set to draw from,
    * so the same trainer serves the rated mix and pattern practice.
+   * With `reviewing`, it serves due puzzles from the review queue instead (unrated)
+   * and calls `onreviewsdone` when none are left.
    */
-  let { chooseSet } = $props();
+  let { chooseSet, reviewing = false, onreviewsdone = () => {} } = $props();
 
   let puzzle = $state(null);
   let puzzleBoard;
@@ -26,6 +29,7 @@
   let outcome = $state(null);
   let practice = $state(false); // replaying a missed puzzle, unrated
   let error = $state('');
+  let reviewNote = $state('');
   let key = $state(0);
   const start = $derived(puzzle ? midgamePosition(puzzle) : null); // the position the player faced
   const solution = $derived(puzzle ? solutionText(puzzle) : '');
@@ -39,9 +43,17 @@
     outcome = null;
     practice = false;
     error = '';
+    reviewNote = '';
     puzzle = null;
     try {
-      const p = await nextPuzzle(chooseSet(rating), rating, progress.save.solved);
+      let p;
+      if (reviewing) {
+        const due = dueReviews(progress.save.checkmate.reviews);
+        if (!due.length) return onreviewsdone();
+        p = reviewPuzzle(due[0]);
+      } else {
+        p = await nextPuzzle(chooseSet(rating), rating, progress.save.solved);
+      }
       if (!p) throw new Error('No puzzles found');
       puzzle = p;
       key++;
@@ -62,8 +74,22 @@
     outcome = solved ? 'solved' : 'failed';
     if (practice) return;
     tally = addAnswer(tally, solved);
+    if (reviewing) {
+      let left;
+      progress.update((s) => {
+        review(s.checkmate.reviews, puzzle.id, solved);
+        left = s.checkmate.reviews.find((r) => r.id === puzzle.id);
+      });
+      reviewNote = !solved
+        ? 'Missed again. It comes back tomorrow.'
+        : left
+          ? `Correct. Next review in ${INTERVALS[left.step]} days.`
+          : 'Correct. This puzzle is now retired from your reviews.';
+      return;
+    }
     change = progress.record('checkmate', puzzle, solved ? 1 : 0);
     progress.update((s) => {
+      if (!solved) addMiss(s.checkmate.reviews, puzzle);
       for (const p of patterns) {
         const stat = (s.checkmate.patternsSeen[p.theme] ||= { solved: 0, failed: 0 });
         stat[solved ? 'solved' : 'failed']++;
@@ -111,8 +137,13 @@
   <div class="bar">
     {#if practice}
       <span class="muted">Practice try, not rated.</span>
+    {:else if reviewNote}
+      <span class="review-note">{reviewNote}</span>
     {:else if change}
       <RatingChange label="Checkmate" {...change} />
+      {#if outcome === 'failed'}<span class="muted">Added to your reviews.</span>{/if}
+    {:else if reviewing}
+      <span class="muted">Review, not rated</span>
     {:else}
       <span class="muted">Puzzle rated {puzzle.rating}</span>
     {/if}
@@ -124,7 +155,7 @@
       {#if outcome === 'failed'}
         <button onclick={retry}>Try again <kbd class="key">R</kbd></button>
       {/if}
-      <button class:primary={outcome} onclick={load}>{outcome ? 'Next puzzle' : 'Skip'} <kbd class="key">N</kbd></button>
+      <button class:primary={outcome} onclick={load}>{outcome ? (reviewing ? 'Next review' : 'Next puzzle') : 'Skip'} <kbd class="key">N</kbd></button>
     </span>
   </div>
   <SessionScore {tally} />
@@ -156,6 +187,7 @@
   .solution .label { margin-right: 6px; color: var(--muted); font-weight: 450; }
   .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
+  .review-note { font-weight: 600; }
   .error { color: var(--bad); }
   .bar {
     display: flex;
