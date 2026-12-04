@@ -1,13 +1,19 @@
 <script>
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
-  import { DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS } from '../lib/settings.js';
+  import { BOARD_THEMES, DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS, boardTheme } from '../lib/settings.js';
 
   const settings = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings });
 
   function setGoal(n) {
     progress.update((s) => {
       s.settings = { ...DEFAULT_SETTINGS, ...s.settings, dailyGoal: n };
+    });
+  }
+
+  function setTheme(t) {
+    progress.update((s) => {
+      s.settings = { ...DEFAULT_SETTINGS, ...s.settings, boardTheme: t };
     });
   }
 
@@ -36,6 +42,22 @@
   <li>
     <div class="row goal-row">
       <span class="text">
+        <span class="label" id="theme-label">Board colours</span>
+        <span class="hint">Square colours on every board.</span>
+      </span>
+      <div class="themes" role="radiogroup" aria-labelledby="theme-label">
+        {#each Object.entries(BOARD_THEMES) as [key, t] (key)}
+          <button class="theme" role="radio" aria-checked={boardTheme(settings) === key} onclick={() => setTheme(key)}>
+            <span class="swatch" style="--l: {t.colors[0]}; --d: {t.colors[1]}" aria-hidden="true"></span>
+            {t.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+  </li>
+  <li>
+    <div class="row goal-row">
+      <span class="text">
         <span class="label" id="goal-label">Daily goal</span>
         <span class="hint">Puzzles and positions per day, shown on the home screen.</span>
       </span>
@@ -47,7 +69,7 @@
     </div>
   </li>
 </ul>
-<p class="fine">Changes apply to the next board you open. They are saved on this device and included in backups.</p>
+<p class="fine">Board colours change right away; other changes apply to the next board you open. They are saved on this device and included in backups.</p>
 
 <style>
   h1 { margin: 8px 0 16px; }
@@ -57,6 +79,10 @@
   .text { display: grid; gap: 2px; }
   .goal-row { cursor: default; flex-wrap: wrap; }
   .goal-choices { flex: none; }
+  .themes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .theme { display: grid; justify-items: center; gap: 4px; min-width: 64px; padding: 8px 10px; font-size: var(--fs-sm); font-weight: 550; }
+  .theme[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--accent); }
+  .swatch { width: 32px; height: 32px; border-radius: 4px; background: conic-gradient(var(--d) 0 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0); }
   .goal-choices button { flex: none; min-width: 44px; min-height: 36px; }
   .label { font-weight: 600; }
   .hint, .fine { color: var(--muted); font-size: var(--fs-sm); }
