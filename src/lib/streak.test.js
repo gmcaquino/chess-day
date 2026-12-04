@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dayKey, logActivity, trainingStreak } from './streak.js';
+import { dayKey, goalProgress, logActivity, trainingStreak } from './streak.js';
 import { defaultSave } from './storage.js';
 import { recordResult } from './results.js';
 
@@ -38,5 +38,20 @@ describe('training streak', () => {
     const s = defaultSave();
     recordResult(s, 'checkmate', { id: 'p1', rating: 1200 }, 1, at(2026, 12, 3));
     expect(s.activity[dayKey(at(2026, 12, 3))]).toBe(1);
+  });
+});
+
+describe('goalProgress', () => {
+  it('is null when the goal is off', () => {
+    expect(goalProgress(3, 0)).toBe(null);
+    expect(goalProgress(3, undefined)).toBe(null);
+  });
+  it('reports progress towards the goal', () => {
+    expect(goalProgress(4, 10)).toEqual({ goal: 10, done: 4, pct: 40, reached: false });
+    expect(goalProgress(0, 5)).toEqual({ goal: 5, done: 0, pct: 0, reached: false });
+  });
+  it('caps the bar at 100% once reached', () => {
+    expect(goalProgress(10, 10)).toEqual({ goal: 10, done: 10, pct: 100, reached: true });
+    expect(goalProgress(25, 20).pct).toBe(100);
   });
 });

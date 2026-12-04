@@ -1,9 +1,15 @@
 <script>
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
-  import { DEFAULT_SETTINGS, SETTING_LABELS } from '../lib/settings.js';
+  import { DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS } from '../lib/settings.js';
 
   const settings = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings });
+
+  function setGoal(n) {
+    progress.update((s) => {
+      s.settings = { ...DEFAULT_SETTINGS, ...s.settings, dailyGoal: n };
+    });
+  }
 
   function toggle(key) {
     progress.update((s) => {
@@ -27,6 +33,19 @@
       </label>
     </li>
   {/each}
+  <li>
+    <div class="row goal-row">
+      <span class="text">
+        <span class="label" id="goal-label">Daily goal</span>
+        <span class="hint">Puzzles and positions per day, shown on the home screen.</span>
+      </span>
+      <div class="segmented goal-choices" role="tablist" aria-labelledby="goal-label">
+        {#each GOAL_CHOICES as n (n)}
+          <button role="tab" aria-selected={settings.dailyGoal === n} onclick={() => setGoal(n)}>{n || 'Off'}</button>
+        {/each}
+      </div>
+    </div>
+  </li>
 </ul>
 <p class="fine">Changes apply to the next board you open. They are saved on this device and included in backups.</p>
 
@@ -36,6 +55,9 @@
   .back-link { display: block; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; cursor: pointer; }
   .text { display: grid; gap: 2px; }
+  .goal-row { cursor: default; flex-wrap: wrap; }
+  .goal-choices { flex: none; }
+  .goal-choices button { flex: none; min-width: 44px; min-height: 36px; }
   .label { font-weight: 600; }
   .hint, .fine { color: var(--muted); font-size: var(--fs-sm); }
   .fine { margin-top: 12px; }
