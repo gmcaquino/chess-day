@@ -4,7 +4,8 @@
   import { SEED_SOURCES } from '../lib/rating.js';
   import { dueReviews } from '../lib/reviews.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
-  import { trainingStreak } from '../lib/streak.js';
+  import { goalProgress, trainingStreak } from '../lib/streak.js';
+  import { DEFAULT_SETTINGS } from '../lib/settings.js';
   import { downloadBackup, readBackup, puzzlesPlayed } from '../lib/backup.js';
 
   const save = $derived(progress.save);
@@ -12,6 +13,7 @@
   const listSize = $derived(save.openings.studyList.length);
   const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
   const day = $derived(trainingStreak(save));
+  const goal = $derived(goalProgress(day.today, (save.settings ?? DEFAULT_SETTINGS).dailyGoal ?? DEFAULT_SETTINGS.dailyGoal));
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
   // What to do next in each area: one short line, highlighted when something is waiting.
@@ -79,13 +81,21 @@
 
 <div class="title-row">
   <h1>Train today</h1>
-  {#if day.streak || day.today}
+  {#if day.streak || (day.today && !goal)}
     <p class="streak">
       {#if day.streak}<strong>{day.streak}-day streak</strong>{/if}
-      {#if day.today}<span>{day.today} today</span>{:else}<span>train today to keep it</span>{/if}
+      {#if !day.today}<span>train today to keep it</span>{:else if !goal}<span>{day.today} today</span>{/if}
     </p>
   {/if}
 </div>
+{#if goal}
+  <div class="goal" class:reached={goal.reached}>
+    <div class="goal-bar" role="progressbar" aria-label="Daily goal" aria-valuemin="0" aria-valuemax={goal.goal} aria-valuenow={Math.min(goal.done, goal.goal)}>
+      <span style:width="{goal.pct}%"></span>
+    </div>
+    <span class="goal-text">{goal.reached ? 'Daily goal reached' : `${goal.done} of ${goal.goal} today`}</span>
+  </div>
+{/if}
 
 <ul class="areas">
   {#each areas as a (a.route)}
@@ -140,6 +150,12 @@
   .streak { display: flex; gap: 6px; margin: 0; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .streak > * + *::before { content: '·'; margin-right: 6px; color: var(--muted); }
   .streak strong { color: var(--accent); font-weight: 650; }
+  .goal { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: -4px auto 16px; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .goal-bar { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--border) 70%, transparent); overflow: hidden; }
+  .goal-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 300ms ease; }
+  .goal.reached .goal-bar span { background: var(--good); }
+  .goal.reached .goal-text { color: var(--good); font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .goal-bar span { transition: none; } }
   .areas {
     list-style: none;
     margin: 0;

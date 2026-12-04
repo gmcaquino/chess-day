@@ -1,7 +1,10 @@
 // Player preferences for every board, saved with progress (so backups keep them).
 import { progress } from './progress.svelte.js';
 
-export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false };
+export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, dailyGoal: 10 };
+
+/** Daily goal choices (results per day); 0 turns the goal off. */
+export const GOAL_CHOICES = [0, 5, 10, 20];
 
 export const SETTING_LABELS = {
   coordinates: { label: 'Show coordinates', hint: 'Files and ranks along the edge of the board.' },

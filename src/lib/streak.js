@@ -46,3 +46,13 @@ export function trainingStreak(save, now = Date.now()) {
   }
   return { streak, today };
 }
+
+/**
+ * Progress towards the daily goal, or null when the goal is off.
+ * { goal, done, pct (0-100), reached }
+ */
+export function goalProgress(today, goal) {
+  if (!goal || goal <= 0) return null;
+  const done = Math.max(0, today ?? 0);
+  return { goal, done, pct: Math.min(100, Math.round((done / goal) * 100)), reached: done >= goal };
+}
