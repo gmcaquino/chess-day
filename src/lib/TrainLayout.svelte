@@ -6,13 +6,27 @@
    * sized so the whole screen fits without scrolling.
    * Snippets: prompt (shown above the board on phones), stage (the board), panel (buttons, feedback).
    */
+  import { toggleFlip } from './flip.svelte.js';
+  import { shortcutKey } from './shortcuts.js';
+
   let { prompt, stage, panel } = $props();
+
+  function onkey(e) {
+    if (shortcutKey(e) !== 'f') return;
+    toggleFlip();
+    e.preventDefault();
+  }
 </script>
+
+<svelte:window onkeydown={onkey} />
 
 <div class="train">
   {#if prompt}<div class="top">{@render prompt()}</div>{/if}
   <div class="board-cell">{@render stage()}</div>
-  <div class="side">{@render panel()}</div>
+  <div class="side">
+    {@render panel()}
+    <button class="flip" onclick={toggleFlip}>Flip board <kbd class="key">F</kbd></button>
+  </div>
 </div>
 
 <style>
@@ -26,6 +40,8 @@
   .top { grid-area: top; }
   .board-cell { grid-area: board; min-width: 0; }
   .side { grid-area: side; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .flip { justify-self: start; min-height: 32px; padding: 0 10px; font-size: var(--fs-sm); background: transparent; border-color: transparent; color: var(--muted); }
+  .flip:hover { color: var(--text); border-color: var(--border); }
 
   @media (min-width: 900px) and (min-height: 560px) {
     .train {

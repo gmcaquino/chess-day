@@ -1,6 +1,7 @@
 <script>
   import { boardPrefs } from './settings.js';
   import { onMount } from 'svelte';
+  import { oriented, resetFlip } from './flip.svelte.js';
   import { Chessground } from '@lichess-org/chessground';
   import { LineDrill } from './drill.js';
   import { legalDests } from './chess.js';
@@ -76,11 +77,17 @@
     await opponent();
   }
 
+  $effect(() => {
+    const o = oriented(color);
+    ground?.set({ orientation: o });
+  });
+
   onMount(() => {
     drill = new LineDrill(line, color);
+    resetFlip();
     shownFen = drill.chess.fen();
     ground = Chessground(el, {
-      orientation: color,
+      orientation: oriented(color),
       coordinates: boardPrefs().coordinates,
       animation: { enabled: boardPrefs().animation },
       movable: { free: false, showDests: boardPrefs().showDests },

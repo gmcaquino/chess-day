@@ -2,6 +2,7 @@
   import { boardPrefs } from './settings.js';
   import { onMount } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
+  import { oriented } from './flip.svelte.js';
 
   /**
    * A view-only board with optional arrows.
@@ -15,7 +16,7 @@
   onMount(() => {
     ground = Chessground(el, {
       fen,
-      orientation,
+      orientation: oriented(orientation),
       lastMove,
       viewOnly: true,
       coordinates: boardPrefs().coordinates,
@@ -26,7 +27,7 @@
   });
 
   $effect(() => {
-    ground?.set({ fen, orientation, lastMove });
+    ground?.set({ fen, orientation: oriented(orientation), lastMove });
   });
 
   $effect(() => {

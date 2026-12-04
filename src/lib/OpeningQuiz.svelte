@@ -2,6 +2,7 @@
   import { boardPrefs } from './settings.js';
   import { playMove, playResult } from './sound.js';
   import { onMount } from 'svelte';
+  import { oriented, resetFlip } from './flip.svelte.js';
   import { Chessground } from '@lichess-org/chessground';
   import { Chess } from 'chess.js';
   import RatingChange from './RatingChange.svelte';
@@ -88,6 +89,7 @@
 
   function load() {
     result = null;
+    resetFlip();
     question = nextQuestion(lines, progress.save.solved);
     if (!question) return;
     const l = lines.find((x) => x.id === question.lineId);
@@ -103,6 +105,11 @@
       movable: { color: question.side, dests: legalDests(c) },
     });
   }
+
+  $effect(() => {
+    const o = oriented(question?.side ?? 'white');
+    if (question) ground?.set({ orientation: o });
+  });
 
   onMount(() => {
     ground = Chessground(el, {

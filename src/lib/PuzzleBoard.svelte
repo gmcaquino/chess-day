@@ -1,6 +1,7 @@
 <script>
   import { boardPrefs } from './settings.js';
   import { onMount } from 'svelte';
+  import { oriented, resetFlip } from './flip.svelte.js';
   import { Chessground } from '@lichess-org/chessground';
   import { PuzzleSession } from './puzzle.js';
   import { legalDests } from './chess.js';
@@ -84,9 +85,10 @@
   onMount(() => {
     session = new PuzzleSession(puzzle);
     shownFen = puzzle.fen;
+    resetFlip();
     ground = Chessground(el, {
       fen: puzzle.fen,
-      orientation: session.color,
+      orientation: oriented(session.color),
       coordinates: boardPrefs().coordinates,
       animation: { enabled: boardPrefs().animation },
       movable: { free: false, showDests: boardPrefs().showDests },
@@ -99,6 +101,11 @@
       status = 'play';
     }, 350);
     return () => ground.destroy();
+  });
+
+  $effect(() => {
+    const o = oriented(session?.color ?? 'white');
+    if (session) ground?.set({ orientation: o });
   });
 
   export function hint() {

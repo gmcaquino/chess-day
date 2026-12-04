@@ -15,6 +15,7 @@
   import { playResult } from '../lib/sound.js';
   import { shortcutKey, isNext } from '../lib/shortcuts.js';
   import PositionLinks from '../lib/PositionLinks.svelte';
+  import { resetFlip } from '../lib/flip.svelte.js';
   import { addMiss, dueReviews, review, reviewPuzzle, INTERVALS } from '../lib/reviews.js';
 
   let puzzle = $state(null);
@@ -41,6 +42,7 @@
 
   async function load() {
     status = 'loading';
+    resetFlip();
     picked = null;
     hovered = null;
     change = null;
