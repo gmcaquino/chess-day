@@ -7,7 +7,7 @@
   import { EMPTY_TALLY, addAnswer } from './session.js';
   import { progress } from './progress.svelte.js';
   import { shortcutKey, isNext } from './shortcuts.js';
-  import { analysisUrl } from './lichess.js';
+  import PositionLinks from './PositionLinks.svelte';
   import { midgamePosition } from './midgame.js';
   import { solutionText } from './puzzle.js';
   import { nextPuzzle } from './pool.js';
@@ -144,7 +144,7 @@
       {:else}
         <p class="muted">No named pattern for this one.</p>
       {/each}
-      <a class="analyse" href={analysisUrl(start?.fen ?? '', start?.color)} target="_blank" rel="noopener noreferrer">Analyse on Lichess &nearr;</a>
+      <PositionLinks fen={start?.fen ?? ''} color={start?.color} />
     </div>
   {/if}
   {/snippet}
