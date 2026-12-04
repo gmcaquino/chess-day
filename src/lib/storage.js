@@ -19,7 +19,7 @@ export function defaultSave() {
     ratings: Object.fromEntries(AREAS.map((a) => [a, { rating: DEFAULT_RATING, games: 0, history: [] }])),
     openings: { studyList: [], progress: {} }, // progress: { [openingId]: { walkthroughs, drills, lastPracticed, bestStreak } }
     midgame: { reviews: [] }, // spaced-repetition queue: [{ id, due, interval, ease, reps }]
-    checkmate: { patternsSeen: {} }, // { [theme]: { solved, failed } }
+    checkmate: { patternsSeen: {}, reviews: [] }, // patternsSeen: { [theme]: { solved, failed } }; reviews: missed puzzles, as in midgame
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
     activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak
     settings: { coordinates: true, showDests: true, animation: true, sounds: false, dailyGoal: 10, boardTheme: 'slate' }, // preferences

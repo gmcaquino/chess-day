@@ -50,6 +50,7 @@ describe('storage', () => {
     expect(s.seedElo).toBe(1400);
     expect(s.ratings.midgame).toEqual({ rating: 1500, games: 2, history: [] });
     expect(s.midgame.reviews).toEqual([]);
+    expect(s.checkmate.reviews).toEqual([]);
   });
 
   it('leaves saves from a newer version alone', () => {

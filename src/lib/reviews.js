@@ -1,4 +1,4 @@
-// Spaced-repetition queue for missed Midgame positions.
+// Spaced-repetition queue for missed Midgame positions and Checkmate puzzles.
 //
 // A position enters the queue when the player picks anything but the best
 // move, and comes back after 1 day. Each correct review pushes it further

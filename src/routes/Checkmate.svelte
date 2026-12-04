@@ -5,15 +5,19 @@
   import { mateSetsFor } from '../lib/pool.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
   import { suggestPattern } from '../lib/weakness.js';
+  import { dueReviews } from '../lib/reviews.js';
 
   let tab = $state('rated'); // 'rated' | 'patterns'
   let pattern = $state(null); // selected pattern when practising one
   let mateIn = $state(0); // 0 = pick by rating, 1-4 = chosen mate length
   const LENGTHS = [0, 1, 2, 3, 4];
+  let reviewing = $state(false);
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
   const stats = $derived(progress.save.checkmate.patternsSeen);
   const suggestion = $derived(suggestPattern(MATING_PATTERNS, stats));
+  const queue = $derived(progress.save.checkmate.reviews ?? []);
+  const due = $derived(dueReviews(queue));
 </script>
 
 <a class="back-link" href={href('home')}>&larr; Home</a>
@@ -28,6 +32,20 @@
 </div>
 
 {#if tab === 'rated'}
+  <div class="modes">
+    {#if reviewing}
+      <span class="mode-label">Review mode{due.length ? `: ${due.length} due` : ''}. Reviews do not change your rating.</span>
+      <button onclick={() => (reviewing = false)}>Back to rated</button>
+    {:else if due.length}
+      <span class="mode-label">{due.length} review{due.length === 1 ? '' : 's'} due</span>
+      <button onclick={() => (reviewing = true)}>Review now</button>
+    {:else}
+      <span class="mode-label muted">{queue.length ? `${queue.length} in your review queue, none due yet` : 'Missed puzzles come back here for review.'}</span>
+    {/if}
+  </div>
+  {#if reviewing}
+    <MateTrainer reviewing chooseSet={() => null} onreviewsdone={() => (reviewing = false)} />
+  {:else}
   <div class="length">
     <span class="length-label" id="mate-in">Mate in</span>
     <div class="segmented" role="radiogroup" aria-labelledby="mate-in">
@@ -39,6 +57,7 @@
   {#key mateIn}
     <MateTrainer chooseSet={(r) => mateSetsFor(r, Math.random, mateIn)} />
   {/key}
+  {/if}
 {:else if pattern}
   <button class="back" onclick={() => (pattern = null)}>&larr; All patterns</button>
   <section class="lesson">
@@ -84,6 +103,8 @@
   .rating { font-weight: 650; color: var(--accent); }
   .tabs { max-width: var(--content); margin: 0 auto 16px; }
   .muted { color: var(--muted); }
+  .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: -4px auto 12px; flex-wrap: wrap; }
+  .mode-label { font-size: 0.9rem; }
   .intro, .lesson, .back { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .intro { margin-top: 0; }
   .length { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: -4px auto 12px; }
