@@ -3,6 +3,8 @@
   import PositionBoard from '../lib/PositionBoard.svelte';
   import BoardPlaceholder from '../lib/BoardPlaceholder.svelte';
   import RatingChange from '../lib/RatingChange.svelte';
+  import SessionScore from '../lib/SessionScore.svelte';
+  import { EMPTY_TALLY, addAnswer } from '../lib/session.js';
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
   import { nextPuzzle } from '../lib/pool.js';
@@ -21,6 +23,7 @@
   let picked = $state(null);
   let hovered = $state(null);
   let change = $state(null);
+  let tally = $state(EMPTY_TALLY);
   let status = $state('loading'); // loading | thinking | choose | answered | error
   let mode = $state('rated'); // 'rated' | 'review'
   let reviewNote = $state('');
@@ -63,6 +66,7 @@
     picked = c;
     status = 'answered';
     playResult(c.best || c.credit >= 0.5);
+    tally = addAnswer(tally, c.best || c.credit >= 0.5);
     if (mode === 'review') {
       let left;
       progress.update((s) => {
@@ -213,6 +217,7 @@
     {/if}
     <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'} <kbd class="key">N</kbd></button>
   </div>
+  <SessionScore {tally} />
   {/snippet}
   </TrainLayout>
 {/if}
