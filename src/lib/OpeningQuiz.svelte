@@ -75,6 +75,17 @@
     result = { played: m.san, grade, change, note: moveNote(pos.fen, pos.answer.san) };
   }
 
+  /** Give up on this question: show the book move and count it as a miss. */
+  function reveal() {
+    if (!question || result || checking) return;
+    ground.set({ movable: { color: undefined, dests: new Map() } });
+    ground.setAutoShapes([{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
+    const change = progress.record('openings', question, 0);
+    playResult(false);
+    tally = addAnswer(tally, false);
+    result = { played: null, grade: { kind: 'shown', score: 0, verdict: 'Counts as a miss.' }, change, note: moveNote(pos.fen, pos.answer.san) };
+  }
+
   function load() {
     result = null;
     question = nextQuestion(lines, progress.save.solved);
@@ -105,10 +116,12 @@
   });
 
   function onkey(e) {
-    if (result && !checking && isNext(shortcutKey(e))) {
-      e.preventDefault();
-      load();
-    }
+    const k = shortcutKey(e);
+    if (!k || checking || !question) return;
+    if (isNext(k)) load(); // next question, or skip it unrated before answering
+    else if (k === 's' && !result) reveal();
+    else return;
+    e.preventDefault();
   }
 </script>
 
@@ -133,9 +146,13 @@
     {#if checking}
       <p class="muted">Checking your move...</p>
     {:else if result}
+      {#if result.grade.kind === 'shown'}
+      <p class="result bad">Answer shown. <span class="detail">{result.grade.verdict}</span></p>
+      {:else}
       <p class="result" class:good={result.grade.kind === 'book'} class:ok={result.grade.kind === 'alternative' || result.grade.kind === 'sound'} class:bad={result.grade.kind === 'mistake'}>
         {result.played}. <span class="detail">{result.grade.verdict}</span>
       </p>
+      {/if}
       {#if result.grade.kind !== 'book'}<p>The line continues <strong>{pos.answer.san}</strong> (green arrow).</p>{/if}
       <p>{pos.answer.san}: {result.note}</p>
       <div class="row">
@@ -145,6 +162,11 @@
       <SessionScore {tally} />
     {:else if question}
       <p class="muted">Quiz rating {question.rating}. A known alternative earns partial credit.</p>
+      <div class="row start">
+        <button onclick={reveal}>Show answer <kbd class="key">S</kbd></button>
+        <button onclick={load}>Skip <kbd class="key">N</kbd></button>
+      </div>
+      <SessionScore {tally} />
     {/if}
   </div>
   {/snippet}
@@ -160,4 +182,5 @@
   .board { width: 100%; aspect-ratio: 1; }
   .note { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 60px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .row.start { justify-content: flex-start; }
 </style>
