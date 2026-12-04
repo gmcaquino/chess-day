@@ -24,6 +24,7 @@
   let change = $state(null);
   let tally = $state(EMPTY_TALLY);
   let outcome = $state(null);
+  let practice = $state(false); // replaying a missed puzzle, unrated
   let error = $state('');
   let key = $state(0);
   const start = $derived(puzzle ? midgamePosition(puzzle) : null); // the position the player faced
@@ -36,6 +37,7 @@
   async function load() {
     change = null;
     outcome = null;
+    practice = false;
     error = '';
     puzzle = null;
     try {
@@ -48,8 +50,17 @@
     }
   }
 
+  /** Replay the same puzzle after a miss; the retry is not rated. */
+  function retry() {
+    if (outcome !== 'failed') return;
+    practice = true;
+    outcome = null;
+    key++;
+  }
+
   function finished({ solved }) {
     outcome = solved ? 'solved' : 'failed';
+    if (practice) return;
     tally = addAnswer(tally, solved);
     change = progress.record('checkmate', puzzle, solved ? 1 : 0);
     progress.update((s) => {
@@ -67,6 +78,7 @@
     if (!k || !puzzle || error) return;
     if (k === 'h' && !outcome) puzzleBoard?.hint();
     else if (k === 's' && !outcome) puzzleBoard?.giveUp();
+    else if (k === 'r' && outcome === 'failed') retry();
     else if (isNext(k)) load();
     else return;
     e.preventDefault();
@@ -97,7 +109,9 @@
   {/snippet}
   {#snippet panel()}
   <div class="bar">
-    {#if change}
+    {#if practice}
+      <span class="muted">Practice try, not rated.</span>
+    {:else if change}
       <RatingChange label="Checkmate" {...change} />
     {:else}
       <span class="muted">Puzzle rated {puzzle.rating}</span>
@@ -107,6 +121,9 @@
         <button onclick={() => puzzleBoard.hint()}>Hint <kbd class="key">H</kbd></button>
         <button onclick={() => puzzleBoard.giveUp()}>Show solution <kbd class="key">S</kbd></button>
       {/if}
+      {#if outcome === 'failed'}
+        <button onclick={retry}>Try again <kbd class="key">R</kbd></button>
+      {/if}
       <button class:primary={outcome} onclick={load}>{outcome ? 'Next puzzle' : 'Skip'} <kbd class="key">N</kbd></button>
     </span>
   </div>
@@ -114,7 +131,9 @@
 
   {#if outcome}
     <div class="after">
-      {#if outcome === 'solved'}
+      {#if outcome === 'solved' && practice}
+        <p class="result good" aria-live="polite">Solved on retry. <span class="detail">Next time it counts.</span></p>
+      {:else if outcome === 'solved'}
         <p class="result good" aria-live="polite">Checkmate. <span class="detail">Well found.</span></p>
       {:else}
         <p class="result bad" aria-live="polite">Not this time. <span class="detail">The solution is on the board.</span></p>
