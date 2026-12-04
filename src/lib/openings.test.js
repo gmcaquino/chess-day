@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesOfFamily, movesText, searchOpenings, toggleStudy } from './openings.js';
+import { linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from './openings.js';
 
 const data = [
   { id: 0, eco: 'B20', name: 'Sicilian Defense', family: 'Sicilian Defense', san: ['e4', 'c5'] },
@@ -28,5 +28,12 @@ describe('openings browsing', () => {
 
   it('numbers moves', () => {
     expect(movesText(['e4', 'e5', 'Nf3'])).toBe('1. e4 e5 2. Nf3');
+  });
+});
+
+describe('popularFamilies', () => {
+  it('keeps the display order and drops families missing from the data', () => {
+    const families = [{ name: 'Sicilian Defense' }, { name: 'Italian Game' }, { name: 'Bird Opening' }];
+    expect(popularFamilies(families)).toEqual(['Italian Game', 'Sicilian Defense']);
   });
 });
