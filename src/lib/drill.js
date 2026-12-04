@@ -83,3 +83,29 @@ export function recordStudy(progressMap, id, kind, mistakes = 0, now = Date.now(
   r.lastPracticed = now;
   return r;
 }
+
+/** "today", "yesterday" or "N days ago" for a timestamp, by local calendar day. */
+export function daysAgo(t, now = Date.now()) {
+  const day = (x) => {
+    const d = new Date(x);
+    return Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+  };
+  const n = day(now) - day(t);
+  if (n <= 0) return 'today';
+  return n === 1 ? 'yesterday' : `${n} days ago`;
+}
+
+/**
+ * One-line summary of a line's study record for My list:
+ * { text: 'New' | 'Drilled 3× · 1 perfect · 2 days ago', known: perfect drill done }
+ */
+export function studySummary(record, now = Date.now()) {
+  const w = record?.walkthroughs ?? 0;
+  const d = record?.drills ?? 0;
+  const p = record?.perfectDrills ?? 0;
+  if (!w && !d) return { text: 'New', known: false };
+  const parts = [d ? `Drilled ${d}×` : `Walked through ${w}×`];
+  if (p) parts.push(`${p} perfect`);
+  if (record.lastPracticed) parts.push(daysAgo(record.lastPracticed, now));
+  return { text: parts.join(' · '), known: p > 0 };
+}

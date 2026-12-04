@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineDrill, recordStudy } from './drill.js';
+import { LineDrill, daysAgo, recordStudy, studySummary } from './drill.js';
 import { moveNote, namesAlong, studySide } from './moveNotes.js';
 
 const italian = { san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], family: 'Italian Game' };
@@ -56,5 +56,36 @@ describe('move notes', () => {
   it('picks a side to study from', () => {
     expect(studySide({ family: 'Sicilian Defense' })).toBe('black');
     expect(studySide({ family: 'Italian Game' })).toBe('white');
+  });
+});
+
+describe('studySummary', () => {
+  const now = new Date(2026, 11, 4, 9, 0).getTime();
+  const daysBefore = (n) => new Date(2026, 11, 4 - n, 20, 0).getTime();
+
+  it('is New for an untouched line', () => {
+    expect(studySummary(undefined, now)).toEqual({ text: 'New', known: false });
+    expect(studySummary({ walkthroughs: 0, drills: 0, perfectDrills: 0, lastPracticed: null }, now).text).toBe('New');
+  });
+  it('counts walkthroughs until the first drill', () => {
+    expect(studySummary({ walkthroughs: 2, drills: 0, perfectDrills: 0, lastPracticed: daysBefore(0) }, now)).toEqual({
+      text: 'Walked through 2× · today',
+      known: false,
+    });
+  });
+  it('shows drills, perfect drills and when, and marks the line known', () => {
+    expect(studySummary({ walkthroughs: 1, drills: 3, perfectDrills: 1, lastPracticed: daysBefore(2) }, now)).toEqual({
+      text: 'Drilled 3× · 1 perfect · 2 days ago',
+      known: true,
+    });
+  });
+});
+
+describe('daysAgo', () => {
+  const now = new Date(2026, 11, 4, 0, 30).getTime();
+  it('uses calendar days, not 24-hour spans', () => {
+    expect(daysAgo(new Date(2026, 11, 3, 23, 50).getTime(), now)).toBe('yesterday');
+    expect(daysAgo(new Date(2026, 11, 4, 0, 5).getTime(), now)).toBe('today');
+    expect(daysAgo(new Date(2026, 10, 30, 12, 0).getTime(), now)).toBe('4 days ago');
   });
 });
