@@ -223,7 +223,8 @@
     color: var(--muted);
     font-size: var(--fs-sm);
   }
-  .actions { display: flex; gap: 16px; }
+  .actions { display: flex; align-items: center; gap: 16px; }
+  .actions .link { display: inline-flex; align-items: center; min-height: 44px; font-size: inherit; line-height: 1.4; }
   .note { margin: 12px 0 0; font-size: var(--fs-sm); }
   .note.good { color: var(--good); }
   .note.bad { color: var(--bad); }

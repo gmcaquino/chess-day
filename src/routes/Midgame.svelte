@@ -244,7 +244,7 @@
   .choice.bad { border-color: var(--bad); }
   .choice.bad .verdict { color: var(--bad); }
   .choice.picked { border-width: 2px; }
-  .result { max-width: var(--content); margin: 14px auto 0; flex-wrap: wrap; }
+  .result { max-width: var(--content); margin: 14px auto 0; }
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: var(--content); margin: 12px auto 0; }
   .credit { color: var(--muted); }
   .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: 0 auto 8px; flex-wrap: wrap; }
