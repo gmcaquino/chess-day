@@ -56,3 +56,28 @@ export function goalProgress(today, goal) {
   const done = Math.max(0, today ?? 0);
   return { goal, done, pct: Math.min(100, Math.round((done / goal) * 100)), reached: done >= goal };
 }
+
+/**
+ * Results for each of the last `n` days, oldest first, ending today:
+ * [{ key: 'YYYY-MM-DD', count, label: 'Thu 4 Dec' }]
+ */
+export function recentDays(save, n = 14, now = Date.now()) {
+  const days = activityByDay(save);
+  const out = [];
+  const d = new Date(now);
+  d.setDate(d.getDate() - (n - 1));
+  for (let i = 0; i < n; i++) {
+    const key = dayKey(d.getTime());
+    const label = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    out.push({ key, count: days[key] ?? 0, label });
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+/** "23 results · trained on 6 of 14 days" for a recentDays() list. */
+export function recentSummary(list) {
+  const total = list.reduce((a, x) => a + x.count, 0);
+  const active = list.filter((x) => x.count > 0).length;
+  return `${total} result${total === 1 ? '' : 's'} · trained on ${active} of ${list.length} days`;
+}
