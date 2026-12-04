@@ -6,6 +6,8 @@ A chess puzzle trainer with three areas:
 - **Midgame decisions**: choose the best of three candidate moves, with an engine explanation.
 - **Checkmates**: learn named mating patterns, with difficulty that scales with your rating.
 
+Each area keeps its own rating. A progress screen shows rating history and recent activity, with a daily streak and goal. Settings cover board colours, sounds and coordinates, and you can back up your progress to a file. Everything is stored in your browser; there are no accounts.
+
 Built with Svelte, [chessground](https://github.com/lichess-org/chessground), [chess.js](https://github.com/jhlywa/chess.js) and Stockfish (WebAssembly). Puzzle and opening data come from the Lichess open databases (CC0).
 
 ## Branches and environments
