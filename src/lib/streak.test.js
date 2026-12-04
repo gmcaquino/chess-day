@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dayKey, goalProgress, logActivity, trainingStreak } from './streak.js';
+import { dayKey, goalProgress, logActivity, recentDays, recentSummary, trainingStreak } from './streak.js';
 import { defaultSave } from './storage.js';
 import { recordResult } from './results.js';
 
@@ -53,5 +53,22 @@ describe('goalProgress', () => {
   it('caps the bar at 100% once reached', () => {
     expect(goalProgress(10, 10)).toEqual({ goal: 10, done: 10, pct: 100, reached: true });
     expect(goalProgress(25, 20).pct).toBe(100);
+  });
+});
+
+describe('recentDays', () => {
+  const now = new Date(2026, 11, 4, 9, 0).getTime();
+  const save = { activity: { '2026-12-04': 3, '2026-12-02': 5, '2026-11-20': 9 } };
+  it('lists the last n days oldest first, ending today', () => {
+    const list = recentDays(save, 14, now);
+    expect(list).toHaveLength(14);
+    expect(list[0].key).toBe('2026-11-21');
+    expect(list.at(-1)).toMatchObject({ key: '2026-12-04', count: 3 });
+    expect(list.at(-3).count).toBe(5);
+    expect(list.at(-1).label).toBe('Fri 4 Dec');
+  });
+  it('summarises results and active days', () => {
+    expect(recentSummary(recentDays(save, 14, now))).toBe('8 results · trained on 2 of 14 days');
+    expect(recentSummary(recentDays({}, 14, now))).toBe('0 results · trained on 0 of 14 days');
   });
 });

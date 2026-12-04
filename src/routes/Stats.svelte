@@ -4,6 +4,9 @@
   import { areaStats, trainingSummary } from '../lib/stats.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
   import RatingChart from '../lib/RatingChart.svelte';
+  import ActivityBars from '../lib/ActivityBars.svelte';
+  import { recentDays, recentSummary } from '../lib/streak.js';
+  import { DEFAULT_SETTINGS } from '../lib/settings.js';
 
   const AREAS = [
     { key: 'openings', title: 'Openings', unit: 'quiz question' },
@@ -13,11 +16,21 @@
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]) })));
   const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS));
+  const days = $derived(recentDays(progress.save));
+  const goal = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings }.dailyGoal);
 </script>
 
 <h1>Your progress</h1>
 
 <div class="areas">
+  <section class="area" aria-labelledby="h-recent">
+    <div class="head">
+      <h2 id="h-recent">Last 14 days</h2>
+    </div>
+    <p class="summary">{recentSummary(days)}{goal ? ` · goal ${goal} a day` : ''}</p>
+    <ActivityBars {days} {goal} />
+  </section>
+
   {#each stats as { key, title, unit, s } (key)}
     <section class="area" aria-labelledby="h-{key}">
       <div class="head">
