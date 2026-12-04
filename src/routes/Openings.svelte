@@ -4,6 +4,7 @@
   import OpeningStudy from '../lib/OpeningStudy.svelte';
   import OpeningQuiz from '../lib/OpeningQuiz.svelte';
   import { getOpenings, linesOfFamily, movesText, searchOpenings, toggleStudy } from '../lib/openings.js';
+  import { studySummary } from '../lib/drill.js';
 
   let data = $state(null);
   let error = $state('');
@@ -38,6 +39,10 @@
     <div class="info">
       <span class="name">{o.name}</span>
       <span class="moves"><span class="chip">{o.eco}</span> {movesText(o.san)}</span>
+      {#if practise}
+        {@const s = studySummary(progress.save.openings.progress[o.id])}
+        <span class="progress" class:new={s.text === 'New'}>{#if s.known}<span class="known">Known</span>{/if}{s.text}</span>
+      {/if}
     </div>
     <div class="actions">
       {#if practise}<button class="primary" onclick={() => play(o, 'mine')}>Practise</button>{/if}
@@ -134,6 +139,9 @@
   .name { font-weight: 600; }
   .moves { color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .moves .chip { margin-right: 4px; }
+  .progress { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .progress.new { color: var(--accent); font-weight: 600; }
+  .known { padding: 0 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 650; line-height: 1.6; color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
   .actions { display: flex; gap: 6px; flex-shrink: 0; }
   .actions button { min-height: 40px; padding: 0 12px; }
   .toggle { min-width: 92px; }
