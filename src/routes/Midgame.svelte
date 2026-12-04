@@ -14,7 +14,7 @@
   import { explainCandidate } from '../lib/explain.js';
   import { playResult } from '../lib/sound.js';
   import { shortcutKey, isNext } from '../lib/shortcuts.js';
-  import { analysisUrl } from '../lib/lichess.js';
+  import PositionLinks from '../lib/PositionLinks.svelte';
   import { addMiss, dueReviews, review, reviewPuzzle, INTERVALS } from '../lib/reviews.js';
 
   let puzzle = $state(null);
@@ -203,7 +203,7 @@
         </li>
       {/each}
     </ul>
-    <a class="analyse" href={analysisUrl(position.fen, position.color)} target="_blank" rel="noopener noreferrer">Analyse on Lichess &nearr;</a>
+    <PositionLinks fen={position.fen} color={position.color} />
   {/if}
 
   <div class="bar">
