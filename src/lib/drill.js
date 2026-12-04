@@ -109,3 +109,23 @@ export function studySummary(record, now = Date.now()) {
   if (record.lastPracticed) parts.push(daysAgo(record.lastPracticed, now));
   return { text: parts.join(' · '), known: p > 0 };
 }
+
+/**
+ * Which line of My list to practise next, or null for fewer than 2 lines.
+ * New lines first (list order), then lines not yet known (studied longest ago),
+ * then the line studied longest ago.
+ * Returns { id, reason } where reason is 'New to you', 'Not known yet' or 'Last practised …'.
+ */
+export function nextToPractise(ids, progressMap = {}, now = Date.now()) {
+  if (!ids || ids.length < 2) return null;
+  const rec = (id) => progressMap[id];
+  const isNew = (id) => !(rec(id)?.walkthroughs || rec(id)?.drills);
+  const fresh = ids.find(isNew);
+  if (fresh) return { id: fresh, reason: 'New to you' };
+  const oldest = (list) => list.reduce((a, b) => ((rec(b)?.lastPracticed ?? 0) < (rec(a)?.lastPracticed ?? 0) ? b : a));
+  const unknown = ids.filter((id) => !(rec(id)?.perfectDrills > 0));
+  if (unknown.length) return { id: oldest(unknown), reason: 'Not known yet' };
+  const id = oldest(ids);
+  const t = rec(id)?.lastPracticed;
+  return { id, reason: t ? `Last practised ${daysAgo(t, now)}` : 'Keep it fresh' };
+}

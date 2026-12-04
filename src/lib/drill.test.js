@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineDrill, daysAgo, recordStudy, studySummary } from './drill.js';
+import { LineDrill, daysAgo, nextToPractise, recordStudy, studySummary } from './drill.js';
 import { moveNote, namesAlong, studySide } from './moveNotes.js';
 
 const italian = { san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], family: 'Italian Game' };
@@ -87,5 +87,27 @@ describe('daysAgo', () => {
     expect(daysAgo(new Date(2026, 11, 3, 23, 50).getTime(), now)).toBe('yesterday');
     expect(daysAgo(new Date(2026, 11, 4, 0, 5).getTime(), now)).toBe('today');
     expect(daysAgo(new Date(2026, 10, 30, 12, 0).getTime(), now)).toBe('4 days ago');
+  });
+});
+
+describe('nextToPractise', () => {
+  const now = new Date(2026, 11, 4, 10, 0).getTime();
+  const ago = (n) => now - n * 86400000;
+  const rec = (drills, perfect, n) => ({ walkthroughs: 1, drills, perfectDrills: perfect, lastPracticed: ago(n) });
+
+  it('needs at least two lines', () => {
+    expect(nextToPractise([], {}, now)).toBeNull();
+    expect(nextToPractise(['a'], {}, now)).toBeNull();
+  });
+  it('suggests the first new line', () => {
+    expect(nextToPractise(['a', 'b', 'c'], { a: rec(1, 0, 1) }, now)).toEqual({ id: 'b', reason: 'New to you' });
+  });
+  it('then the unknown line studied longest ago', () => {
+    const p = { a: rec(2, 1, 9), b: rec(1, 0, 1), c: rec(1, 0, 3) };
+    expect(nextToPractise(['a', 'b', 'c'], p, now)).toEqual({ id: 'c', reason: 'Not known yet' });
+  });
+  it('then the known line studied longest ago', () => {
+    const p = { a: rec(2, 1, 1), b: rec(3, 2, 5) };
+    expect(nextToPractise(['a', 'b'], p, now)).toEqual({ id: 'b', reason: 'Last practised 5 days ago' });
   });
 });
