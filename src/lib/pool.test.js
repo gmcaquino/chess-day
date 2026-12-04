@@ -19,3 +19,14 @@ describe('mateSetsFor', () => {
     expect(mateSetsFor(1400, () => 0.9)).toEqual(['mate3', 'mate2', 'mate4', 'mate1']);
   });
 });
+
+describe('mateSetsFor with a chosen length', () => {
+  it('puts the chosen length first, then the nearest lengths', () => {
+    expect(mateSetsFor(800, () => 0.5, 3)).toEqual(['mate3', 'mate2', 'mate4', 'mate1']);
+    expect(mateSetsFor(2400, () => 0.9, 1)).toEqual(['mate1', 'mate2', 'mate3', 'mate4']);
+  });
+  it('falls back to the rating pick for 0 or an unknown length', () => {
+    expect(mateSetsFor(800, () => 0.5, 0)[0]).toBe('mate1');
+    expect(mateSetsFor(800, () => 0.5, 9)[0]).toBe('mate1');
+  });
+});

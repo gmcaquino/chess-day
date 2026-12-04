@@ -43,9 +43,12 @@ export async function nextPuzzle(sets, rating, seen) {
 
 export const MATE_SETS = ['mate1', 'mate2', 'mate3', 'mate4'];
 
-/** mateSetFor's pick first, then the other mate sets nearest in length. */
-export function mateSetsFor(rating, rng = Math.random) {
-  const first = mateSetFor(rating, rng);
+/**
+ * Mate sets to draw from, best first: the chosen length (1-4) or, when
+ * `length` is 0, mateSetFor's pick; then the other sets nearest in length.
+ */
+export function mateSetsFor(rating, rng = Math.random, length = 0) {
+  const first = MATE_SETS[length - 1] ?? mateSetFor(rating, rng);
   const i = MATE_SETS.indexOf(first);
   return [first, ...MATE_SETS.filter((s) => s !== first).sort((a, b) => Math.abs(MATE_SETS.indexOf(a) - i) - Math.abs(MATE_SETS.indexOf(b) - i))];
 }

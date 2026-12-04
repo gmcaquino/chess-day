@@ -8,6 +8,8 @@
 
   let tab = $state('rated'); // 'rated' | 'patterns'
   let pattern = $state(null); // selected pattern when practising one
+  let mateIn = $state(0); // 0 = pick by rating, 1-4 = chosen mate length
+  const LENGTHS = [0, 1, 2, 3, 4];
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
   const stats = $derived(progress.save.checkmate.patternsSeen);
@@ -26,7 +28,17 @@
 </div>
 
 {#if tab === 'rated'}
-  <MateTrainer chooseSet={(r) => mateSetsFor(r)} />
+  <div class="length">
+    <span class="length-label" id="mate-in">Mate in</span>
+    <div class="segmented" role="radiogroup" aria-labelledby="mate-in">
+      {#each LENGTHS as n (n)}
+        <button role="radio" aria-checked={mateIn === n} onclick={() => (mateIn = n)}>{n === 4 ? '4+' : n || 'Auto'}</button>
+      {/each}
+    </div>
+  </div>
+  {#key mateIn}
+    <MateTrainer chooseSet={(r) => mateSetsFor(r, Math.random, mateIn)} />
+  {/key}
 {:else if pattern}
   <button class="back" onclick={() => (pattern = null)}>&larr; All patterns</button>
   <section class="lesson">
@@ -74,6 +86,9 @@
   .muted { color: var(--muted); }
   .intro, .lesson, .back { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .intro { margin-top: 0; }
+  .length { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: -4px auto 12px; }
+  .length-label { color: var(--muted); font-size: var(--fs-sm); font-weight: 550; }
+  .length .segmented button { min-width: 44px; min-height: 34px; padding: 0 10px; }
   .suggest {
     display: flex;
     align-items: center;
