@@ -19,3 +19,16 @@ export function suggestPattern(patterns, seen = {}) {
   if (fresh) return { pattern: fresh, reason: 'new' };
   return null;
 }
+
+/** The patterns before and after this one in list order, wrapping at the ends. */
+export function adjacentPatterns(patterns, theme) {
+  const i = patterns.findIndex((p) => p.theme === theme);
+  if (i < 0 || patterns.length < 2) return { prev: null, next: null };
+  const n = patterns.length;
+  return { prev: patterns[(i - 1 + n) % n], next: patterns[(i + 1) % n] };
+}
+
+/** One line on the player's record with a pattern. */
+export function patternRecord(s) {
+  return s ? `${s.solved} solved, ${s.failed} missed` : 'Not practised yet';
+}

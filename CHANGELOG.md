@@ -25,6 +25,7 @@
 - Missed puzzles come back for review after 1, 3 and 7 days, as in Midgame. The home screen shows when reviews are due, and Your progress shows the queue.
 - The full mating line is shown after each puzzle, and Replay the line steps through it on the board.
 - A suggestion for which mating pattern to practise next.
+- Mating patterns: Previous and Next move between patterns, and each lesson shows your record for it.
 
 **Everywhere**
 - Session score: right answers and current run for this sitting.

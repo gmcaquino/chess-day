@@ -4,7 +4,7 @@
   import { progress } from '../lib/progress.svelte.js';
   import { mateSetsFor } from '../lib/pool.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
-  import { suggestPattern } from '../lib/weakness.js';
+  import { adjacentPatterns, patternRecord, suggestPattern } from '../lib/weakness.js';
   import { dueReviews } from '../lib/reviews.js';
 
   let tab = $state('rated'); // 'rated' | 'patterns'
@@ -18,6 +18,7 @@
   const suggestion = $derived(suggestPattern(MATING_PATTERNS, stats));
   const queue = $derived(progress.save.checkmate.reviews ?? []);
   const due = $derived(dueReviews(queue));
+  const near = $derived(pattern ? adjacentPatterns(MATING_PATTERNS, pattern.theme) : { prev: null, next: null });
 </script>
 
 <a class="back-link" href={href('home')}>&larr; Home</a>
@@ -59,9 +60,18 @@
   {/key}
   {/if}
 {:else if pattern}
-  <button class="back" onclick={() => (pattern = null)}>&larr; All patterns</button>
+  <nav class="pattern-nav" aria-label="Patterns">
+    <button class="back" onclick={() => (pattern = null)}>&larr; All patterns</button>
+    {#if near.next}
+      <span class="step">
+        <button onclick={() => (pattern = near.prev)} aria-label="Previous pattern: {near.prev.name}">&lsaquo; Previous</button>
+        <button onclick={() => (pattern = near.next)} aria-label="Next pattern: {near.next.name}">Next &rsaquo;</button>
+      </span>
+    {/if}
+  </nav>
   <section class="lesson">
     <h2>{pattern.name}</h2>
+    <p class="record" class:seen={stats[pattern.theme]}>Your record: {patternRecord(stats[pattern.theme])}</p>
     <p>{pattern.idea}</p>
     <p class="muted">Practise it below. These puzzles all end in a {pattern.name.toLowerCase()} and count toward your Checkmate rating.</p>
   </section>
@@ -89,7 +99,7 @@
         <button class="row-button" onclick={() => (pattern = p)}>
           <span class="name">{p.name}</span>
           <span class="idea">{p.idea}</span>
-          <span class="stat" class:seen={s}>{s ? `${s.solved} solved, ${s.failed} missed` : 'Not practised yet'}</span>
+          <span class="stat" class:seen={s}>{patternRecord(s)}</span>
           <span class="go" aria-hidden="true">›</span>
         </button>
       </li>
@@ -105,7 +115,7 @@
   .muted { color: var(--muted); }
   .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: -4px auto 12px; flex-wrap: wrap; }
   .mode-label { font-size: 0.9rem; }
-  .intro, .lesson, .back { max-width: var(--content); margin-left: auto; margin-right: auto; }
+  .intro, .lesson { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .intro { margin-top: 0; }
   .length { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: -4px auto 12px; }
   .length-label { color: var(--muted); font-size: var(--fs-sm); font-weight: 550; }
@@ -128,7 +138,12 @@
   .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
   .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
   .suggest .primary { flex: none; }
-  .back { display: block; margin-bottom: 8px; }
+  .pattern-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; max-width: var(--content); margin: 0 auto 8px; }
+  .pattern-nav .back { margin: 0; min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); }
+  .step { display: flex; gap: 6px; }
+  .step button { min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); }
+  .lesson .record { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lesson .record.seen { color: var(--accent); font-weight: 600; }
   .lesson { padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; }
   .lesson h2 { margin: 0 0 6px; }
   .lesson p { margin: 6px 0 0; }
