@@ -16,6 +16,7 @@
 
 **Midgame**
 - Show line: step through any candidate's engine line on the board, move by move.
+- Hint (H) rules out the weakest of the three moves; a pick after a hint earns at most half credit.
 
 **Checkmate**
 - Choose the mate length (Auto, 1, 2, 3 or 4+).
