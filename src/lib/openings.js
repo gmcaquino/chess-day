@@ -53,3 +53,17 @@ export function popularFamilies(families, names = POPULAR_FAMILIES) {
   const have = new Set(families.map((f) => f.name));
   return names.filter((n) => have.has(n));
 }
+
+/** The line as a small PGN with Event, Opening, ECO and Result tags. */
+export function linePgn(line) {
+  const esc = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return [
+    `[Event "${esc(line.name)}"]`,
+    `[Opening "${esc(line.name)}"]`,
+    `[ECO "${esc(line.eco)}"]`,
+    '[Result "*"]',
+    '',
+    `${movesText(line.san)} *`,
+    '',
+  ].join('\n');
+}
