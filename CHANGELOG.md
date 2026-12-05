@@ -19,6 +19,7 @@
 - Quiz on: narrow the quiz to one opening from My list, or keep all of them.
 
 **Midgame**
+- Difficulty: Easier, Normal or Harder positions (about 200 points below or above your rating).
 - Show line: step through any candidate's engine line on the board, move by move.
 - Hint (H) rules out the weakest of the three moves; a pick after a hint earns at most half credit.
 - After you answer, the tactical idea behind the position is shown (fork, pin, sacrifice and so on).

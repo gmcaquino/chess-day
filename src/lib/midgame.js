@@ -65,3 +65,12 @@ export function tacticLabels(themes = []) {
   const set = new Set(themes);
   return Object.keys(TACTIC_LABELS).filter((k) => set.has(k)).map((k) => TACTIC_LABELS[k]);
 }
+
+/** Difficulty choices for rated Midgame: rating offset of the positions picked. */
+export const DIFFICULTIES = { easier: { label: 'Easier', offset: -200 }, normal: { label: 'Normal', offset: 0 }, harder: { label: 'Harder', offset: 200 } };
+
+/** Rating to pick positions near, for a player rating and difficulty (unknown means normal). */
+export function difficultyRating(rating, level = 'normal') {
+  const offset = DIFFICULTIES[level]?.offset ?? 0;
+  return Math.max(400, Math.min(3000, rating + offset));
+}

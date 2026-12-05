@@ -10,7 +10,7 @@
   import { nextPuzzle } from '../lib/pool.js';
   import { getEngine, EngineError } from '../lib/engine.js';
   import { generateCandidates } from '../lib/candidates.js';
-  import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels } from '../lib/midgame.js';
+  import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels, DIFFICULTIES, difficultyRating } from '../lib/midgame.js';
   import { explainCandidate, linePositions, numberLine } from '../lib/explain.js';
   import { playResult } from '../lib/sound.js';
   import { shortcutKey, isNext } from '../lib/shortcuts.js';
@@ -44,6 +44,15 @@
 
   const rating = $derived(progress.save.ratings.midgame.rating);
   const due = $derived(dueReviews(progress.save.midgame.reviews));
+  const difficulty = $derived(DIFFICULTIES[progress.save.midgame.difficulty] ? progress.save.midgame.difficulty : 'normal');
+
+  function setDifficulty(level) {
+    if (level === difficulty) return;
+    progress.update((s) => {
+      s.midgame.difficulty = level;
+    });
+    load();
+  }
 
   const shapes = $derived.by(() => {
     const arrow = (c, brush) => ({ orig: c.uci.slice(0, 2), dest: c.uci.slice(2, 4), brush });
@@ -65,7 +74,7 @@
     candidates = [];
     if (mode === 'review' && !due.length) mode = 'rated';
     try {
-      const p = mode === 'review' ? reviewPuzzle(due[0]) : await nextPuzzle('midgame', rating, progress.save.solved);
+      const p = mode === 'review' ? reviewPuzzle(due[0]) : await nextPuzzle('midgame', difficultyRating(rating, difficulty), progress.save.solved);
       if (!p) throw new Error('No puzzles');
       puzzle = p;
       position = midgamePosition(p);
@@ -156,6 +165,16 @@
     <span class="mode-label muted">{progress.save.midgame.reviews.length ? `${progress.save.midgame.reviews.length} in your review queue, none due yet` : 'Missed positions come back here for review.'}</span>
   {/if}
 </div>
+{#if mode !== 'review'}
+  <div class="difficulty">
+    <span class="difficulty-label" id="difficulty-h">Difficulty</span>
+    <div class="segmented" role="radiogroup" aria-labelledby="difficulty-h">
+      {#each Object.entries(DIFFICULTIES) as [key, d] (key)}
+        <button role="radio" aria-checked={difficulty === key} onclick={() => setDifficulty(key)}>{d.label}</button>
+      {/each}
+    </div>
+  </div>
+{/if}
 
 {#if status === 'error'}
   {#if errorKind === 'engine'}
@@ -304,6 +323,9 @@
   .credit { color: var(--muted); }
   .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: 0 auto 8px; flex-wrap: wrap; }
   .mode-label { font-size: 0.9rem; }
+  .difficulty { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: 0 auto 12px; }
+  .difficulty-label { color: var(--muted); font-size: var(--fs-sm); font-weight: 550; }
+  .difficulty .segmented button { min-height: 34px; padding: 0 12px; }
   .review-note { font-weight: 600; }
   .explain { list-style: none; padding: 0; max-width: var(--content); margin: 12px auto 0; display: grid; gap: 8px; }
   .explain li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }

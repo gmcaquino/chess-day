@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels } from './midgame.js';
+import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels, difficultyRating } from './midgame.js';
 
 describe('midgamePosition', () => {
   it('applies the setup move and returns the best reply', () => {
@@ -48,5 +48,18 @@ describe('tacticLabels', () => {
   it('is empty with no tactical theme', () => {
     expect(tacticLabels(['middlegame', 'long', 'crushing'])).toEqual([]);
     expect(tacticLabels()).toEqual([]);
+  });
+});
+
+describe('difficultyRating', () => {
+  it('offsets the rating by about 200 either way', () => {
+    expect(difficultyRating(1500)).toBe(1500);
+    expect(difficultyRating(1500, 'easier')).toBe(1300);
+    expect(difficultyRating(1500, 'harder')).toBe(1700);
+  });
+  it('treats unknown levels as normal and stays in range', () => {
+    expect(difficultyRating(1500, 'nope')).toBe(1500);
+    expect(difficultyRating(500, 'easier')).toBe(400);
+    expect(difficultyRating(2900, 'harder')).toBe(3000);
   });
 });
