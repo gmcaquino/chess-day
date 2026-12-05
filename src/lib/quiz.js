@@ -85,3 +85,9 @@ export function gradeAnswer({ playedSan, answerSan, alternatives, engineLoss = n
 export function withHint(grade) {
   return { ...grade, score: Math.min(grade.score, 0.5), verdict: `With a hint. ${grade.verdict}`, hinted: true };
 }
+
+/** The lines the quiz asks from: just the focused one when it is still in the list, else all of them. */
+export function quizLines(lines, focusId = null) {
+  const one = focusId != null && focusId !== '' ? lines.filter((l) => String(l.id) === String(focusId)) : [];
+  return one.length ? one : lines;
+}

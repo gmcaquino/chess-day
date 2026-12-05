@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition, questionsOf, quizRating, withHint } from './quiz.js';
+import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition, questionsOf, quizLines, quizRating, withHint } from './quiz.js';
 
 const italian = { id: 1, family: 'Italian Game', name: 'Italian Game', san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] };
 const sicilian = { id: 2, family: 'Sicilian Defense', name: 'Sicilian Defense: Najdorf', san: ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6'] };
@@ -51,5 +51,22 @@ describe('withHint', () => {
     expect(g).toMatchObject({ score: 0.5, kind: 'book', hinted: true, verdict: 'With a hint. Correct: that is the line.' });
     expect(withHint({ score: 0.4, kind: 'sound', verdict: 'x' }).score).toBe(0.4);
     expect(withHint({ score: 0, kind: 'mistake', verdict: 'x' }).score).toBe(0);
+  });
+});
+
+describe('quizLines', () => {
+  const lines = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  it('uses every line with no focus', () => {
+    expect(quizLines(lines)).toEqual(lines);
+    expect(quizLines(lines, null)).toEqual(lines);
+  });
+  it('narrows to the focused line', () => {
+    expect(quizLines(lines, 'b')).toEqual([{ id: 'b' }]);
+  });
+  it('matches numeric ids from a select value', () => {
+    expect(quizLines([{ id: 7 }, { id: 9 }], '9')).toEqual([{ id: 9 }]);
+  });
+  it('falls back to every line when the focused one was removed', () => {
+    expect(quizLines(lines, 'gone')).toEqual(lines);
   });
 });
