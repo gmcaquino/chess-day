@@ -7,6 +7,7 @@
   import { goalProgress, trainingStreak } from '../lib/streak.js';
   import { DEFAULT_SETTINGS } from '../lib/settings.js';
   import { downloadBackup, readBackup, puzzlesPlayed } from '../lib/backup.js';
+  import { lastTrainedArea } from '../lib/stats.js';
 
   const save = $derived(progress.save);
   const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
@@ -15,6 +16,7 @@
   const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
   const day = $derived(trainingStreak(save));
   const goal = $derived(goalProgress(day.today, (save.settings ?? DEFAULT_SETTINGS).dailyGoal ?? DEFAULT_SETTINGS.dailyGoal));
+  const lastArea = $derived(lastTrainedArea(save.ratings));
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
   // What to do next in each area: one short line, highlighted when something is waiting.
@@ -108,7 +110,7 @@
       <a class="area" href={href(a.route)}>
         <span class="mark" aria-hidden="true"><span class="piece-icon {a.piece}"></span></span>
         <span class="text">
-          <span class="title">{a.title}</span>
+          <span class="title">{a.title}{#if lastArea === a.route}<span class="continue">Continue</span>{/if}</span>
           <span class="next" class:waiting={a.waiting}>{a.next}</span>
         </span>
         <span class="score" aria-label="{a.title} rating {r.rating}">
@@ -238,5 +240,15 @@
   }
   @media (min-width: 900px) {
     .title-row, .areas, .stats-link, footer, .note { max-width: 640px; margin-inline: auto; }
+  }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+  .continue {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
   }
 </style>
