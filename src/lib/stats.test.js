@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { areaStats, trainingSummary, yRange } from './stats.js';
+import { areaStats, lastTrainedArea, trainingSummary, yRange } from './stats.js';
 
 describe('areaStats', () => {
   it('handles an area with no results', () => {
@@ -72,5 +72,20 @@ describe('trainingSummary', () => {
     expect(s.openings).toBe('1 opening in your list · 0 known');
     expect(s.midgame).toBe('1 position to review · 1 due today');
     expect(s.checkmate).toBe('0 of 1 mating pattern practised');
+  });
+});
+
+describe('lastTrainedArea', () => {
+  it('is null before any result', () => {
+    expect(lastTrainedArea({ openings: { history: [] }, midgame: {} })).toBe(null);
+    expect(lastTrainedArea()).toBe(null);
+  });
+  it('picks the area with the latest result', () => {
+    const ratings = {
+      openings: { history: [{ t: 5 }] },
+      midgame: { history: [{ t: 2 }, { t: 9 }] },
+      checkmate: { history: [{ t: 7 }] },
+    };
+    expect(lastTrainedArea(ratings)).toBe('midgame');
   });
 });

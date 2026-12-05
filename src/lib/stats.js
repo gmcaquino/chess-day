@@ -69,3 +69,17 @@ export function trainingSummary(save, patterns = [], now = Date.now()) {
 
   return { openings, midgame, checkmate };
 }
+
+/** The area with the most recent rated result ('openings' | 'midgame' | 'checkmate'), or null. */
+export function lastTrainedArea(ratings = {}) {
+  let best = null;
+  let bestT = -Infinity;
+  for (const [area, entry] of Object.entries(ratings)) {
+    const t = entry?.history?.at(-1)?.t;
+    if (Number.isFinite(t) && t > bestT) {
+      best = area;
+      bestT = t;
+    }
+  }
+  return best;
+}
