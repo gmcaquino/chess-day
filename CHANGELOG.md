@@ -11,6 +11,7 @@
 - My list shows how well you know each line, and suggests which one to practise next.
 - Popular openings at the top of Browse, and you can play any line straight from Browse.
 - Quiz: Show answer (counts as a miss) and Skip (not rated).
+- Walkthrough: the whole line as a move list; click a move to jump to it, Home and End for the start and end.
 
 **Checkmate**
 - Choose the mate length (Auto, 1, 2, 3 or 4+).
