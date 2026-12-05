@@ -47,6 +47,24 @@ export function playLine(fen, pv, maxPlies = 8) {
   return { san, chess, captures };
 }
 
+/**
+ * The positions along a UCI line, for stepping through it on a board:
+ * [{ fen, lastMove, san }], starting with the position itself (lastMove and san null).
+ */
+export function linePositions(fen, pv, maxPlies = 8) {
+  const chess = new Chess(fen);
+  const out = [{ fen, lastMove: undefined, san: null }];
+  for (const uci of pv.slice(0, maxPlies)) {
+    try {
+      const m = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+      out.push({ fen: chess.fen(), lastMove: [m.from, m.to], san: m.san });
+    } catch {
+      break;
+    }
+  }
+  return out;
+}
+
 /** Number SAN moves for display: ["Nf3","Nc6","Bb5"] from white -> "1. Nf3 Nc6 2. Bb5". */
 export function numberLine(fen, san) {
   const [, turn, , , , full] = fen.split(' ');

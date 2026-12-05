@@ -11,7 +11,7 @@
   import { getEngine, EngineError } from '../lib/engine.js';
   import { generateCandidates } from '../lib/candidates.js';
   import { brushFor, midgamePosition } from '../lib/midgame.js';
-  import { explainCandidate } from '../lib/explain.js';
+  import { explainCandidate, linePositions, numberLine } from '../lib/explain.js';
   import { playResult } from '../lib/sound.js';
   import { shortcutKey, isNext } from '../lib/shortcuts.js';
   import PositionLinks from '../lib/PositionLinks.svelte';
@@ -29,12 +29,24 @@
   let mode = $state('rated'); // 'rated' | 'review'
   let reviewNote = $state('');
   let errorKind = $state('load'); // 'load' | 'engine'
+  let replay = $state(null); // { c, steps, ply } while stepping through a candidate's line
+
+  const shown = $derived(replay ? replay.steps[replay.ply] : null);
+
+  function showLine(c) {
+    replay = { c, steps: linePositions(position.fen, c.pv, 6), ply: 1 };
+  }
+
+  function stepLine(to) {
+    if (replay) replay.ply = Math.max(0, Math.min(replay.steps.length - 1, to));
+  }
 
   const rating = $derived(progress.save.ratings.midgame.rating);
   const due = $derived(dueReviews(progress.save.midgame.reviews));
 
   const shapes = $derived.by(() => {
     const arrow = (c, brush) => ({ orig: c.uci.slice(0, 2), dest: c.uci.slice(2, 4), brush });
+    if (replay) return replay.ply === 0 ? [arrow(replay.c, brushFor(replay.c))] : [];
     if (status === 'answered') return candidates.map((c) => arrow(c, brushFor(c)));
     const c = hovered ?? picked;
     return c ? [arrow(c, 'blue')] : [];
@@ -47,6 +59,7 @@
     hovered = null;
     change = null;
     reviewNote = '';
+    replay = null;
     candidates = [];
     if (mode === 'review' && !due.length) mode = 'rated';
     try {
@@ -107,6 +120,9 @@
     if (!k) return;
     const n = Number(k);
     if (status === 'choose' && n >= 1 && n <= candidates.length) choose(candidates[n - 1]);
+    else if (replay && k === 'arrowright') stepLine(replay.ply + 1);
+    else if (replay && k === 'arrowleft') stepLine(replay.ply - 1);
+    else if (replay && k === 'escape') replay = null;
     else if ((status === 'choose' || status === 'answered') && isNext(k)) load();
     else return;
     e.preventDefault();
@@ -150,7 +166,7 @@
   <p class="task"><strong>{position.color === 'white' ? 'White' : 'Black'} to move.</strong> Which of these three is best?</p>
   {/snippet}
   {#snippet stage()}
-  <PositionBoard fen={position.fen} orientation={position.color} lastMove={position.lastMove} {shapes} />
+  <PositionBoard fen={shown?.fen ?? position.fen} orientation={position.color} lastMove={shown ? shown.lastMove ?? position.lastMove : position.lastMove} {shapes} />
   {/snippet}
   {#snippet panel()}
 
@@ -191,6 +207,17 @@
       {picked.best ? 'Best move.' : picked.credit >= 0.5 ? 'Decent, but not the best.' : 'Mistake.'}
       <span class="detail">{picked.best ? `${picked.san} was the strongest choice.` : `The best move was ${candidates.find((c) => c.best)?.san}.`}</span>
     </p>
+    {#if replay}
+      <div class="replay" aria-live="polite">
+        <p class="replay-title"><strong>{replay.c.san}</strong> line: {replay.ply === 0 ? 'start position' : numberLine(position.fen, replay.steps.slice(1, replay.ply + 1).map((s) => s.san))}</p>
+        <div class="replay-controls">
+          <button onclick={() => stepLine(replay.ply - 1)} disabled={replay.ply === 0}>&lsaquo; Back</button>
+          <span class="count">{replay.ply} / {replay.steps.length - 1}</span>
+          <button class="primary" onclick={() => stepLine(replay.ply + 1)} disabled={replay.ply === replay.steps.length - 1}>Next &rsaquo;</button>
+          <button onclick={() => (replay = null)}>Back to position</button>
+        </div>
+      </div>
+    {/if}
     <ul class="explain">
       {#each [...candidates].sort((a, b) => a.loss - b.loss) as c (c.uci)}
         {@const e = explainCandidate(position.fen, c)}
@@ -202,6 +229,7 @@
           </div>
           <p>{e.summary}</p>
           <p class="line">{e.line}</p>
+          {#if c.pv.length > 1}<button class="show-line" onclick={() => showLine(c)} aria-pressed={replay?.c === c}>Show line</button>{/if}
         </li>
       {/each}
     </ul>
@@ -265,4 +293,10 @@
   .explain .eval { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .explain p { margin: 4px 0 0; }
   .explain .line { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; word-spacing: 0.15em; }
+  .replay { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+  .replay-title { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .count { min-width: 48px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .replay { width: 100%; }
+  .show-line { margin-top: 6px; min-height: 30px; padding: 0 10px; font-size: var(--fs-sm); }
 </style>
