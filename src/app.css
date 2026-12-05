@@ -160,7 +160,7 @@ button:focus-visible { outline-offset: 2px; }
 .list .row-button:hover:not(:disabled) { background: var(--accent-soft); }
 .list .row-button:focus-visible { outline-offset: -3px; }
 
-input[type='search'], input[type='text'] {
+input[type='search'], input[type='text'], select {
   font: inherit;
   min-height: 44px;
   padding: 0 14px;
@@ -169,7 +169,7 @@ input[type='search'], input[type='text'] {
   background: var(--surface);
   color: var(--text);
 }
-input[type='search']:focus, input[type='text']:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+input[type='search']:focus, input[type='text']:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* Small secondary label, e.g. an ECO code. */
 .chip {

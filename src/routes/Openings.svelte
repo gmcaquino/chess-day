@@ -5,6 +5,7 @@
   import OpeningQuiz from '../lib/OpeningQuiz.svelte';
   import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { nextToPractise, studySummary } from '../lib/drill.js';
+  import { quizLines } from '../lib/quiz.js';
 
   let data = $state(null);
   let error = $state('');
@@ -13,6 +14,7 @@
   let family = $state(null);
   let studying = $state(null);
   let studyFrom = $state('mine'); // tab the study screen was opened from, for Back
+  let quizFocus = $state(''); // opening the quiz is narrowed to; '' = all of My list
 
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
 
@@ -21,6 +23,8 @@
   const mine = $derived(study.map((id) => byId.get(id)).filter(Boolean));
   const next = $derived(nextToPractise(mine.map((o) => o.id), progress.save.openings.progress));
   const nextLine = $derived(next ? byId.get(next.id) : null);
+  const quizSet = $derived(quizLines(mine, quizFocus));
+  const quizKey = $derived(quizSet.length === 1 && mine.length > 1 ? String(quizSet[0].id) : 'all');
   const results = $derived(data && query.trim() ? searchOpenings(data.openings, query) : []);
   const popular = $derived(data ? popularFamilies(data.families) : []);
   const familyLines = $derived(data && family ? linesOfFamily(data.openings, family) : []);
@@ -90,7 +94,16 @@
   />
 {:else if tab === 'quiz'}
   {#if mine.length}
-    <OpeningQuiz lines={mine} openings={data.openings} />
+    {#if mine.length > 1}
+      <label class="focus">
+        <span>Quiz on</span>
+        <select value={quizKey === 'all' ? '' : quizKey} onchange={(e) => (quizFocus = e.currentTarget.value)}>
+          <option value="">All my openings ({mine.length})</option>
+          {#each mine as o (o.id)}<option value={String(o.id)}>{o.name}</option>{/each}
+        </select>
+      </label>
+    {/if}
+    {#key quizKey}<OpeningQuiz lines={quizSet} openings={data.openings} />{/key}
   {:else}
     <p class="muted">Add openings to your study list first. The quiz asks for moves from the lines you study.</p>
     <button onclick={() => (tab = 'browse')}>Browse openings</button>
@@ -184,6 +197,8 @@
   .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
   .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
   .suggest .primary { flex: none; }
+  .focus { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: 0 auto 12px; color: var(--muted); font-size: var(--fs-sm); }
+  .focus select { flex: 1; min-width: 0; max-width: 360px; }
   .popular { max-width: var(--content); margin: 0 auto 14px; }
   .popular .eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
