@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition, questionsOf, quizLines, quizRating, withHint } from './quiz.js';
+import { bookAlternatives, otherBookMoves, gradeAnswer, nextQuestion, questionPosition, questionsOf, quizLines, quizRating, withHint } from './quiz.js';
 
 const italian = { id: 1, family: 'Italian Game', name: 'Italian Game', san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] };
 const sicilian = { id: 2, family: 'Sicilian Defense', name: 'Sicilian Defense: Najdorf', san: ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6'] };
@@ -68,5 +68,32 @@ describe('quizLines', () => {
   });
   it('falls back to every line when the focused one was removed', () => {
     expect(quizLines(lines, 'gone')).toEqual(lines);
+  });
+});
+
+describe('otherBookMoves', () => {
+  const book = [
+    { name: 'King Pawn', san: ['e4'] },
+    { name: 'Queen Pawn', san: ['d4'] },
+    { name: 'English', san: ['c4'] },
+    { name: 'Reti', san: ['Nf3'] },
+    { name: 'Sicilian', san: ['e4', 'c5'] },
+    { name: 'French', san: ['e4', 'e6'] },
+    { name: 'Open Game', san: ['e4', 'e5'] },
+    { name: 'Sicilian: Najdorf', san: ['e4', 'c5', 'Nf3', 'd6'] },
+    { name: 'Sicilian: Alapin', san: ['e4', 'c5', 'c3'] },
+    { name: 'Queen Pawn: London', san: ['d4', 'd5', 'Bf4'] },
+  ];
+  const line = { san: ['e4', 'e5', 'Nf3'] };
+  it('lists other replies from the same position, not the line move', () => {
+    expect(otherBookMoves(book, line, 1)).toEqual([{ san: 'c5', name: 'Sicilian' }, { san: 'e6', name: 'French' }]);
+  });
+  it('puts moves with more book lines first, named after the shortest line', () => {
+    expect(otherBookMoves(book, line, 1)[0]).toEqual({ san: 'c5', name: 'Sicilian' });
+    expect(otherBookMoves(book, line, 0, 2).map((m) => m.san)).toEqual(['d4', 'c4']);
+  });
+  it('is empty when nothing branches or the ply is out of range', () => {
+    expect(otherBookMoves(book, line, 2)).toEqual([]);
+    expect(otherBookMoves(book, line, 9)).toEqual([]);
   });
 });

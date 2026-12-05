@@ -7,6 +7,7 @@
   import { recordStudy } from './drill.js';
   import { moveNote, namesAlong, studySide } from './moveNotes.js';
   import { movesText } from './openings.js';
+  import { otherBookMoves } from './quiz.js';
 
   /**
    * Walkthrough and memory drill for one opening line.
@@ -39,6 +40,7 @@
   const names = $derived(namesAlong(line, openings));
   const step = $derived(steps[ply]);
   const record = $derived(progress.save.openings.progress[line.id]);
+  const others = $derived(ply > 0 ? otherBookMoves(openings, line, ply - 1) : []);
 
   function go(to) {
     ply = Math.max(0, Math.min(line.san.length, to));
@@ -120,6 +122,9 @@
       {:else}
         <p class="mv">{moveLabel(ply - 1)}{#if names[ply - 1]}<span class="named"> · {names[ply - 1]}</span>{/if}</p>
         <p>{step.note}</p>
+        {#if others.length}
+          <p class="others">Other book moves here: {#each others as o, i (o.san)}{i ? ', ' : ''}<strong>{o.san}</strong> ({o.name}){/each}</p>
+        {/if}
       {/if}
       {#if ply === line.san.length}
         <p class="done">That is the whole line. Ready to play it from memory?</p>
@@ -188,6 +193,8 @@
 </div>
 
 <style>
+  .others { color: var(--muted); font-size: var(--fs-sm); }
+  .others strong { color: var(--text); }
   .study { max-width: var(--content); margin: 0 auto; display: grid; gap: 10px; }
   .heading { display: grid; gap: 10px; margin-bottom: 10px; }
   h2 { margin: 4px 0 0; font-size: 1.2rem; }
