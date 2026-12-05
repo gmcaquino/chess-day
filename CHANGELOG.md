@@ -13,6 +13,9 @@
 - Quiz: Show answer (counts as a miss) and Skip (not rated).
 - Walkthrough: the whole line as a move list; click a move to jump to it, Home and End for the start and end.
 
+**Midgame**
+- Show line: step through any candidate's engine line on the board, move by move.
+
 **Checkmate**
 - Choose the mate length (Auto, 1, 2, 3 or 4+).
 - Try again on a missed puzzle as an unrated practice try.

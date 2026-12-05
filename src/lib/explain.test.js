@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { describeMaterial, explainCandidate, material, numberLine, playLine } from './explain.js';
+import { describeMaterial, explainCandidate, linePositions, material, numberLine, playLine } from './explain.js';
 
 describe('material', () => {
   it('counts from one side', () => {
@@ -49,5 +49,20 @@ describe('explainCandidate', () => {
 
   it('replays lines safely', () => {
     expect(playLine(fen, ['d1d5', 'zzzz']).san).toEqual(['Qxd5']);
+  });
+});
+
+describe('linePositions', () => {
+  const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  it('lists the start and each position along the line', () => {
+    const steps = linePositions(start, ['e2e4', 'e7e5', 'g1f3']);
+    expect(steps).toHaveLength(4);
+    expect(steps[0]).toEqual({ fen: start, lastMove: undefined, san: null });
+    expect(steps.map((s) => s.san)).toEqual([null, 'e4', 'e5', 'Nf3']);
+    expect(steps[3].lastMove).toEqual(['g1', 'f3']);
+  });
+  it('stops at the limit or at an illegal move', () => {
+    expect(linePositions(start, ['e2e4', 'e7e5', 'g1f3'], 2)).toHaveLength(3);
+    expect(linePositions(start, ['e2e4', 'e2e4'])).toHaveLength(2);
   });
 });
