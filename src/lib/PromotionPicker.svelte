@@ -1,16 +1,20 @@
 <script>
   import { tick } from 'svelte';
   import { PROMOTION_ROLES } from './promotion.js';
+  import { autoQueenOn } from './settings.js';
+  import { progress } from './progress.svelte.js';
 
   /**
    * Overlay for choosing a promotion piece. Place it inside a position: relative board wrapper.
    * Call ask('white' | 'black'); it resolves with 'q' | 'n' | 'r' | 'b', or null if cancelled.
+   * With the "Always promote to a queen" setting on, it resolves 'q' straight away.
    */
   let color = $state(null);
   let resolve = null;
   let pickerEl = $state();
 
   export function ask(c) {
+    if (autoQueenOn(progress.save.settings)) return Promise.resolve('q');
     color = c;
     tick().then(() => pickerEl?.querySelector('button')?.focus());
     return new Promise((r) => {
