@@ -1,6 +1,7 @@
 <script>
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
+  import { SHORTCUT_HELP } from '../lib/shortcuts.js';
   import { BOARD_THEMES, DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS, boardTheme } from '../lib/settings.js';
 
   const settings = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings });
@@ -71,8 +72,27 @@
 </ul>
 <p class="fine">Board colours change right away; other changes apply to the next board you open. They are saved on this device and included in backups.</p>
 
+<section class="keys" aria-labelledby="keys-h">
+  <h2 id="keys-h">Keyboard shortcuts</h2>
+  <p class="hint">On the training screens. Press ? there to see this list.</p>
+  <dl class="list">
+    {#each SHORTCUT_HELP as k (k.what)}
+      <div class="key-row"><dt>{#each k.keys as c (c)}<kbd>{c}</kbd>{/each}</dt><dd>{k.what}</dd></div>
+    {/each}
+  </dl>
+</section>
+
 <style>
   h1 { margin: 8px 0 16px; }
+  .keys { max-width: 640px; margin: 28px auto 0; }
+  .keys h2 { margin: 0 0 2px; font-size: var(--fs-lg); }
+  .keys dl { margin: 10px 0 0; }
+  .key-row { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: center; padding: 10px 20px; }
+  .key-row + .key-row { border-top: 1px solid var(--border); }
+  dt { display: flex; gap: 4px; }
+  dd { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+  dt kbd { min-width: 1.8em; padding: 1px 6px; text-align: center; font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.6; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--text); }
+  @media (hover: none), (pointer: coarse) { .keys { display: none; } }
   .settings, .fine, h1, .back-link { max-width: 640px; margin-inline: auto; }
   .back-link { display: block; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; cursor: pointer; }
