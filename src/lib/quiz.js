@@ -91,3 +91,28 @@ export function quizLines(lines, focusId = null) {
   const one = focusId != null && focusId !== '' ? lines.filter((l) => String(l.id) === String(focusId)) : [];
   return one.length ? one : lines;
 }
+
+/**
+ * Other book moves where the line plays its move number `ply` (0-based):
+ * up to `max` of [{ san, name }], leaving out the line's own move. Moves with
+ * more book lines behind them come first, so main moves beat offbeat ones;
+ * each is named after its shortest line.
+ */
+export function otherBookMoves(openings, line, ply, max = 3) {
+  if (ply < 0 || ply >= line.san.length) return [];
+  const key = line.san.slice(0, ply).join(' ');
+  const moves = new Map(); // san -> { count, name, len }
+  for (const o of openings) {
+    if (o.san.length <= ply || o.san.slice(0, ply).join(' ') !== key) continue;
+    const san = o.san[ply];
+    if (san === line.san[ply]) continue;
+    const m = moves.get(san) ?? { count: 0, name: o.name, len: o.san.length };
+    m.count++;
+    if (o.san.length < m.len) Object.assign(m, { name: o.name, len: o.san.length });
+    moves.set(san, m);
+  }
+  return [...moves]
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, max)
+    .map(([san, m]) => ({ san, name: m.name }));
+}

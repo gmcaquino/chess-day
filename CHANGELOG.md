@@ -13,6 +13,7 @@
 - Popular openings at the top of Browse, and you can play any line straight from Browse.
 - Quiz: Hint (highlights the piece to move, half credit), Show answer (counts as a miss) and Skip (not rated).
 - Walkthrough: the whole line as a move list; click a move to jump to it, Home and End for the start and end.
+- Walkthrough: each move also lists the main other book moves from that position and the openings they lead to.
 - Quiz on: narrow the quiz to one opening from My list, or keep all of them.
 
 **Midgame**
