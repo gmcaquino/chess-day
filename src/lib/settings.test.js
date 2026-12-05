@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 vi.mock('./progress.svelte.js', () => ({ progress: { save: {} } }));
-import { groundOptions, DEFAULT_SETTINGS, boardTheme } from './settings.js';
+import { groundOptions, DEFAULT_SETTINGS, autoQueenOn, boardTheme } from './settings.js';
 import { defaultSave, migrate } from './storage.js';
 
 describe('board settings', () => {
@@ -22,5 +22,13 @@ describe('boardTheme', () => {
     expect(boardTheme()).toBe('slate');
     expect(boardTheme({ boardTheme: 'neon' })).toBe('slate');
     expect(boardTheme({ boardTheme: 'wood' })).toBe('wood');
+  });
+});
+
+describe('autoQueenOn', () => {
+  it('is off by default and follows the setting', () => {
+    expect(DEFAULT_SETTINGS.autoQueen).toBe(false);
+    expect(autoQueenOn()).toBe(false);
+    expect(autoQueenOn({ autoQueen: true })).toBe(true);
   });
 });

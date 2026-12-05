@@ -1,7 +1,7 @@
 // Player preferences for every board, saved with progress (so backups keep them).
 import { progress } from './progress.svelte.js';
 
-export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, dailyGoal: 10, boardTheme: 'slate' };
+export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate' };
 
 /** Board colour choices: [light, dark] square colours, used for the Settings swatches. */
 export const BOARD_THEMES = {
@@ -22,6 +22,7 @@ export const SETTING_LABELS = {
   coordinates: { label: 'Show coordinates', hint: 'Files and ranks along the edge of the board.' },
   showDests: { label: 'Show legal moves', hint: 'Dots on the squares a picked-up piece can move to.' },
   animation: { label: 'Animate moves', hint: 'Pieces slide instead of jumping. Off when your device asks for reduced motion.' },
+  autoQueen: { label: 'Always promote to a queen', hint: 'Skip the piece picker when a pawn reaches the last rank.' },
   sounds: { label: 'Sounds', hint: 'A click for each move and a short tone for right and wrong answers.' },
 };
 
@@ -30,6 +31,9 @@ export function groundOptions(settings = {}, reducedMotion = false) {
   const s = { ...DEFAULT_SETTINGS, ...settings };
   return { coordinates: s.coordinates, showDests: s.showDests, animation: s.animation && !reducedMotion };
 }
+
+/** Should promotions skip the picker and become a queen? (pure, for tests) */
+export const autoQueenOn = (settings = {}) => Boolean({ ...DEFAULT_SETTINGS, ...settings }.autoQueen);
 
 /** Options for the current player, read when a board is created. */
 export function boardPrefs() {
