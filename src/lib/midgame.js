@@ -18,3 +18,13 @@ export function brushFor(candidate) {
   if (candidate.best) return 'green';
   return candidate.credit >= 0.5 ? 'yellow' : 'red';
 }
+
+/** The candidate a hint rules out: the one that loses the most (never the best move). */
+export function hintToRuleOut(candidates) {
+  const others = candidates.filter((c) => !c.best);
+  if (!others.length) return null;
+  return others.reduce((worst, c) => (c.loss > worst.loss ? c : worst));
+}
+
+/** Credit for a pick, capped at half when a hint was used. */
+export const hintedCredit = (credit, hinted) => (hinted ? Math.min(credit, 0.5) : credit);

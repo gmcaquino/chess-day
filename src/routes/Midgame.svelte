@@ -10,7 +10,7 @@
   import { nextPuzzle } from '../lib/pool.js';
   import { getEngine, EngineError } from '../lib/engine.js';
   import { generateCandidates } from '../lib/candidates.js';
-  import { brushFor, midgamePosition } from '../lib/midgame.js';
+  import { brushFor, hintToRuleOut, hintedCredit, midgamePosition } from '../lib/midgame.js';
   import { explainCandidate, linePositions, numberLine } from '../lib/explain.js';
   import { playResult } from '../lib/sound.js';
   import { shortcutKey, isNext } from '../lib/shortcuts.js';
@@ -29,6 +29,7 @@
   let mode = $state('rated'); // 'rated' | 'review'
   let reviewNote = $state('');
   let errorKind = $state('load'); // 'load' | 'engine'
+  let ruledOut = $state(null); // candidate crossed out by a hint
   let replay = $state(null); // { c, steps, ply } while stepping through a candidate's line
 
   const shown = $derived(replay ? replay.steps[replay.ply] : null);
@@ -60,6 +61,7 @@
     change = null;
     reviewNote = '';
     replay = null;
+    ruledOut = null;
     candidates = [];
     if (mode === 'review' && !due.length) mode = 'rated';
     try {
@@ -76,12 +78,18 @@
     }
   }
 
+  function hint() {
+    if (status !== 'choose' || ruledOut) return;
+    ruledOut = hintToRuleOut(candidates);
+  }
+
   function choose(c) {
-    if (status !== 'choose') return;
+    if (status !== 'choose' || c === ruledOut) return;
     picked = c;
     status = 'answered';
-    playResult(c.best || c.credit >= 0.5);
-    tally = addAnswer(tally, c.best || c.credit >= 0.5);
+    const credit = hintedCredit(c.credit, !!ruledOut);
+    playResult(c.best || credit >= 0.5);
+    tally = addAnswer(tally, c.best || credit >= 0.5);
     if (mode === 'review') {
       let left;
       progress.update((s) => {
@@ -95,7 +103,7 @@
           : 'Correct. This position is now retired from your reviews.';
       return;
     }
-    change = progress.record('midgame', puzzle, c.credit);
+    change = progress.record('midgame', puzzle, credit);
     if (!c.best) progress.update((s) => {
       addMiss(s.midgame.reviews, puzzle);
     });
@@ -120,6 +128,7 @@
     if (!k) return;
     const n = Number(k);
     if (status === 'choose' && n >= 1 && n <= candidates.length) choose(candidates[n - 1]);
+    else if (status === 'choose' && k === 'h') hint();
     else if (replay && k === 'arrowright') stepLine(replay.ply + 1);
     else if (replay && k === 'arrowleft') stepLine(replay.ply - 1);
     else if (replay && k === 'escape') replay = null;
@@ -181,6 +190,8 @@
         <button
           class="choice"
           class:picked={picked === c}
+          class:ruled-out={ruledOut === c && status === 'choose'}
+          disabled={ruledOut === c && status === 'choose'}
           class:answered={status === 'answered'}
           class:best={status === 'answered' && c.best}
           class:ok={status === 'answered' && !c.best && c.credit >= 0.5}
@@ -192,7 +203,8 @@
           onclick={() => choose(c)}
         >
           <span class="san">{c.san}</span>
-          {#if status === 'choose'}<kbd class="key">{i + 1}</kbd>{/if}
+          {#if status === 'choose' && ruledOut !== c}<kbd class="key">{i + 1}</kbd>{/if}
+          {#if status === 'choose' && ruledOut === c}<span class="verdict">Ruled out</span>{/if}
           {#if status === 'answered'}
             <span class="verdict">{verdict(c)}</span>
             {#if picked === c}<span class="mine">Your pick</span>{/if}
@@ -204,7 +216,7 @@
 
   {#if status === 'answered'}
     <p class="result" class:good={picked.best} class:ok={!picked.best && picked.credit >= 0.5} class:bad={!picked.best && picked.credit < 0.5} aria-live="polite">
-      {picked.best ? 'Best move.' : picked.credit >= 0.5 ? 'Decent, but not the best.' : 'Mistake.'}
+      {ruledOut ? 'With a hint. ' : ''}{picked.best ? 'Best move.' : picked.credit >= 0.5 ? 'Decent, but not the best.' : 'Mistake.'}
       <span class="detail">{picked.best ? `${picked.san} was the strongest choice.` : `The best move was ${candidates.find((c) => c.best)?.san}.`}</span>
     </p>
     {#if replay}
@@ -241,11 +253,14 @@
       <span class="review-note">{reviewNote}</span>
     {:else if change}
       <RatingChange label="Midgame" {...change} />
-      <span class="credit">{Math.round(picked.credit * 100)}% credit{picked.best ? '' : '. Added to your reviews.'}</span>
+      <span class="credit">{Math.round(hintedCredit(picked.credit, !!ruledOut) * 100)}% credit{picked.best ? '' : '. Added to your reviews.'}</span>
     {:else}
       <span class="muted">Position rated {puzzle.rating}</span>
     {/if}
-    <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'} <kbd class="key">N</kbd></button>
+    <span class="actions">
+      {#if status === 'choose'}<button onclick={hint} disabled={!!ruledOut}>Hint <kbd class="key">H</kbd></button>{/if}
+      <button class:primary={status === 'answered'} onclick={load}>{status === 'answered' ? 'Next position' : 'Skip'} <kbd class="key">N</kbd></button>
+    </span>
   </div>
   <SessionScore {tally} />
   {/snippet}
@@ -299,4 +314,6 @@
   .count { min-width: 48px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
   .replay { width: 100%; }
   .show-line { margin-top: 6px; min-height: 30px; padding: 0 10px; font-size: var(--fs-sm); }
+  .choice.ruled-out { opacity: 0.45; text-decoration: line-through; cursor: not-allowed; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>

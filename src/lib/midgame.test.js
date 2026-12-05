@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brushFor, midgamePosition } from './midgame.js';
+import { brushFor, hintToRuleOut, hintedCredit, midgamePosition } from './midgame.js';
 
 describe('midgamePosition', () => {
   it('applies the setup move and returns the best reply', () => {
@@ -18,5 +18,25 @@ describe('brushFor', () => {
     expect(brushFor({ best: true, credit: 1 })).toBe('green');
     expect(brushFor({ best: false, credit: 0.6 })).toBe('yellow');
     expect(brushFor({ best: false, credit: 0.1 })).toBe('red');
+  });
+});
+
+describe('hintToRuleOut', () => {
+  it('rules out the candidate that loses the most, never the best', () => {
+    const cands = [
+      { uci: 'a', best: false, loss: 80 },
+      { uci: 'b', best: true, loss: 0 },
+      { uci: 'c', best: false, loss: 300 },
+    ];
+    expect(hintToRuleOut(cands).uci).toBe('c');
+    expect(hintToRuleOut([{ uci: 'b', best: true, loss: 0 }])).toBe(null);
+  });
+});
+
+describe('hintedCredit', () => {
+  it('caps credit at half after a hint', () => {
+    expect(hintedCredit(1, true)).toBe(0.5);
+    expect(hintedCredit(0.3, true)).toBe(0.3);
+    expect(hintedCredit(1, false)).toBe(1);
   });
 });
