@@ -10,7 +10,7 @@
   import { nextPuzzle } from '../lib/pool.js';
   import { getEngine, EngineError } from '../lib/engine.js';
   import { generateCandidates } from '../lib/candidates.js';
-  import { brushFor, hintToRuleOut, hintedCredit, midgamePosition } from '../lib/midgame.js';
+  import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels } from '../lib/midgame.js';
   import { explainCandidate, linePositions, numberLine } from '../lib/explain.js';
   import { playResult } from '../lib/sound.js';
   import { shortcutKey, isNext } from '../lib/shortcuts.js';
@@ -219,6 +219,9 @@
       {ruledOut ? 'With a hint. ' : ''}{picked.best ? 'Best move.' : picked.credit >= 0.5 ? 'Decent, but not the best.' : 'Mistake.'}
       <span class="detail">{picked.best ? `${picked.san} was the strongest choice.` : `The best move was ${candidates.find((c) => c.best)?.san}.`}</span>
     </p>
+    {#if tacticLabels(puzzle.themes).length}
+      <p class="idea"><span class="idea-label">Idea</span>{#each tacticLabels(puzzle.themes) as t (t)}<span class="chip">{t}</span>{/each}</p>
+    {/if}
     {#if replay}
       <div class="replay" aria-live="polite">
         <p class="replay-title"><strong>{replay.c.san}</strong> line: {replay.ply === 0 ? 'start position' : numberLine(position.fen, replay.steps.slice(1, replay.ply + 1).map((s) => s.san))}</p>
@@ -268,6 +271,8 @@
 {/if}
 
 <style>
+  .idea { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm); }
+  .idea-label { color: var(--muted); font-weight: 600; margin-right: 2px; }
   .head { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--content); margin: 8px auto 4px; }
   h1 { margin: 0; }
   .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }

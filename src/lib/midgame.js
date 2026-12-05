@@ -28,3 +28,40 @@ export function hintToRuleOut(candidates) {
 
 /** Credit for a pick, capped at half when a hint was used. */
 export const hintedCredit = (credit, hinted) => (hinted ? Math.min(credit, 0.5) : credit);
+
+/** Readable names for the tactical Lichess puzzle themes, in display order. */
+export const TACTIC_LABELS = {
+  fork: 'Fork',
+  pin: 'Pin',
+  skewer: 'Skewer',
+  discoveredAttack: 'Discovered attack',
+  discoveredCheck: 'Discovered check',
+  doubleCheck: 'Double check',
+  sacrifice: 'Sacrifice',
+  deflection: 'Deflection',
+  attraction: 'Attraction',
+  decoy: 'Decoy',
+  clearance: 'Clearance',
+  interference: 'Interference',
+  intermezzo: 'In-between move',
+  capturingDefender: 'Remove the defender',
+  hangingPiece: 'Hanging piece',
+  trappedPiece: 'Trapped piece',
+  xRayAttack: 'X-ray attack',
+  quietMove: 'Quiet move',
+  defensiveMove: 'Defensive move',
+  kingsideAttack: 'Kingside attack',
+  queensideAttack: 'Queenside attack',
+  exposedKing: 'Exposed king',
+  attackingF2F7: 'Attack on f2/f7',
+  advancedPawn: 'Advanced pawn',
+  promotion: 'Promotion',
+  underPromotion: 'Underpromotion',
+  enPassant: 'En passant',
+};
+
+/** The tactical ideas among a puzzle's themes, as readable labels. */
+export function tacticLabels(themes = []) {
+  const set = new Set(themes);
+  return Object.keys(TACTIC_LABELS).filter((k) => set.has(k)).map((k) => TACTIC_LABELS[k]);
+}
