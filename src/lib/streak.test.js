@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dayKey, goalProgress, logActivity, recentDays, recentSummary, trainingStreak } from './streak.js';
+import { dayKey, goalProgress, logActivity, longestStreak, recentDays, recentSummary, streakText, trainingStreak } from './streak.js';
 import { defaultSave } from './storage.js';
 import { recordResult } from './results.js';
 
@@ -70,5 +70,26 @@ describe('recentDays', () => {
   it('summarises results and active days', () => {
     expect(recentSummary(recentDays(save, 14, now))).toBe('8 results · trained on 2 of 14 days');
     expect(recentSummary(recentDays({}, 14, now))).toBe('0 results · trained on 0 of 14 days');
+  });
+});
+
+describe('longestStreak', () => {
+  const save = (activity) => ({ ratings: {}, activity });
+  it('is 0 with no activity', () => {
+    expect(longestStreak(save({}))).toBe(0);
+  });
+  it('finds the longest run across gaps and month ends', () => {
+    expect(longestStreak(save({ '2026-11-28': 2, '2026-11-29': 1, '2026-11-30': 4, '2026-12-01': 1, '2026-12-03': 5, '2026-12-04': 1 }))).toBe(4);
+  });
+  it('crosses a year end and ignores zero days', () => {
+    expect(longestStreak(save({ '2025-12-31': 1, '2026-01-01': 1, '2026-01-02': 0, '2026-01-03': 1 }))).toBe(2);
+  });
+});
+
+describe('streakText', () => {
+  it('reads current and longest', () => {
+    expect(streakText(3, 9)).toBe('Streak 3 days · longest 9 days');
+    expect(streakText(0, 1)).toBe('Streak 0 days · longest 1 day');
+    expect(streakText(2, 0)).toBe('');
   });
 });

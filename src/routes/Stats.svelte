@@ -5,7 +5,7 @@
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
   import RatingChart from '../lib/RatingChart.svelte';
   import ActivityBars from '../lib/ActivityBars.svelte';
-  import { recentDays, recentSummary } from '../lib/streak.js';
+  import { longestStreak, recentDays, recentSummary, streakText, trainingStreak } from '../lib/streak.js';
   import { DEFAULT_SETTINGS } from '../lib/settings.js';
 
   const AREAS = [
@@ -17,6 +17,7 @@
   const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]) })));
   const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS));
   const days = $derived(recentDays(progress.save));
+  const streakLine = $derived(streakText(trainingStreak(progress.save).streak, longestStreak(progress.save)));
   const goal = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings }.dailyGoal);
 </script>
 
@@ -28,6 +29,7 @@
       <h2 id="h-recent">Last 14 days</h2>
     </div>
     <p class="summary">{recentSummary(days)}{goal ? ` · goal ${goal} a day` : ''}</p>
+    {#if streakLine}<p class="summary streak">{streakLine}</p>{/if}
     <ActivityBars {days} {goal} />
   </section>
 
