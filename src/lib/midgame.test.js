@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brushFor, hintToRuleOut, hintedCredit, midgamePosition } from './midgame.js';
+import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels } from './midgame.js';
 
 describe('midgamePosition', () => {
   it('applies the setup move and returns the best reply', () => {
@@ -38,5 +38,15 @@ describe('hintedCredit', () => {
     expect(hintedCredit(1, true)).toBe(0.5);
     expect(hintedCredit(0.3, true)).toBe(0.3);
     expect(hintedCredit(1, false)).toBe(1);
+  });
+});
+
+describe('tacticLabels', () => {
+  it('keeps tactical themes in a fixed order and drops the rest', () => {
+    expect(tacticLabels(['middlegame', 'short', 'pin', 'advantage', 'fork'])).toEqual(['Fork', 'Pin']);
+  });
+  it('is empty with no tactical theme', () => {
+    expect(tacticLabels(['middlegame', 'long', 'crushing'])).toEqual([]);
+    expect(tacticLabels()).toEqual([]);
   });
 });
