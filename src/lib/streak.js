@@ -81,3 +81,30 @@ export function recentSummary(list) {
   const active = list.filter((x) => x.count > 0).length;
   return `${total} result${total === 1 ? '' : 's'} · trained on ${active} of ${list.length} days`;
 }
+
+/** Longest run of consecutive calendar days with at least one result, over the whole log. */
+export function longestStreak(save) {
+  const keys = Object.entries(activityByDay(save)).filter(([, n]) => n > 0).map(([k]) => k).sort();
+  let best = 0;
+  let run = 0;
+  let prev = null;
+  for (const k of keys) {
+    const [y, m, d] = k.split('-').map(Number);
+    const day = new Date(y, m - 1, d);
+    if (prev) {
+      const next = new Date(prev);
+      next.setDate(next.getDate() + 1);
+      run = dayKey(next.getTime()) === k ? run + 1 : 1;
+    } else run = 1;
+    best = Math.max(best, run);
+    prev = day;
+  }
+  return best;
+}
+
+/** "Streak 3 days · longest 9 days", or '' with no activity yet. */
+export function streakText(current, longest) {
+  if (!longest) return '';
+  const days = (n) => `${n} day${n === 1 ? '' : 's'}`;
+  return `Streak ${days(current)} · longest ${days(Math.max(current, longest))}`;
+}
