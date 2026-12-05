@@ -80,3 +80,8 @@ export function gradeAnswer({ playedSan, answerSan, alternatives, engineLoss = n
   const cost = engineLoss != null && engineLoss > 30 ? ` It costs about ${(engineLoss / 100).toFixed(1)} pawns.` : '';
   return { score: 0, kind: 'mistake', verdict: `Not the line.${cost}` };
 }
+
+/** A grade after the player took a hint: at most half credit, and the verdict says so. */
+export function withHint(grade) {
+  return { ...grade, score: Math.min(grade.score, 0.5), verdict: `With a hint. ${grade.verdict}`, hinted: true };
+}

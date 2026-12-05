@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition, questionsOf, quizRating } from './quiz.js';
+import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition, questionsOf, quizRating, withHint } from './quiz.js';
 
 const italian = { id: 1, family: 'Italian Game', name: 'Italian Game', san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] };
 const sicilian = { id: 2, family: 'Sicilian Defense', name: 'Sicilian Defense: Najdorf', san: ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6'] };
@@ -42,5 +42,14 @@ describe('grading', () => {
     const bad = gradeAnswer({ playedSan: 'Ng5', answerSan: 'Bc4', alternatives, engineLoss: 150 });
     expect(bad).toMatchObject({ score: 0, kind: 'mistake' });
     expect(bad.verdict).toMatch(/1\.5 pawns/);
+  });
+});
+
+describe('withHint', () => {
+  it('caps the score at half and notes the hint', () => {
+    const g = withHint({ score: 1, kind: 'book', verdict: 'Correct: that is the line.' });
+    expect(g).toMatchObject({ score: 0.5, kind: 'book', hinted: true, verdict: 'With a hint. Correct: that is the line.' });
+    expect(withHint({ score: 0.4, kind: 'sound', verdict: 'x' }).score).toBe(0.4);
+    expect(withHint({ score: 0, kind: 'mistake', verdict: 'x' }).score).toBe(0);
   });
 });

@@ -18,7 +18,7 @@
   import { progress } from './progress.svelte.js';
   import { shortcutKey, isNext } from './shortcuts.js';
   import { movesText } from './openings.js';
-  import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition } from './quiz.js';
+  import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition, withHint } from './quiz.js';
 
   /** Best-reply quiz over the study list. Props: lines (study lines), openings (all lines) */
   let { lines, openings } = $props();
@@ -30,6 +30,7 @@
   let pos = $state(null);
   let result = $state(null); // { played, grade, note, change }
   let checking = $state(false);
+  let hinted = $state(false);
   let tally = $state(EMPTY_TALLY);
   const line = $derived(question ? lines.find((l) => l.id === question.lineId) : null);
 
@@ -66,14 +67,20 @@
       loss = await engineLoss(pos.fen, pos.answer.uci, played);
       checking = false;
     }
-    const grade = gradeAnswer({ playedSan: m.san, answerSan: pos.answer.san, alternatives, engineLoss: loss });
+    const raw = gradeAnswer({ playedSan: m.san, answerSan: pos.answer.san, alternatives, engineLoss: loss });
+    const grade = hinted ? withHint(raw) : raw;
     const change = progress.record('openings', question, grade.score);
     playResult(grade.kind === 'book' || grade.score >= 0.5);
     tally = addAnswer(tally, grade.kind === 'book' || grade.score >= 0.5);
-    if (grade.kind !== 'book') {
-      ground.setAutoShapes([{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
-    }
+    ground.setAutoShapes(grade.kind === 'book' ? [] : [{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
     result = { played: m.san, grade, change, note: moveNote(pos.fen, pos.answer.san) };
+  }
+
+  /** Nudge: highlight the piece that moves next. Caps the answer at half credit. */
+  function hint() {
+    if (!question || result || checking || hinted) return;
+    hinted = true;
+    ground.setAutoShapes([{ orig: pos.answer.from, brush: 'green' }]);
   }
 
   /** Give up on this question: show the book move and count it as a miss. */
@@ -89,6 +96,7 @@
 
   function load() {
     result = null;
+    hinted = false;
     resetFlip();
     question = nextQuestion(lines, progress.save.solved);
     if (!question) return;
@@ -127,6 +135,7 @@
     if (!k || checking || !question) return;
     if (isNext(k)) load(); // next question, or skip it unrated before answering
     else if (k === 's' && !result) reveal();
+    else if (k === 'h' && !result) hint();
     else return;
     e.preventDefault();
   }
@@ -168,8 +177,9 @@
       </div>
       <SessionScore {tally} />
     {:else if question}
-      <p class="muted">Quiz rating {question.rating}. A known alternative earns partial credit.</p>
+      <p class="muted">{hinted ? 'Hint: the highlighted piece moves next. A correct answer now earns half credit.' : `Quiz rating ${question.rating}. A known alternative earns partial credit.`}</p>
       <div class="row start">
+        <button onclick={hint} disabled={hinted}>Hint <kbd class="key">H</kbd></button>
         <button onclick={reveal}>Show answer <kbd class="key">S</kbd></button>
         <button onclick={load}>Skip <kbd class="key">N</kbd></button>
       </div>
