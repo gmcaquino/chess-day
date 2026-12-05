@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from './openings.js';
+import { linesOfFamily, linePgn, movesText, popularFamilies, searchOpenings, toggleStudy } from './openings.js';
 
 const data = [
   { id: 0, eco: 'B20', name: 'Sicilian Defense', family: 'Sicilian Defense', san: ['e4', 'c5'] },
@@ -35,5 +35,15 @@ describe('popularFamilies', () => {
   it('keeps the display order and drops families missing from the data', () => {
     const families = [{ name: 'Sicilian Defense' }, { name: 'Italian Game' }, { name: 'Bird Opening' }];
     expect(popularFamilies(families)).toEqual(['Italian Game', 'Sicilian Defense']);
+  });
+});
+
+describe('linePgn', () => {
+  it('writes tags and numbered moves', () => {
+    const pgn = linePgn({ name: 'Ruy Lopez', eco: 'C60', san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'] });
+    expect(pgn).toBe('[Event "Ruy Lopez"]\n[Opening "Ruy Lopez"]\n[ECO "C60"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 *\n');
+  });
+  it('escapes quotes in names', () => {
+    expect(linePgn({ name: 'The "Whale"', eco: 'A00', san: ['c4'] })).toContain('[Opening "The \\"Whale\\""]');
   });
 });

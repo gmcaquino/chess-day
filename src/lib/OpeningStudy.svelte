@@ -6,7 +6,9 @@
   import { progress } from './progress.svelte.js';
   import { recordStudy } from './drill.js';
   import { moveNote, namesAlong, studySide } from './moveNotes.js';
-  import { movesText } from './openings.js';
+  import { linePgn, movesText } from './openings.js';
+  import { lineUrl } from './lichess.js';
+  import { copyText } from './clipboard.js';
   import { otherBookMoves } from './quiz.js';
 
   /**
@@ -77,6 +79,14 @@
     });
   }
 
+  let copyState = $state('idle'); // idle | copied | failed
+  let copyTimer;
+  async function copyPgn() {
+    copyState = (await copyText(linePgn(line))) ? 'copied' : 'failed';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => (copyState = 'idle'), 2000);
+  }
+
   const moveLabel = (p) => `${Math.floor(p / 2) + 1}.${p % 2 ? '..' : ''} ${line.san[p]}`;
 </script>
 
@@ -139,6 +149,10 @@
         </li>
       {/each}
     </ol>
+    <div class="links">
+      <button class="copy" onclick={copyPgn} aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? "Couldn't copy" : 'Copy PGN'}</button>
+      <a class="analyse" href={lineUrl(line.san, side)} target="_blank" rel="noopener noreferrer">Open on Lichess &nearr;</a>
+    </div>
     {/snippet}
     </TrainLayout>
   {:else}
@@ -193,6 +207,9 @@
 </div>
 
 <style>
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .links :global(a.analyse) { margin-top: 0; }
+  .copy { min-height: 32px; padding: 0 10px; font-size: var(--fs-sm); font-weight: 550; }
   .others { color: var(--muted); font-size: var(--fs-sm); }
   .others strong { color: var(--text); }
   .study { max-width: var(--content); margin: 0 auto; display: grid; gap: 10px; }
