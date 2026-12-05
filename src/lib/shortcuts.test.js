@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { shortcutKey, isNext } from './shortcuts.js';
+import { shortcutKey, isNext, SHORTCUT_HELP } from './shortcuts.js';
 
 const el = (matches = []) => ({ closest: (sel) => (matches.some((m) => sel.includes(m)) ? {} : null) });
 const noDialog = { querySelector: () => null };
@@ -35,5 +35,14 @@ describe('isNext', () => {
     expect(isNext('n')).toBe(true);
     expect(isNext('enter')).toBe(true);
     expect(isNext('h')).toBe(false);
+  });
+});
+
+describe('SHORTCUT_HELP', () => {
+  it('lists each key once, with a description', () => {
+    const keys = SHORTCUT_HELP.flatMap((s) => s.keys);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(SHORTCUT_HELP.every((s) => s.keys.length && s.what)).toBe(true);
+    expect(keys).toEqual(expect.arrayContaining(['N', 'H', 'F', '?', 'Esc']));
   });
 });
