@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { suggestPattern, successScore } from './weakness.js';
+import { adjacentPatterns, patternRecord, suggestPattern, successScore } from './weakness.js';
 
 const P = [{ theme: 'a' }, { theme: 'b' }, { theme: 'c' }];
 
@@ -19,5 +19,26 @@ describe('suggestPattern', () => {
   });
   it('smooths small samples', () => {
     expect(successScore({ solved: 0, failed: 1 })).toBeGreaterThan(successScore({ solved: 0, failed: 5 }));
+  });
+});
+
+describe('adjacentPatterns', () => {
+  it('gives the neighbours in list order', () => {
+    expect(adjacentPatterns(P, 'b')).toEqual({ prev: P[0], next: P[2] });
+  });
+  it('wraps at both ends', () => {
+    expect(adjacentPatterns(P, 'a').prev).toBe(P[2]);
+    expect(adjacentPatterns(P, 'c').next).toBe(P[0]);
+  });
+  it('has no neighbours for an unknown theme or a single pattern', () => {
+    expect(adjacentPatterns(P, 'zz')).toEqual({ prev: null, next: null });
+    expect(adjacentPatterns([P[0]], 'a')).toEqual({ prev: null, next: null });
+  });
+});
+
+describe('patternRecord', () => {
+  it('reads the record or says not practised', () => {
+    expect(patternRecord({ solved: 3, failed: 1 })).toBe('3 solved, 1 missed');
+    expect(patternRecord(undefined)).toBe('Not practised yet');
   });
 });
