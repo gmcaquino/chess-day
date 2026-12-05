@@ -54,6 +54,8 @@
     if (mode !== 'walk' || e.target.closest('input, textarea')) return;
     if (e.key === 'ArrowRight') go(ply + 1);
     if (e.key === 'ArrowLeft') go(ply - 1);
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(line.san.length);
   }
 
   function startDrill() {
@@ -124,6 +126,14 @@
         <button class="primary" onclick={startDrill}>Start the memory drill</button>
       {/if}
     </div>
+    <ol class="moves" aria-label="Moves in this line">
+      {#each line.san as san, i (i)}
+        <li class:black={i % 2 === 1}>
+          {#if i % 2 === 0}<span class="num">{i / 2 + 1}.</span>{/if}
+          <button class="move" class:current={ply === i + 1} aria-current={ply === i + 1 ? 'step' : undefined} onclick={() => go(i + 1)}>{san}</button>
+        </li>
+      {/each}
+    </ol>
     {/snippet}
     </TrainLayout>
   {:else}
@@ -191,6 +201,13 @@
   .count { min-width: 60px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
   .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 72px; }
   .mv { font-weight: 700; }
+  .moves { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 0; font-variant-numeric: tabular-nums; }
+  .moves li { display: inline-flex; align-items: center; }
+  .moves li.black { margin-right: 6px; }
+  .num { color: var(--muted); font-size: var(--fs-sm); margin: 0 2px 0 4px; }
+  .move { min-height: 30px; padding: 0 6px; border-color: transparent; background: transparent; font-weight: 550; }
+  .move:hover { border-color: var(--border); }
+  .move.current { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
   .named { font-weight: 400; color: var(--accent); }
   .done { font-weight: 600; }
   .misses { margin: 0; padding-left: 18px; }
