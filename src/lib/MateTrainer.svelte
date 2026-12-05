@@ -8,6 +8,8 @@
   import { progress } from './progress.svelte.js';
   import { shortcutKey, isNext } from './shortcuts.js';
   import PositionLinks from './PositionLinks.svelte';
+  import PositionBoard from './PositionBoard.svelte';
+  import { linePositions, numberLine } from './explain.js';
   import { midgamePosition } from './midgame.js';
   import { solutionText } from './puzzle.js';
   import { nextPuzzle } from './pool.js';
@@ -30,9 +32,19 @@
   let practice = $state(false); // replaying a missed puzzle, unrated
   let error = $state('');
   let reviewNote = $state('');
+  let replay = $state(null); // { steps, ply } while replaying the mating line
   let key = $state(0);
   const start = $derived(puzzle ? midgamePosition(puzzle) : null); // the position the player faced
   const solution = $derived(puzzle ? solutionText(puzzle) : '');
+
+  function startReplay() {
+    if (!start) return;
+    replay = { steps: linePositions(start.fen, puzzle.moves.slice(1), 20), ply: 0 };
+  }
+
+  function stepReplay(to) {
+    if (replay) replay.ply = Math.max(0, Math.min(replay.steps.length - 1, to));
+  }
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
   const mateIn = $derived(puzzle ? mateLength(puzzle.themes) : null);
@@ -44,6 +56,7 @@
     practice = false;
     error = '';
     reviewNote = '';
+    replay = null;
     puzzle = null;
     try {
       let p;
@@ -67,6 +80,7 @@
     if (outcome !== 'failed') return;
     practice = true;
     outcome = null;
+    replay = null;
     key++;
   }
 
@@ -102,7 +116,10 @@
   function onkey(e) {
     const k = shortcutKey(e);
     if (!k || !puzzle || error) return;
-    if (k === 'h' && !outcome) puzzleBoard?.hint();
+    if (replay && k === 'arrowright') stepReplay(replay.ply + 1);
+    else if (replay && k === 'arrowleft') stepReplay(replay.ply - 1);
+    else if (replay && k === 'escape') replay = null;
+    else if (k === 'h' && !outcome) puzzleBoard?.hint();
     else if (k === 's' && !outcome) puzzleBoard?.giveUp();
     else if (k === 'r' && outcome === 'failed') retry();
     else if (isNext(k)) load();
@@ -129,9 +146,15 @@
   </p>
   {/snippet}
   {#snippet stage()}
+  {#if replay}
+    {@const step = replay.steps[replay.ply]}
+    <PositionBoard fen={step.fen} orientation={start.color} lastMove={step.lastMove ?? start.lastMove} />
+  {/if}
+  <div class:hidden={replay}>
   {#key key}
     <PuzzleBoard bind:this={puzzleBoard} {puzzle} onfinish={finished} />
   {/key}
+  </div>
   {/snippet}
   {#snippet panel()}
   <div class="bar">
@@ -170,6 +193,19 @@
         <p class="result bad" aria-live="polite">Not this time. <span class="detail">The solution is on the board.</span></p>
       {/if}
       <p class="solution"><span class="label">Solution</span> {solution}</p>
+      {#if replay}
+        <div class="replay" aria-live="polite">
+          <span class="count">{replay.ply === 0 ? 'Start' : numberLine(start.fen, replay.steps.slice(1, replay.ply + 1).map((s) => s.san))}</span>
+          <div class="replay-controls">
+            <button onclick={() => stepReplay(replay.ply - 1)} disabled={replay.ply === 0}>&lsaquo; Back</button>
+            <span class="muted">{replay.ply} / {replay.steps.length - 1}</span>
+            <button class="primary" onclick={() => stepReplay(replay.ply + 1)} disabled={replay.ply === replay.steps.length - 1}>Next &rsaquo;</button>
+            <button onclick={() => (replay = null)}>Done</button>
+          </div>
+        </div>
+      {:else}
+        <button class="replay-btn" onclick={startReplay}>Replay the line</button>
+      {/if}
       {#each patterns as p (p.theme)}
         <p class="pattern"><strong>{p.name}.</strong> {p.idea}</p>
       {:else}
@@ -203,5 +239,10 @@
   .after { max-width: var(--content); margin: 12px auto 0; }
   .after { display: grid; gap: 8px; }
   .after p { margin: 0; }
+  .hidden { display: none; }
+  .replay { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+  .replay .count { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .replay-btn { justify-self: start; }
   .pattern { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
 </style>
