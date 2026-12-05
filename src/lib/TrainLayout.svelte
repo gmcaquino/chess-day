@@ -7,13 +7,28 @@
    * Snippets: prompt (shown above the board on phones), stage (the board), panel (buttons, feedback).
    */
   import { toggleFlip } from './flip.svelte.js';
-  import { shortcutKey } from './shortcuts.js';
+  import { shortcutKey, SHORTCUT_HELP } from './shortcuts.js';
 
   let { prompt, stage, panel } = $props();
+  let helpOpen = $state(false);
+  let closeBtn = $state();
+
+  $effect(() => {
+    if (helpOpen) closeBtn?.focus();
+  });
 
   function onkey(e) {
-    if (shortcutKey(e) !== 'f') return;
-    toggleFlip();
+    if (helpOpen) {
+      if (e.key === 'Escape' || e.key === '?') {
+        helpOpen = false;
+        e.preventDefault();
+      }
+      return;
+    }
+    const k = shortcutKey(e);
+    if (k === 'f') toggleFlip();
+    else if (k === '?') helpOpen = true;
+    else return;
     e.preventDefault();
   }
 </script>
@@ -25,9 +40,29 @@
   <div class="board-cell">{@render stage()}</div>
   <div class="side">
     {@render panel()}
-    <button class="flip" onclick={toggleFlip}>Flip board <kbd class="key">F</kbd></button>
+    <div class="tools">
+      <button class="flip" onclick={toggleFlip}>Flip board <kbd class="key">F</kbd></button>
+      <button class="flip help-btn" onclick={() => (helpOpen = true)}>Shortcuts <kbd class="key">?</kbd></button>
+    </div>
   </div>
 </div>
+
+{#if helpOpen}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="scrim" onclick={() => (helpOpen = false)}>
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shortcuts-h" tabindex="-1" onclick={(e) => e.stopPropagation()}>
+      <h2 id="shortcuts-h">Keyboard shortcuts</h2>
+      <dl>
+        {#each SHORTCUT_HELP as s (s.what)}
+          <dt>{#each s.keys as k (k)}<kbd>{k}</kbd>{/each}</dt>
+          <dd>{s.what}</dd>
+        {/each}
+      </dl>
+      <button bind:this={closeBtn} onclick={() => (helpOpen = false)}>Close</button>
+    </div>
+  </div>
+{/if}
 
 <style>
   .train {
@@ -42,6 +77,16 @@
   .side { grid-area: side; display: grid; gap: 10px; align-content: start; min-width: 0; }
   .flip { justify-self: start; min-height: 32px; padding: 0 10px; font-size: var(--fs-sm); background: transparent; border-color: transparent; color: var(--muted); }
   .flip:hover { color: var(--text); border-color: var(--border); }
+  .tools { display: flex; gap: 4px; flex-wrap: wrap; }
+  @media (hover: none), (pointer: coarse) { .help-btn { display: none; } }
+  .scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, black 45%, transparent); }
+  .sheet { width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 40px rgb(0 0 0 / 0.25); }
+  .sheet h2 { margin: 0; font-size: var(--fs-lg); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; align-items: center; }
+  dt { display: flex; gap: 4px; }
+  dd { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+  dt kbd { min-width: 1.8em; padding: 1px 6px; text-align: center; font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.6; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--text); }
+  .sheet > button { justify-self: end; }
 
   @media (min-width: 900px) and (min-height: 560px) {
     .train {

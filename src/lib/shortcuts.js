@@ -18,3 +18,16 @@ export function shortcutKey(e, doc = globalThis.document) {
 
 /** Is this the "next" shortcut (N or Enter)? */
 export const isNext = (key) => key === 'n' || key === 'enter';
+
+/** Every shortcut on the training screens, for the ? help sheet. */
+export const SHORTCUT_HELP = [
+  { keys: ['N', 'Enter'], what: 'Next puzzle, or skip this one' },
+  { keys: ['H'], what: 'Hint' },
+  { keys: ['S'], what: 'Show the answer or solution' },
+  { keys: ['1', '2', '3'], what: 'Pick a candidate move (Midgame)' },
+  { keys: ['←', '→'], what: 'Step back and forward through a line' },
+  { keys: ['Home', 'End'], what: 'Jump to the start or end of a line' },
+  { keys: ['Esc'], what: 'Leave a line replay, or close this sheet' },
+  { keys: ['F'], what: 'Flip the board' },
+  { keys: ['?'], what: 'Show these shortcuts' },
+];

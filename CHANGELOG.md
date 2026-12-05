@@ -31,7 +31,7 @@
 - Session score: right answers and current run for this sitting.
 - Analyse on Lichess and Copy position (FEN) under each puzzle.
 - Settings: board colours (slate, green, wood), coordinates, legal-move dots, animation, move sounds, and always promote to a queen.
-- Keyboard shortcuts for the main actions on desktop.
+- Keyboard shortcuts for the main actions on desktop; press ? (or Shortcuts) on a training screen to see them all.
 - Flip board (F) on every training screen to see the position from the other side.
 - The result banner no longer covers the buttons below the board.
 
