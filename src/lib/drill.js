@@ -111,6 +111,20 @@ export function studySummary(record, now = Date.now()) {
 }
 
 /**
+ * One line for the top of My list: "2 of 5 known · 1 new", or "All 5 known".
+ * Known and new use the same rules as studySummary and nextToPractise.
+ */
+export function listSummary(ids = [], progressMap = {}) {
+  const total = ids.length;
+  if (!total) return '';
+  const rec = (id) => progressMap[id];
+  const known = ids.filter((id) => rec(id)?.perfectDrills > 0).length;
+  const fresh = ids.filter((id) => !(rec(id)?.walkthroughs || rec(id)?.drills)).length;
+  if (known === total) return `All ${total} known`;
+  return fresh ? `${known} of ${total} known · ${fresh} new` : `${known} of ${total} known`;
+}
+
+/**
  * Which line of My list to practise next, or null for fewer than 2 lines.
  * New lines first (list order), then lines not yet known (studied longest ago),
  * then the line studied longest ago.
