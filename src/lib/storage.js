@@ -3,9 +3,11 @@
 // (KAN-63) without loss. Pure functions take a Storage-like object so they
 // are testable in Node.
 
+import { seedRating } from './rating.js';
+
 export const STORAGE_KEY = 'chess-day';
 export const SCHEMA_VERSION = 1;
-export const AREAS = ['openings', 'midgame', 'checkmate'];
+export const AREAS = ['openings', 'midgame', 'checkmate', 'tactics'];
 export const DEFAULT_RATING = 1200;
 
 /** A fresh save for a new player. */
@@ -20,6 +22,7 @@ export function defaultSave() {
     openings: { studyList: [], progress: {}, learned: {}, reviews: {} }, // progress: { [openingId]: { walkthroughs, drills, lastPracticed, bestStreak } }; learned: { [uci path key]: timestamp } (Learn mode); reviews: { [key]: { step, due } }
     midgame: { reviews: [] }, // spaced-repetition queue: [{ id, due, interval, ease, reps }]
     checkmate: { patternsSeen: {}, reviews: [] }, // patternsSeen: { [theme]: { solved, failed } }; reviews: missed puzzles, as in midgame
+    tactics: { themesSeen: {}, reviews: [] }, // as checkmate, keyed by tactic theme; difficulty: 'easier' | 'normal' | 'harder' once chosen
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
     activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak
     settings: { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate', learnBatch: 10 }, // preferences
@@ -45,7 +48,13 @@ export function migrate(data) {
     save = { ...migrations[v](save), version: v + 1 };
     v++;
   }
-  return fillDefaults(save, defaultSave());
+  const newTactics = !save.ratings?.tactics;
+  save = fillDefaults(save, defaultSave());
+  // Tactics arrived after launch: seed it from the onboarding rating, as the other areas were.
+  if (newTactics && save.onboarded) {
+    save.ratings.tactics.rating = seedRating(Number.isFinite(save.seedElo) ? save.seedElo : undefined, save.seedSource ?? undefined);
+  }
+  return save;
 }
 
 function fillDefaults(value, defaults) {

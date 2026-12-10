@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mateSetFor } from './pool.js';
+import { mateSetFor, tacticSetsFor } from './pool.js';
 
 describe('mateSetFor', () => {
   it('gives short mates to lower ratings and longer ones higher up', () => {
@@ -28,5 +28,18 @@ describe('mateSetsFor with a chosen length', () => {
   it('falls back to the rating pick for 0 or an unknown length', () => {
     expect(mateSetsFor(800, () => 0.5, 0)[0]).toBe('mate1');
     expect(mateSetsFor(800, () => 0.5, 9)[0]).toBe('mate1');
+  });
+});
+
+describe('tacticSetsFor', () => {
+  const themes = [{ theme: 'fork' }, { theme: 'pin' }, { theme: 'skewer' }];
+  it('draws only from the chosen theme', () => {
+    expect(tacticSetsFor('pin', themes)).toEqual(['tactic-pin']);
+  });
+  it('mixes every theme for Mixed, in random order', () => {
+    const sets = tacticSetsFor('mixed', themes, () => 0);
+    expect(sets).toHaveLength(3);
+    expect([...sets].sort()).toEqual(['tactic-fork', 'tactic-pin', 'tactic-skewer']);
+    expect(sets).not.toEqual(['tactic-fork', 'tactic-pin', 'tactic-skewer']);
   });
 });

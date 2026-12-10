@@ -5,6 +5,7 @@
   import { dueReviews } from '../lib/reviews.js';
   import { dueMoves } from '../lib/moveReviews.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
+  import { TACTIC_THEMES } from '../lib/data/tactics.js';
   import { goalProgress, trainingStreak } from '../lib/streak.js';
   import { DEFAULT_SETTINGS } from '../lib/settings.js';
   import { downloadBackup, readBackup, puzzlesPlayed } from '../lib/backup.js';
@@ -13,6 +14,8 @@
   const save = $derived(progress.save);
   const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
   const mateReviewsDue = $derived(dueReviews(save.checkmate.reviews ?? []).length);
+  const tacticReviewsDue = $derived(dueReviews(save.tactics?.reviews ?? []).length);
+  const themesSeen = $derived(Object.keys(save.tactics?.themesSeen ?? {}).length);
   const listSize = $derived(save.openings.studyList.length);
   const movesDue = $derived(dueMoves(save.openings.learned ?? {}, save.openings.reviews ?? {}).length);
   const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
@@ -53,6 +56,17 @@
           ? `${plural(save.ratings.checkmate.games, 'puzzle')} played`
           : 'Find the mate, learn the patterns',
       waiting: mateReviewsDue > 0,
+    },
+    {
+      route: 'tactics',
+      title: 'Tactics',
+      piece: 'bishop',
+      next: tacticReviewsDue
+        ? `${plural(tacticReviewsDue, 'review')} due`
+        : themesSeen
+          ? `${themesSeen} of ${TACTIC_THEMES.length} themes met`
+          : 'Forks, pins, skewers and more',
+      waiting: tacticReviewsDue > 0,
     },
   ]);
 

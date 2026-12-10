@@ -67,3 +67,17 @@ export function mateSetFor(rating, rng = Math.random) {
   if (rating < 2200) return r < 0.6 ? 'mate3' : 'mate4';
   return r < 0.3 ? 'mate3' : 'mate4';
 }
+
+/**
+ * Tactic sets to draw from: the chosen theme's set only, or for 'mixed' every
+ * theme in random order (so one that fails to load falls back to the next).
+ */
+export function tacticSetsFor(theme, themes, rng = Math.random) {
+  if (theme !== 'mixed') return [`tactic-${theme}`];
+  const sets = themes.map((t) => `tactic-${t.theme}`);
+  for (let i = sets.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [sets[i], sets[j]] = [sets[j], sets[i]];
+  }
+  return sets;
+}

@@ -66,10 +66,10 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /**
  * One line per area on what the player has built up, beyond ratings:
- * { openings, midgame, checkmate }. `patterns` is the list of named mating
- * patterns ({ theme }); passed in so this stays free of data imports.
+ * { openings, midgame, checkmate, tactics }. `patterns` is the list of named mating
+ * patterns ({ theme }) and `themes` the tactic themes; passed in so this stays free of data imports.
  */
-export function trainingSummary(save, patterns = [], now = Date.now()) {
+export function trainingSummary(save, patterns = [], now = Date.now(), themes = []) {
   const list = save.openings?.studyList ?? [];
   const records = save.openings?.progress ?? {};
   const known = list.filter((id) => (records[id]?.perfectDrills ?? 0) > 0).length;
@@ -88,10 +88,17 @@ export function trainingSummary(save, patterns = [], now = Date.now()) {
   const checkmate = `${practised} of ${plural(patterns.length, 'mating pattern')} practised`
     + (mateQueue.length ? ` · ${plural(mateQueue.length, 'puzzle')} to review · ${mateDue} due today` : '');
 
-  return { openings, midgame, checkmate };
+  const tseen = save.tactics?.themesSeen ?? {};
+  const met = themes.filter((t) => (tseen[t.theme]?.solved ?? 0) + (tseen[t.theme]?.failed ?? 0) > 0).length;
+  const tacticQueue = save.tactics?.reviews ?? [];
+  const tacticDue = tacticQueue.filter((r) => r.due <= now).length;
+  const tactics = `${met} of ${plural(themes.length, 'theme')} practised`
+    + (tacticQueue.length ? ` · ${plural(tacticQueue.length, 'puzzle')} to review · ${tacticDue} due today` : '');
+
+  return { openings, midgame, checkmate, tactics };
 }
 
-/** The area with the most recent rated result ('openings' | 'midgame' | 'checkmate'), or null. */
+/** The area with the most recent rated result ('openings' | 'midgame' | 'checkmate' | 'tactics'), or null. */
 export function lastTrainedArea(ratings = {}) {
   let best = null;
   let bestT = -Infinity;
