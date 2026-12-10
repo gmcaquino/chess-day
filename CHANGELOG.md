@@ -36,6 +36,7 @@
 - Session score: right answers and current run for this sitting.
 - Analyse on Lichess and Copy position (FEN) under each puzzle.
 - Settings: board colours (slate, green, wood), coordinates, legal-move dots, animation, move sounds, and always promote to a queen.
+- Settings: Restore defaults puts every setting back without touching your progress.
 - Keyboard shortcuts for the main actions on desktop; press ? (or Shortcuts) on a training screen to see them all; Settings lists them too.
 - Flip board (F) on every training screen to see the position from the other side.
 - The result banner no longer covers the buttons below the board.

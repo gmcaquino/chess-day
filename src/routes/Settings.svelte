@@ -2,9 +2,21 @@
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
   import { SHORTCUT_HELP } from '../lib/shortcuts.js';
-  import { BOARD_THEMES, DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS, boardTheme } from '../lib/settings.js';
+  import { BOARD_THEMES, DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS, boardTheme, isDefaultSettings, restoreDefaults } from '../lib/settings.js';
 
   const settings = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings });
+  const atDefaults = $derived(isDefaultSettings(settings));
+  let restored = $state(false);
+
+  function restore() {
+    progress.update(restoreDefaults);
+    restored = true;
+  }
+
+  // Any later change hides the "restored" note.
+  $effect(() => {
+    if (!atDefaults) restored = false;
+  });
 
   function setGoal(n) {
     progress.update((s) => {
@@ -71,6 +83,10 @@
   </li>
 </ul>
 <p class="fine">Board colours change right away; other changes apply to the next board you open. They are saved on this device and included in backups.</p>
+<div class="restore">
+  <button onclick={restore} disabled={atDefaults}>Restore defaults</button>
+  <span class="fine" role="status">{restored ? 'Settings are back to their defaults. Your progress is unchanged.' : ''}</span>
+</div>
 
 <section class="keys" aria-labelledby="keys-h">
   <h2 id="keys-h">Keyboard shortcuts</h2>
@@ -93,7 +109,9 @@
   dd { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
   dt kbd { min-width: 1.8em; padding: 1px 6px; text-align: center; font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.6; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--text); }
   @media (hover: none), (pointer: coarse) { .keys { display: none; } }
-  .settings, .fine, h1, .back-link { max-width: 640px; margin-inline: auto; }
+  .settings, .fine, .restore, h1, .back-link { max-width: 640px; margin-inline: auto; }
+  .restore { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .restore .fine { margin: 0; }
   .back-link { display: block; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; cursor: pointer; }
   .text { display: grid; gap: 2px; }
