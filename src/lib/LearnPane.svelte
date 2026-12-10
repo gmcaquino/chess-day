@@ -1,0 +1,152 @@
+<script>
+  import { shareText } from './data/popularity.js';
+
+  /**
+   * The "How would you like to proceed?" pane: a frosted-glass panel that floats
+   * over the right side of the board without changing its size. When collapsed
+   * it is fully hidden behind a small ‹ button at the board's right edge.
+   * Props: open (bindable), options, title, note (gentle correction), crumb,
+   *        onpick(uci), onback, ondrill, canBack, ended
+   */
+  let { open = $bindable(true), options = [], title = '', note = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false } = $props();
+
+  // Keep the pane short: the most played moves first, the rest one tap away.
+  // Phones show one fewer so the pane and its buttons fit on the board.
+  const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 480px)').matches;
+  const SHOWN = narrow ? 4 : 5;
+  let more = $state(false);
+  let lastKey = '';
+  $effect.pre(() => {
+    const key = options.map((o) => o.uci).join(' ') + '|' + crumb;
+    if (key !== lastKey) { lastKey = key; more = false; }
+  });
+  const visible = $derived(more ? options : options.slice(0, SHOWN));
+</script>
+
+<div class="overlay">
+  <aside class="pane" class:open aria-hidden={!open} inert={!open} aria-label="Next move choices">
+    <div class="head">
+      {#if crumb}<p class="crumb">{crumb}</p>{/if}
+      <button class="collapse" onclick={() => (open = false)} aria-label="Hide the move choices">›</button>
+    </div>
+    {#if note}<p class="note" role="status">{note}</p>{/if}
+    <h3>{title}</h3>
+    {#if options.length}
+      <p class="sub">Tap an option or play it on the board.{' '}{#if options.some((o) => o.share !== null)}<span class="legend">% = share of master games.</span>{/if}</p>
+      <ul class="options">
+        {#each visible as o (o.uci)}
+          <li>
+            <button class="option" onclick={() => onpick(o.uci)}>
+              <span class="mv">{o.label}</span>
+              <span class="name"><span class="nm">{o.name.replace(/^[^:]+:\s*/, '') || o.name}</span>{#if o.main}<span class="main">main line</span>{/if}</span>
+              {#if o.share !== null}
+                <span class="bar" aria-hidden="true"><span style:width="{Math.max(2, Math.min(100, o.share))}%"></span></span>
+                <span class="pct">{shareText(o.share)}</span>
+              {/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {#if options.length > SHOWN}
+        <button class="more" onclick={() => (more = !more)}>{more ? 'Fewer moves' : `${options.length - SHOWN} more book moves`}</button>
+      {/if}
+    {/if}
+    <div class="foot">
+      <button onclick={onback} disabled={!canBack}>Back a move</button>
+      <button class="primary" onclick={ondrill}>Drill this line</button>
+    </div>
+  </aside>
+  {#if !open}
+    <button class="reveal" onclick={() => (open = true)} aria-label="Show the move choices">‹</button>
+  {/if}
+</div>
+
+<style>
+  /* Covers the board exactly and clips the pane, so nothing peeks out when hidden. */
+  .overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; border-radius: 4px; }
+  .pane {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: min(270px, 64%);
+    max-height: calc(100% - 12px);
+    overflow-y: auto;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, #fff 45%, transparent);
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    backdrop-filter: blur(16px) saturate(1.6);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.22), inset 0 1px 0 color-mix(in srgb, #fff 50%, transparent);
+    pointer-events: auto;
+    transform: translateX(calc(100% + 12px));
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.28s;
+  }
+  .pane.open { transform: none; visibility: visible; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+  @media (prefers-reduced-motion: reduce) { .pane, .pane.open { transition: none; } }
+  .head { display: flex; align-items: start; justify-content: space-between; gap: 6px; }
+  .crumb { margin: 0; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .collapse { flex: none; margin-left: auto; min-height: 26px; min-width: 26px; padding: 0; border-radius: 50%; font-size: 1.1rem; line-height: 1; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+  h3 { margin: 0; font-size: 0.95rem; letter-spacing: -0.01em; }
+  .sub { margin: -2px 0 0; font-size: 0.72rem; color: var(--muted); }
+  .note { margin: 0; padding: 6px 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; background: color-mix(in srgb, var(--warn, #b7791f) 18%, transparent); }
+  .options { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .option {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'mv name pct' 'bar bar bar';
+    align-items: center;
+    gap: 2px 8px;
+    padding: 6px 8px;
+    min-height: 0;
+    text-align: left;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+  }
+  .option:hover { border-color: var(--accent); }
+  .mv { grid-area: mv; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .name { grid-area: name; display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--muted); min-width: 0; }
+  .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .more { justify-self: start; min-height: 28px; padding: 0 8px; font-size: 0.75rem; background: transparent; border: none; color: var(--accent); }
+  .main { flex: none; white-space: nowrap; padding: 0 5px; border-radius: 999px; font-size: 0.65rem; font-weight: 700; color: var(--on-accent, #fff); background: var(--accent); }
+  .pct { grid-area: pct; font-size: 0.78rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .bar { grid-area: bar; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--border) 60%, transparent); overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); }
+  .foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .foot button { min-height: 32px; padding: 0 10px; font-size: 0.8rem; }
+  .reveal {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    min-height: 44px;
+    width: 28px;
+    padding: 0;
+    border-radius: 10px 0 0 10px;
+    border: 1px solid color-mix(in srgb, #fff 45%, transparent);
+    border-right: none;
+    background: color-mix(in srgb, var(--surface) 62%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+    font-size: 1.3rem;
+    line-height: 1;
+    pointer-events: auto;
+  }
+  @media (max-width: 480px) {
+    .pane { width: 62%; padding: 8px; gap: 4px; }
+    .option { padding: 3px 6px; }
+    .foot button { min-height: 28px; padding: 0 8px; font-size: 0.72rem; }
+    .more { min-height: 22px; font-size: 0.7rem; }
+    .name { font-size: 0.68rem; }
+    h3 { font-size: 0.85rem; }
+    .crumb, .sub, .mv { font-size: 0.7rem; }
+    .main { font-size: 0.6rem; padding: 0 4px; }
+  }
+</style>

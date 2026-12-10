@@ -4,6 +4,7 @@
   import { oriented, resetFlip } from './flip.svelte.js';
   import { Chessground } from '@lichess-org/chessground';
   import { LineDrill } from './drill.js';
+  import { bookIndex, isBookMove, mainContinuation } from './book.js';
   import { legalDests } from './chess.js';
   import { needsPromotion } from './promotion.js';
   import { playMove, playResult } from './sound.js';
@@ -12,9 +13,10 @@
   /**
    * Memory drill for one opening line: the player plays their side from memory.
    * Props: line { san }, color 'white' | 'black', onfinish({ mistakes })
-   * Calls onstatus({ ply, status, expected }) after every step so the parent can show feedback.
+   * Calls onstatus({ ply, status, expected, line }) after every step so the parent can show feedback.
+   * With `openings`, any other book move switches the drill to that variation (status 'switched').
    */
-  let { line, color = 'white', onfinish = () => {}, onstatus = () => {} } = $props();
+  let { line, color = 'white', openings = null, onfinish = () => {}, onstatus = () => {} } = $props();
 
   let el;
   let ground;
@@ -70,6 +72,8 @@
       await wait(1400);
       ground.setAutoShapes([]);
       drill.playExpected();
+    } else if (r.result === 'switched') {
+      onstatus({ ply: drill.ply, status: 'switched', line: r.line });
     } else {
       onstatus({ ply: drill.ply, status: 'correct' });
     }
@@ -83,7 +87,12 @@
   });
 
   onMount(() => {
-    drill = new LineDrill(line, color);
+    let switchLine = null;
+    if (openings) {
+      const index = bookIndex(openings);
+      switchLine = (uci) => (isBookMove(index, uci.slice(0, -1), uci.at(-1)) ? mainContinuation(index, uci) : null);
+    }
+    drill = new LineDrill(line, color, switchLine);
     resetFlip();
     shownFen = drill.chess.fen();
     ground = Chessground(el, {

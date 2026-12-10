@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import PositionBoard from './PositionBoard.svelte';
   import TrainLayout from './TrainLayout.svelte';
+  import LearnPane from './LearnPane.svelte';
   import { progress } from './progress.svelte.js';
   import { recordStudy } from './drill.js';
   import { moveNote, studySide } from './moveNotes.js';
@@ -9,140 +10,126 @@
   import { movableDests } from './midgame.js';
   import { DEFAULT_SETTINGS } from './settings.js';
   import { playMove } from './sound.js';
-  import { branchNote, branchPoint, isPlayerPly, learnPaths, learnTree, moveKey, nextPathIndex, openingProgress, pathPositions, pathSan, plyLabel } from './learn.js';
+  import { isPlayerPly, learnPaths, learnTree, moveKey, openingProgress, pathPositions, pathSan, plyLabel } from './learn.js';
+  import { bookIndex, bookOptions, lineAt } from './book.js';
+  import { loadPopularity } from './data/popularity.js';
 
   /**
-   * Learn mode: play an opening's moves on the board, then carry on into its
-   * next variation from the point where it splits.
-   * Props: line (the opening), openings (all lines), onclose, backLabel
+   * Learn mode: the opening's own moves are played, then at every branch the
+   * pane asks how to proceed, listing each book move with how often masters
+   * play it. Pick one (or play it on the board) and the line carries on; Back
+   * a move to try another branch. Off-book moves are taken back with a hint.
+   * Props: line (the opening), openings (all lines), onclose, backLabel,
+   *        startMoves (resume at these moves), onstudy(line, mode) to open the drill ('drill') or walkthrough ('walk') for the line so far
    */
-  let { line, openings, onclose = () => {}, backLabel = 'My list' } = $props();
+  let { line, openings, startMoves = null, onclose = () => {}, backLabel = 'My list', onstudy = () => {} } = $props();
 
   const side = untrack(() => studySide(line));
+  const base = untrack(() => line.uci.length);
+  const index = untrack(() => bookIndex(openings));
   const paths = untrack(() => learnPaths(learnTree(openings, line), side));
   const batch = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings }.learnBatch || 10);
   const learned = $derived(progress.save.openings.learned ?? {});
   const overall = $derived(openingProgress(paths, side, learned));
 
-  let path = $state(null); // current line being played (UCI)
-  let prev = null; // the line played before it, for the branch point
-  let ply = $state(0); // moves played so far on `path`
-  let status = $state('play'); // play | auto | summary | done
+  let moves = $state(untrack(() => startMoves ?? [])); // UCI moves on the board
+  let auto = $state(false); // a book move is about to be played for you
+  let note = $state(''); // gentle correction after an off-book move
+  let paneOpen = $state(true);
   let newCount = $state(0);
-  let slips = $state(0);
-  let shown = $state(false); // arrow shown for the move to play
-  let fresh = $state(false); // the move to play is new to you
-  let message = $state('');
-  let banner = $state('');
-  let view = $state(null); // ply being looked back at, or null for the live position
+  let popularity = $state({});
   let timer;
   let logged = false;
 
-  const positions = $derived(path ? pathPositions(path) : []);
-  const sans = $derived(path ? pathSan(path) : []);
-  const shownPly = $derived(view ?? ply);
-  const pos = $derived(positions[shownPly]);
-  const expected = $derived(path && status === 'play' && ply < path.length ? path[ply] : null);
-  const shapes = $derived(expected && shown && view === null ? [{ orig: expected.slice(0, 2), dest: expected.slice(2, 4), brush: 'green' }] : []);
-  const movable = $derived(expected && view === null ? { color: side, dests: movableDests(positions[ply].fen) } : null);
-  const lastNote = $derived(ply > 0 && view === null ? moveNote(positions[ply - 1].fen, sans[ply - 1]) : '');
+  loadPopularity().then((p) => (popularity = p));
 
-  function startNext() {
-    const i = nextPathIndex(paths, side, progress.save.openings.learned ?? {});
-    if (i < 0) {
-      finish('done');
-      return;
-    }
-    const next = paths[i];
-    banner = branchNote(prev, next);
-    ply = branchPoint(prev, next);
-    path = next;
-    view = null;
-    advance();
-  }
+  const positions = $derived(pathPositions(moves));
+  const sans = $derived(pathSan(moves));
+  const pos = $derived(positions.at(-1));
+  const options = $derived(bookOptions(index, moves, popularity));
+  const turn = $derived(moves.length % 2 === 0 ? 'white' : 'black');
+  const yours = $derived(turn === side);
+  const ended = $derived(!auto && options.length === 0);
+  const current = $derived(lineAt(index, moves));
+  const single = $derived(options.length === 1 ? options[0] : null);
+  const fresh = $derived(single && yours && !learned[moveKey([...moves, single.uci], moves.length)]);
+  const shapes = $derived(single && fresh && !auto ? [{ orig: single.uci.slice(0, 2), dest: single.uci.slice(2, 4), brush: 'green' }] : []);
+  const movable = $derived(!auto && options.length ? { color: turn, dests: movableDests(pos.fen) } : null);
+  const lastNote = $derived(moves.length ? moveNote(positions.at(-2).fen, sans.at(-1)) : '');
+  const crumb = $derived(`${line.family || line.name} › ${movesText(sans)}`);
+  const title = $derived(
+    ended ? 'End of the book line' : options.length > 1 ? 'How would you like to proceed?' : yours ? `Your move: ${single?.label}` : 'Book reply',
+  );
 
-  // Play the opponent's book moves after a short pause, and stop at the player's next move.
-  function advance() {
-    clearTimeout(timer);
-    if (ply >= path.length) {
-      prev = path;
-      if (newCount >= batch) finish('summary');
-      else startNext();
-      return;
-    }
-    if (!isPlayerPly(ply, side)) {
-      status = 'auto';
-      timer = setTimeout(() => {
-        playMove(positions[ply].fen, positions[ply + 1].fen);
-        ply++;
-        advance();
-      }, 550);
-      return;
-    }
-    fresh = !progress.save.openings.learned?.[moveKey(path, ply)];
-    shown = fresh;
-    message = fresh ? `New move: ${plyLabel(ply, sans[ply])}. Play it on the board.` : 'Your move. Play it from memory.';
-    status = 'play';
-  }
-
-  function played(from, to) {
-    if (!expected) return;
-    if (from === expected.slice(0, 2) && to === expected.slice(2, 4)) {
-      const key = moveKey(path, ply);
-      if (fresh) {
-        newCount++;
-        progress.update((s) => {
-          s.openings.learned = { ...(s.openings.learned ?? {}), [key]: Date.now() };
-        });
-      }
-      playMove(positions[ply].fen, positions[ply + 1].fen);
-      banner = '';
-      ply++;
-      // Stop for a summary once this session's new moves are done; Keep going resumes here.
-      if (fresh && newCount >= batch && ply < path.length) finish('summary');
-      else advance();
-    } else {
-      slips++;
-      shown = true;
-      message = `Not this one. The arrow shows ${plyLabel(ply, sans[ply])}.`;
-    }
-  }
-
-  function finish(kind) {
-    clearTimeout(timer);
-    status = kind;
-    if (!logged && (newCount || kind === 'done')) {
-      logged = true;
+  /** Play a move, record it if it was yours, then carry on through forced book replies. */
+  function play(uci) {
+    const i = moves.length;
+    const next = [...moves, uci];
+    playMove(pos.fen, pathPositions(next).at(-1).fen);
+    if (isPlayerPly(i, side) && !learned[moveKey(next, i)]) {
+      newCount++;
       progress.update((s) => {
-        recordStudy(s.openings.progress, line.id, 'walkthrough');
+        s.openings.learned = { ...(s.openings.learned ?? {}), [moveKey(next, i)]: Date.now() };
       });
+      if (!logged) {
+        logged = true;
+        progress.update((s) => recordStudy(s.openings.progress, line.id, 'walkthrough'));
+      }
     }
+    moves = next;
+    note = '';
+    forward();
   }
 
-  function keepGoing() {
-    newCount = 0;
-    slips = 0;
-    logged = false;
-    if (path && ply < path.length) advance();
-    else startNext();
+  // After a move: a lone opponent reply is played for you; a choice opens the pane.
+  function forward() {
+    clearTimeout(timer);
+    const opts = bookOptions(index, moves);
+    const theirs = moves.length % 2 !== (side === 'white' ? 0 : 1);
+    if (moves.length < base || (opts.length === 1 && theirs)) {
+      auto = true;
+      timer = setTimeout(() => {
+        auto = false;
+        play(moves.length < base ? line.uci[moves.length] : opts[0].uci);
+      }, moves.length < base ? 450 : 600);
+      return;
+    }
+    auto = false;
+    paneOpen = true;
   }
 
-  function step(to) {
-    if (!path) return;
-    const t = Math.max(0, Math.min(ply, to));
-    view = t === ply ? null : t;
+  function onboard(from, to) {
+    const uci = options.find((o) => o.uci.slice(0, 4) === from + to)?.uci;
+    if (uci) return play(uci);
+    note = options.length > 1 ? "That one isn't a book move here. Try one of these lines instead." : `Not quite. The book move here is ${single?.label}.`;
+    paneOpen = true;
+  }
+
+  function back() {
+    clearTimeout(timer);
+    auto = false;
+    note = '';
+    if (moves.length > base) moves = moves.slice(0, -1);
+    paneOpen = true;
+  }
+
+  /** Jump back to an earlier move (not before the opening's own moves). */
+  function backTo(n) {
+    clearTimeout(timer);
+    auto = false;
+    note = '';
+    moves = moves.slice(0, Math.max(base, n));
+    paneOpen = true;
   }
 
   function onkey(e) {
     if (e.target.closest?.('input, textarea, select')) return;
-    if (e.key === 'ArrowLeft') step(shownPly - 1);
-    else if (e.key === 'ArrowRight') step(shownPly + 1);
-    else if (e.key === 'Escape' && view !== null) view = null;
+    if (e.key === 'ArrowLeft' && moves.length > base) back();
     else return;
     e.preventDefault();
   }
 
-  untrack(startNext);
+  untrack(forward);
   $effect(() => () => clearTimeout(timer));
 </script>
 
@@ -161,41 +148,32 @@
   </div>
   {/snippet}
   {#snippet stage()}
-  {#if pos}
-    <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={played} />
-  {/if}
+  <div class="stage">
+    <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
+    {#if !auto && moves.length >= base}
+      <LearnPane bind:open={paneOpen} {options} {title} {note} {crumb} {ended} canBack={moves.length > base} onpick={play} onback={back} ondrill={() => onstudy(current, 'drill')} />
+    {/if}
+  </div>
   {/snippet}
   {#snippet panel()}
-  {#if status === 'summary' || status === 'done'}
-    <div class="summary" role="status">
-      <h3>{status === 'done' ? 'Opening learned' : 'Nice session'}</h3>
-      <p>You learned {newCount} new move{newCount === 1 ? '' : 's'} with {slips} slip{slips === 1 ? '' : 's'}.</p>
-      {#if status === 'done'}
-        <p class="muted">You've played every branch of {line.name}. Use the memory drill or the quiz to keep it fresh.</p>
-      {/if}
-      <div class="actions">
-        {#if status === 'summary'}<button class="primary" onclick={keepGoing}>Keep going</button>{/if}
-        <button onclick={onclose}>{status === 'summary' ? 'Review later' : 'Done'}</button>
-      </div>
-    </div>
-  {:else}
-    {#if banner}<p class="banner">{banner}</p>{/if}
-    <p class="message" class:slip={message.startsWith('Not')} aria-live="polite">{status === 'auto' ? 'Book reply coming...' : message}</p>
-    {#if lastNote}<p class="note"><strong>{plyLabel(ply - 1, sans[ply - 1])}</strong> {lastNote}</p>{/if}
-    <p class="count">New this session: {newCount} of {batch} · Slips: {slips}</p>
+  <p class="now"><span class="label">Now in</span> {current.name}</p>
+  {#if lastNote}<p class="note"><strong>{plyLabel(moves.length - 1, sans.at(-1))}</strong> {lastNote}</p>{/if}
+  {#if newCount}
+    <p class="count" class:goal={newCount >= batch}>{newCount >= batch ? `Nice session: ${newCount} new moves learned.` : `New this session: ${newCount} of ${batch}`}</p>
   {/if}
-
-  {#if path && ply > 0}
-    <div class="moves">
-      <p class="line-moves">{movesText(sans.slice(0, ply))}</p>
-      <div class="stepper">
-        <button onclick={() => step(shownPly - 1)} disabled={shownPly === 0} aria-label="Previous move">&lsaquo; Back</button>
-        <span class="pos">{shownPly} / {ply}</span>
-        <button onclick={() => step(shownPly + 1)} disabled={view === null} aria-label="Next move">Next &rsaquo;</button>
-        {#if view !== null}<button class="primary" onclick={() => (view = null)}>Back to your move</button>{/if}
-      </div>
-    </div>
-  {/if}
+  <ol class="moves" aria-label="Moves so far (tap one to go back to it)">
+    {#each sans as san, i (i)}
+      <li class:black={i % 2 === 1}>
+        {#if i % 2 === 0}<span class="num">{i / 2 + 1}.</span>{/if}
+        <button class="move" class:fixed={i < base} disabled={i + 1 < base || i + 1 === moves.length} onclick={() => backTo(i + 1)}>{san}</button>
+      </li>
+    {/each}
+  </ol>
+  <div class="actions">
+    <button onclick={back} disabled={moves.length <= base}>&lsaquo; Back a move</button>
+    <button onclick={() => onstudy(current, 'drill')}>Drill this line</button>
+    <button onclick={() => onstudy(current, 'walk')}>Play this line</button>
+  </div>
   {/snippet}
   </TrainLayout>
 </div>
@@ -206,16 +184,19 @@
   .heading { max-width: var(--content); margin: 0 auto 8px; }
   h2 { margin: 0; }
   .muted { color: var(--muted); margin: 2px 0 0; font-size: var(--fs-sm); }
-  .banner { margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-radius: var(--radius-sm); font-weight: 600; font-size: var(--fs-sm); }
-  .message { margin: 0; font-weight: 600; }
-  .message.slip { color: var(--warn); }
+  .stage { position: relative; width: var(--board-size); margin: 0 auto; }
+  .now { margin: 0; font-weight: 650; }
+  .now .label { margin-right: 6px; color: var(--muted); font-weight: 450; font-size: var(--fs-sm); }
   .note { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
   .count { margin: 0; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-  .moves { display: grid; gap: 6px; }
-  .line-moves { margin: 0; font-variant-numeric: tabular-nums; word-spacing: 0.1em; overflow-wrap: anywhere; }
-  .stepper { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .pos { min-width: 48px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .summary { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-  .summary h3, .summary p { margin: 0; }
+  .count.goal { color: var(--good); font-weight: 600; }
+  .moves { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 0; font-variant-numeric: tabular-nums; }
+  .moves li { display: inline-flex; align-items: center; }
+  .moves li.black { margin-right: 6px; }
+  .num { color: var(--muted); font-size: var(--fs-sm); margin: 0 2px 0 4px; }
+  .move { min-height: 30px; padding: 0 6px; border-color: transparent; background: transparent; font-weight: 550; }
+  .move:not(:disabled):hover { border-color: var(--border); }
+  .move:disabled { opacity: 1; cursor: default; }
+  .move.fixed { color: var(--muted); }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>

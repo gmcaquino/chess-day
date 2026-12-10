@@ -13,6 +13,8 @@
 **Openings**
 - Review: every move you learn comes back for review at growing intervals (4 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month, 3 months); a miss starts it over. Home and Openings show how many moves are due, and reviews count toward your daily goal and streak.
 - Learn: play an opening on the board move by move (new moves are shown with an arrow first), with book replies played for you, and carry on into the next variation from where it splits. Sessions stop for a summary after 5, 10 or 20 new moves (Settings).
+- Learn: at every branch a glass side pane asks "How would you like to proceed?" and lists each book continuation with its name, main-line mark and share of master games; tap one or play it on the board, step back to try another, and drill or play the line from any point. Off-book moves are taken back with a gentle note.
+- Drill: playing another book move switches the drill to that variation instead of counting a mistake.
 - My list shows how well you know each line, and suggests which one to practise next.
 - My list sums up how many of your lines you know and how many are new.
 - Popular openings at the top of Browse, and you can play any line straight from Browse.

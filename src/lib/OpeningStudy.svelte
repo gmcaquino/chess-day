@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import { Chess } from 'chess.js';
   import PositionBoard from './PositionBoard.svelte';
   import DrillBoard from './DrillBoard.svelte';
@@ -16,15 +17,16 @@
    * Props: line, openings (all lines), onclose, backLabel (where Back goes),
    *        inList (is the line in My list), onadd (add it; shown when not in the list)
    */
-  let { line, openings, onclose = () => {}, backLabel = 'My list', inList = true, onadd = null } = $props();
+  let { line, openings, onclose = () => {}, backLabel = 'My list', inList = true, onadd = null, startMode = 'walk' } = $props();
   let addedHere = $state(false); // added from this screen, so keep showing the confirmation
 
-  let mode = $state('walk'); // 'walk' | 'drill'
+  let mode = $state(untrack(() => startMode)); // 'walk' | 'drill'
   let side = $state(studySide(line));
   let ply = $state(0);
   let drillKey = $state(0);
   let drillStatus = $state(null);
   let drillResult = $state(null);
+  let drillLine = $state(null); // the variation the drill switched into, if any
   let walkLogged = false;
   let studyEl;
 
@@ -64,6 +66,7 @@
 
   function startDrill() {
     mode = 'drill';
+    drillLine = null;
     drillStatus = null;
     drillResult = null;
     drillKey++;
@@ -167,19 +170,20 @@
     {/snippet}
     {#snippet stage()}
     {#key drillKey}
-      <DrillBoard {line} color={side} onfinish={finishDrill} onstatus={(s) => (drillStatus = s)} />
+      <DrillBoard {line} {openings} color={side} onfinish={finishDrill} onstatus={(s) => { if (s.line) drillLine = s.line; drillStatus = s; }} />
     {/key}
     {/snippet}
     {#snippet panel()}
     <div class="note" aria-live="polite">
       {#if drillResult}
+        {#if drillLine}<p class="muted">You finished in {drillLine.name}.</p>{/if}
         {#if drillResult.length === 0}
           <p class="result good">Perfect. <span class="detail">You played the whole line from memory.</span></p>
         {:else}
           <p class="result ok">Line finished with {drillResult.length} {drillResult.length === 1 ? 'mistake' : 'mistakes'}.</p>
           <ul class="misses">
             {#each drillResult as m}
-              <li>Move {moveLabel(m.ply)}: you played {m.played}</li>
+              <li>Move {Math.floor(m.ply / 2) + 1}.{m.ply % 2 ? '..' : ''} {m.expected}: you played {m.played}</li>
             {/each}
           </ul>
         {/if}
@@ -189,6 +193,8 @@
         </div>
       {:else if drillStatus?.status === 'wrong'}
         <p class="result bad">Not quite. <span class="detail">The line continues {drillStatus.expected} (shown by the arrow).</span></p>
+      {:else if drillStatus?.status === 'switched'}
+        <p class="result good">Book move. <span class="detail">You're now in {drillStatus.line.name}; the drill follows it from here.</span></p>
       {:else if drillStatus?.status === 'correct'}
         <p class="result good">Correct.</p>
       {:else}

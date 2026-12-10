@@ -131,3 +131,28 @@ describe('listSummary', () => {
     expect(listSummary([], map)).toBe('');
   });
 });
+
+describe('LineDrill variation switching', () => {
+  const najdorf = { name: 'Najdorf', san: ['e4', 'c5', 'Nf3', 'd6', 'd4'] };
+  const closed = { name: 'Closed Sicilian', san: ['e4', 'c5', 'Nc3', 'Nc6', 'g3'] };
+  const switchLine = (uci) => (uci.join(' ') === 'e2e4 c7c5 b1c3' ? closed : null);
+
+  it('follows another book move instead of counting a mistake', () => {
+    const d = new LineDrill(najdorf, 'white', switchLine);
+    d.tryMove('e2', 'e4');
+    d.advance();
+    const r = d.tryMove('b1', 'c3');
+    expect(r.result).toBe('switched');
+    expect(r.line).toBe(closed);
+    expect(d.mistakes).toEqual([]);
+    expect(d.autoPlay().map((m) => m.san)).toEqual(['Nc6']);
+  });
+
+  it('still counts a non-book move as a mistake', () => {
+    const d = new LineDrill(najdorf, 'white', switchLine);
+    d.tryMove('e2', 'e4');
+    d.advance();
+    expect(d.tryMove('h2', 'h3').result).toBe('wrong');
+    expect(d.mistakes).toHaveLength(1);
+  });
+});
