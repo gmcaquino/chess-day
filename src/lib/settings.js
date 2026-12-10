@@ -26,6 +26,18 @@ export const SETTING_LABELS = {
   sounds: { label: 'Sounds', hint: 'A click for each move and a short tone for right and wrong answers.' },
 };
 
+/** Are all settings at their defaults? (pure, for tests) */
+export function isDefaultSettings(settings = {}) {
+  const s = { ...DEFAULT_SETTINGS, ...settings };
+  return Object.keys(DEFAULT_SETTINGS).every((k) => s[k] === DEFAULT_SETTINGS[k]);
+}
+
+/** Put every preference back to its default; the rest of the save is untouched. */
+export function restoreDefaults(save) {
+  save.settings = { ...DEFAULT_SETTINGS };
+  return save;
+}
+
 /** Chessground options from a settings object (pure, for tests). */
 export function groundOptions(settings = {}, reducedMotion = false) {
   const s = { ...DEFAULT_SETTINGS, ...settings };
