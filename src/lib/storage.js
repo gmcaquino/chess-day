@@ -17,12 +17,12 @@ export function defaultSave() {
     seedElo: null, // the official rating the player entered, if any
     seedSource: null, // 'lichess' | 'chesscom' | 'fide' | 'uscf' | 'other'
     ratings: Object.fromEntries(AREAS.map((a) => [a, { rating: DEFAULT_RATING, games: 0, history: [] }])),
-    openings: { studyList: [], progress: {} }, // progress: { [openingId]: { walkthroughs, drills, lastPracticed, bestStreak } }
+    openings: { studyList: [], progress: {}, learned: {} }, // progress: { [openingId]: { walkthroughs, drills, lastPracticed, bestStreak } }; learned: { [uci path key]: timestamp } (Learn mode)
     midgame: { reviews: [] }, // spaced-repetition queue: [{ id, due, interval, ease, reps }]
     checkmate: { patternsSeen: {}, reviews: [] }, // patternsSeen: { [theme]: { solved, failed } }; reviews: missed puzzles, as in midgame
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
     activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak
-    settings: { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate' }, // preferences
+    settings: { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate', learnBatch: 10 }, // preferences
   };
 }
 

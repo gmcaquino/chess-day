@@ -1,7 +1,7 @@
 // Player preferences for every board, saved with progress (so backups keep them).
 import { progress } from './progress.svelte.js';
 
-export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate' };
+export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate', learnBatch: 10 };
 
 /** Board colour choices: [light, dark] square colours, used for the Settings swatches. */
 export const BOARD_THEMES = {
