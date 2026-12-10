@@ -27,6 +27,27 @@ export function areaStats(entry) {
   };
 }
 
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Rating change from the saved results of the last 7 days, or null when there
+ * were none. Only the last 50 results per area are kept, so a very busy week
+ * counts from the oldest of those.
+ */
+export function weekChange(entry, now = Date.now()) {
+  const recent = (entry?.history ?? []).filter((h) => typeof h.t === 'number' && h.t > now - WEEK && h.t <= now);
+  if (!recent.length) return null;
+  return recent.reduce((sum, h) => sum + (h.d || 0), 0);
+}
+
+/** "+34 this week", "−12 this week" (a real minus sign) or "±0 this week". */
+export function weekChangeText(delta) {
+  if (delta === null || delta === undefined) return '';
+  const n = Math.round(delta);
+  const sign = n > 0 ? '+' : n < 0 ? '\u2212' : '\u00b1';
+  return `${sign}${Math.abs(n)} this week`;
+}
+
 /** Rounded y-axis range with a little headroom, on steps of `step`. */
 export function yRange(values, step = 25) {
   if (!values.length) return [0, step];
