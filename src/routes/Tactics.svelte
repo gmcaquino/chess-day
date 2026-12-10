@@ -1,5 +1,6 @@
 <script>
   import MateTrainer from '../lib/MateTrainer.svelte';
+  import PuzzleRun from '../lib/PuzzleRun.svelte';
   import PositionBoard from '../lib/PositionBoard.svelte';
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
@@ -10,7 +11,20 @@
   import { DIFFICULTIES, difficultyRating, midgamePosition } from '../lib/midgame.js';
   import { solutionText } from '../lib/puzzle.js';
 
-  let tab = $state('rated'); // 'rated' | 'themes'
+  let tab = $state('rated'); // 'rated' | 'themes' | 'runs'
+  let runActive = $state(false);
+  let runner = $state();
+
+  /** Switch tab, asking first when a Streak or Rush run is on. */
+  function go(t) {
+    if (t === tab) return;
+    if (runActive) {
+      if (!confirm('Leave this run? It ends now and your score so far is saved.')) return;
+      runner?.quit();
+    }
+    tab = t;
+    lesson = null;
+  }
   let lesson = $state(null); // theme open in the Themes tab
   let theme = $state('mixed'); // rated puzzles: 'mixed' or one theme
   let reviewing = $state(false);
@@ -59,11 +73,14 @@
 </div>
 
 <div class="tabs segmented" role="tablist">
-  <button role="tab" aria-selected={tab === 'rated'} onclick={() => { tab = 'rated'; lesson = null; }}>Rated puzzles</button>
-  <button role="tab" aria-selected={tab === 'themes'} onclick={() => { tab = 'themes'; lesson = null; }}>Themes</button>
+  <button role="tab" aria-selected={tab === 'rated'} onclick={() => go('rated')}>Rated</button>
+  <button role="tab" aria-selected={tab === 'themes'} onclick={() => go('themes')}>Themes</button>
+  <button role="tab" aria-selected={tab === 'runs'} onclick={() => go('runs')}>Streak &amp; Rush</button>
 </div>
 
-{#if tab === 'rated'}
+{#if tab === 'runs'}
+  <PuzzleRun bind:this={runner} bind:running={runActive} />
+{:else if tab === 'rated'}
   <div class="modes">
     {#if reviewing}
       <span class="mode-label">Review mode{due.length ? `: ${due.length} due` : ''}. Reviews do not change your rating.</span>
