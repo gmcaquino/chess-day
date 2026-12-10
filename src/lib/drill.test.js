@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineDrill, daysAgo, nextToPractise, recordStudy, studySummary } from './drill.js';
+import { LineDrill, daysAgo, listSummary, nextToPractise, recordStudy, studySummary } from './drill.js';
 import { moveNote, namesAlong, studySide } from './moveNotes.js';
 
 const italian = { san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], family: 'Italian Game' };
@@ -109,5 +109,25 @@ describe('nextToPractise', () => {
   it('then the known line studied longest ago', () => {
     const p = { a: rec(2, 1, 1), b: rec(3, 2, 5) };
     expect(nextToPractise(['a', 'b'], p, now)).toEqual({ id: 'b', reason: 'Last practised 5 days ago' });
+  });
+});
+
+describe('listSummary', () => {
+  const map = {
+    1: { walkthroughs: 2, drills: 3, perfectDrills: 1 },
+    2: { walkthroughs: 1, drills: 0 },
+    4: { drills: 2, perfectDrills: 2 },
+  };
+  it('counts known and new lines', () => {
+    expect(listSummary([1, 2, 3, 4, 5], map)).toBe('2 of 5 known · 2 new');
+  });
+  it('leaves out new when every line has been studied', () => {
+    expect(listSummary([1, 2], map)).toBe('1 of 2 known');
+  });
+  it('says All known when every line is known', () => {
+    expect(listSummary([1, 4], map)).toBe('All 2 known');
+  });
+  it('is empty for an empty list', () => {
+    expect(listSummary([], map)).toBe('');
   });
 });

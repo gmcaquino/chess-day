@@ -4,7 +4,7 @@
   import OpeningStudy from '../lib/OpeningStudy.svelte';
   import OpeningQuiz from '../lib/OpeningQuiz.svelte';
   import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
-  import { nextToPractise, studySummary } from '../lib/drill.js';
+  import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { quizLines } from '../lib/quiz.js';
 
   let data = $state(null);
@@ -110,6 +110,7 @@
   {/if}
 {:else if tab === 'mine'}
   {#if mine.length}
+    <p class="list-summary">{listSummary(mine.map((o) => o.id), progress.save.openings.progress)}</p>
     {#if nextLine}
       <section class="suggest" aria-labelledby="next-h">
         <div class="suggest-text">
@@ -158,6 +159,7 @@
 {/if}
 
 <style>
+  .list-summary { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 12px; }
   h1 { margin: 0; }
