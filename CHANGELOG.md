@@ -21,6 +21,7 @@
 - Quiz on: narrow the quiz to one opening from My list, or keep all of them.
 
 **Midgame**
+- Play your answer on the board (drag or tap a piece, then tap its square); a move that isn't one of the three marks all three with arrows.
 - Difficulty: Easier, Normal or Harder positions (about 200 points below or above your rating).
 - Show line: step through any candidate's engine line on the board, move by move.
 - Hint (H) rules out the weakest of the three moves; a pick after a hint earns at most half credit.
@@ -35,6 +36,7 @@
 - Mating patterns: Previous and Next move between patterns, and each lesson shows your record for it.
 
 **Everywhere**
+- Moving pieces by drag or tap-tap works on phones without scrolling the page.
 - Session score: right answers and current run for this sitting.
 - Analyse on Lichess and Copy position (FEN) under each puzzle.
 - Settings: board colours (slate, green, wood), coordinates, legal-move dots, animation, move sounds, and always promote to a queen.

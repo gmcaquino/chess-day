@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels, difficultyRating } from './midgame.js';
+import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels, difficultyRating, matchCandidate, movableDests } from './midgame.js';
 
 describe('midgamePosition', () => {
   it('applies the setup move and returns the best reply', () => {
@@ -61,5 +61,29 @@ describe('difficultyRating', () => {
     expect(difficultyRating(1500, 'nope')).toBe(1500);
     expect(difficultyRating(500, 'easier')).toBe(400);
     expect(difficultyRating(2900, 'harder')).toBe(3000);
+  });
+});
+
+describe('matchCandidate', () => {
+  const cands = [{ uci: 'e2e4', san: 'e4' }, { uci: 'g1f3', san: 'Nf3' }, { uci: 'a7a8q', san: 'a8=Q' }];
+  it('maps a move played on the board to its candidate', () => {
+    expect(matchCandidate(cands, 'g1', 'f3').san).toBe('Nf3');
+    expect(matchCandidate(cands, 'e2', 'e4').san).toBe('e4');
+  });
+  it('matches a promotion by its squares', () => {
+    expect(matchCandidate(cands, 'a7', 'a8').san).toBe('a8=Q');
+  });
+  it('is null for any other move', () => {
+    expect(matchCandidate(cands, 'd2', 'd4')).toBeNull();
+    expect(matchCandidate([], 'e2', 'e4')).toBeNull();
+  });
+});
+
+describe('movableDests', () => {
+  it('lists legal destinations for the side to move', () => {
+    const d = movableDests('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    expect(d.get('e2').sort()).toEqual(['e3', 'e4']);
+    expect(d.get('g1').sort()).toEqual(['f3', 'h3']);
+    expect(d.has('e7')).toBe(false);
   });
 });

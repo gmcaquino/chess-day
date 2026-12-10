@@ -253,7 +253,7 @@ input[type='search']:focus, input[type='text']:focus, select:focus { border-colo
 }
 
 /* Boards: no page zoom or scroll while dragging a piece. */
-cg-board { touch-action: none; }
+cg-board, .cg-wrap { touch-action: none; }
 
 /* Desktop: room for the board and a side panel next to each other (see TrainLayout.svelte). */
 @media (min-width: 900px) and (min-height: 560px) {

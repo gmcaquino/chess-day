@@ -74,3 +74,23 @@ export function difficultyRating(rating, level = 'normal') {
   const offset = DIFFICULTIES[level]?.offset ?? 0;
   return Math.max(400, Math.min(3000, rating + offset));
 }
+
+/**
+ * The candidate a move played on the board stands for, or null for any other
+ * move. Candidates carry UCI ('e2e4', 'e7e8q'); a promotion on the board
+ * matches the candidate with the same from/to squares, whatever its piece.
+ */
+export function matchCandidate(candidates = [], from, to) {
+  return candidates.find((c) => c.uci.slice(0, 2) === from && c.uci.slice(2, 4) === to) ?? null;
+}
+
+/** Legal destinations for the side to move, as chessground wants them (Map of from -> [to]). */
+export function movableDests(fen) {
+  const chess = new Chess(fen);
+  const dests = new Map();
+  for (const m of chess.moves({ verbose: true })) {
+    if (!dests.has(m.from)) dests.set(m.from, []);
+    dests.get(m.from).push(m.to);
+  }
+  return dests;
+}
