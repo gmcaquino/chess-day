@@ -15,14 +15,23 @@
   import { nextPuzzle } from './pool.js';
   import { addMiss, dueReviews, review, reviewPuzzle, INTERVALS } from './reviews.js';
   import { mateLength, patternsOf } from './data/patterns.js';
+  import { tacticsOf } from './data/tactics.js';
 
   /**
-   * Rated checkmate puzzles. `chooseSet(rating)` picks which puzzle set to draw from,
-   * so the same trainer serves the rated mix and pattern practice.
-   * With `reviewing`, it serves due puzzles from the review queue instead (unrated)
-   * and calls `onreviewsdone` when none are left.
+   * Rated puzzles for the Checkmate or Tactics card (`area`). `chooseSet(rating)`
+   * picks which puzzle set to draw from, so the same trainer serves the rated mix
+   * and pattern or theme practice. `pickRating(rating)` is the rating to pick
+   * puzzles near (difficulty choice). With `reviewing`, it serves due puzzles from
+   * the area's review queue instead (unrated) and calls `onreviewsdone` when none are left.
    */
-  let { chooseSet, reviewing = false, onreviewsdone = () => {} } = $props();
+  let { chooseSet, area = 'checkmate', pickRating = (r) => r, reviewing = false, onreviewsdone = () => {} } = $props();
+
+  // What differs between the two cards: the save keys, the task line and the theme notes.
+  const AREA = {
+    checkmate: { label: 'Checkmate', stats: 'patternsSeen', themesOf: patternsOf, solved: 'Checkmate.', none: 'No named pattern for this one.' },
+    tactics: { label: 'Tactics', stats: 'themesSeen', themesOf: tacticsOf, solved: 'Solved.', none: '' },
+  };
+  const cfg = $derived(AREA[area] ?? AREA.checkmate);
 
   let puzzle = $state(null);
   let puzzleBoard;
@@ -46,9 +55,9 @@
     if (replay) replay.ply = Math.max(0, Math.min(replay.steps.length - 1, to));
   }
 
-  const rating = $derived(progress.save.ratings.checkmate.rating);
+  const rating = $derived(progress.save.ratings[area].rating);
   const mateIn = $derived(puzzle ? mateLength(puzzle.themes) : null);
-  const patterns = $derived(puzzle ? patternsOf(puzzle.themes) : []);
+  const patterns = $derived(puzzle ? cfg.themesOf(puzzle.themes) : []);
 
   async function load() {
     change = null;
@@ -61,11 +70,11 @@
     try {
       let p;
       if (reviewing) {
-        const due = dueReviews(progress.save.checkmate.reviews);
+        const due = dueReviews(progress.save[area].reviews ?? []);
         if (!due.length) return onreviewsdone();
         p = reviewPuzzle(due[0]);
       } else {
-        p = await nextPuzzle(chooseSet(rating), rating, progress.save.solved);
+        p = await nextPuzzle(chooseSet(rating), pickRating(rating), progress.save.solved);
       }
       if (!p) throw new Error('No puzzles found');
       puzzle = p;
@@ -91,8 +100,8 @@
     if (reviewing) {
       let left;
       progress.update((s) => {
-        review(s.checkmate.reviews, puzzle.id, solved);
-        left = s.checkmate.reviews.find((r) => r.id === puzzle.id);
+        review(s[area].reviews, puzzle.id, solved);
+        left = s[area].reviews.find((r) => r.id === puzzle.id);
       });
       reviewNote = !solved
         ? 'Missed again. It comes back tomorrow.'
@@ -101,11 +110,11 @@
           : 'Correct. This puzzle is now retired from your reviews.';
       return;
     }
-    change = progress.record('checkmate', puzzle, solved ? 1 : 0);
+    change = progress.record(area, puzzle, solved ? 1 : 0);
     progress.update((s) => {
-      if (!solved) addMiss(s.checkmate.reviews, puzzle);
+      if (!solved) addMiss(s[area].reviews, puzzle);
       for (const p of patterns) {
-        const stat = (s.checkmate.patternsSeen[p.theme] ||= { solved: 0, failed: 0 });
+        const stat = (s[area][cfg.stats][p.theme] ||= { solved: 0, failed: 0 });
         stat[solved ? 'solved' : 'failed']++;
       }
     });
@@ -142,7 +151,7 @@
   <TrainLayout>
   {#snippet prompt()}
   <p class="task">
-    <strong>{puzzle.fen.split(' ')[1] === 'w' ? 'Black' : 'White'} to move</strong>: find mate in {mateIn}.
+    <strong>{puzzle.fen.split(' ')[1] === 'w' ? 'Black' : 'White'} to move</strong>: {area === 'tactics' ? (puzzle.moves.length > 2 ? 'find the winning line.' : 'find the best move.') : `find mate in ${mateIn}.`}
   </p>
   {/snippet}
   {#snippet stage()}
@@ -163,7 +172,7 @@
     {:else if reviewNote}
       <span class="review-note">{reviewNote}</span>
     {:else if change}
-      <RatingChange label="Checkmate" {...change} />
+      <RatingChange label={cfg.label} {...change} />
       {#if outcome === 'failed'}<span class="muted">Added to your reviews.</span>{/if}
     {:else if reviewing}
       <span class="muted">Review, not rated</span>
@@ -188,7 +197,7 @@
       {#if outcome === 'solved' && practice}
         <p class="result good" aria-live="polite">Solved on retry. <span class="detail">Next time it counts.</span></p>
       {:else if outcome === 'solved'}
-        <p class="result good" aria-live="polite">Checkmate. <span class="detail">Well found.</span></p>
+        <p class="result good" aria-live="polite">{cfg.solved} <span class="detail">Well found.</span></p>
       {:else}
         <p class="result bad" aria-live="polite">Not this time. <span class="detail">The solution is on the board.</span></p>
       {/if}
@@ -209,7 +218,7 @@
       {#each patterns as p (p.theme)}
         <p class="pattern"><strong>{p.name}.</strong> {p.idea}</p>
       {:else}
-        <p class="muted">No named pattern for this one.</p>
+        {#if cfg.none}<p class="muted">{cfg.none}</p>{/if}
       {/each}
       <PositionLinks fen={start?.fen ?? ''} color={start?.color} />
     </div>

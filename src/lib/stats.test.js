@@ -47,6 +47,7 @@ describe('trainingSummary', () => {
       openings: 'No openings in your list yet',
       midgame: 'Review queue empty',
       checkmate: '0 of 3 mating patterns practised',
+      tactics: '0 of 0 themes practised',
     });
   });
 
@@ -63,7 +64,14 @@ describe('trainingSummary', () => {
       openings: '3 openings in your list · 1 known',
       midgame: '2 positions to review · 1 due today',
       checkmate: '1 of 3 mating patterns practised · 1 puzzle to review · 1 due today',
+      tactics: '0 of 0 themes practised',
     });
+  });
+
+  it('counts tactic themes practised and tactic reviews', () => {
+    const save = { tactics: { themesSeen: { fork: { solved: 2, failed: 1 }, pin: { solved: 0, failed: 0 } }, reviews: [{ due: now - 1 }, { due: now + 1 }] } };
+    const s = trainingSummary(save, patterns, now, [{ theme: 'fork' }, { theme: 'pin' }, { theme: 'skewer' }]);
+    expect(s.tactics).toBe('1 of 3 themes practised · 2 puzzles to review · 1 due today');
   });
 
   it('uses the singular for one', () => {

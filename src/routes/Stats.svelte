@@ -3,6 +3,7 @@
   import { progress } from '../lib/progress.svelte.js';
   import { areaStats, trainingSummary, weekChange, weekChangeText } from '../lib/stats.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
+  import { TACTIC_THEMES } from '../lib/data/tactics.js';
   import RatingChart from '../lib/RatingChart.svelte';
   import ActivityBars from '../lib/ActivityBars.svelte';
   import { longestStreak, recentDays, recentSummary, streakText, trainingStreak } from '../lib/streak.js';
@@ -12,10 +13,11 @@
     { key: 'openings', title: 'Openings', unit: 'quiz question' },
     { key: 'midgame', title: 'Midgame', unit: 'position' },
     { key: 'checkmate', title: 'Checkmate', unit: 'puzzle' },
+    { key: 'tactics', title: 'Tactics', unit: 'puzzle' },
   ];
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]), week: weekChange(progress.save.ratings[a.key]) })));
-  const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS));
+  const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS, Date.now(), TACTIC_THEMES));
   const days = $derived(recentDays(progress.save));
   const streakLine = $derived(streakText(trainingStreak(progress.save).streak, longestStreak(progress.save)));
   const goal = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings }.dailyGoal);

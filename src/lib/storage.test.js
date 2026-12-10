@@ -72,3 +72,29 @@ describe('storage', () => {
     expect(store.raw.size).toBe(0);
   });
 });
+
+describe('tactics area', () => {
+  it('is part of a fresh save', () => {
+    const s = defaultSave();
+    expect(s.ratings.tactics).toEqual({ rating: 1200, games: 0, history: [] });
+    expect(s.tactics).toEqual({ themesSeen: {}, reviews: [] });
+  });
+
+  it('is seeded from the onboarding rating for players who started before it existed', () => {
+    const old = defaultSave();
+    delete old.ratings.tactics;
+    delete old.tactics;
+    Object.assign(old, { onboarded: true, seedElo: 1500, seedSource: 'lichess' });
+    old.ratings.checkmate = { rating: 1610, games: 40, history: [] };
+    const s = migrate(old);
+    expect(s.ratings.tactics.rating).toBe(1500);
+    expect(s.ratings.checkmate.rating).toBe(1610);
+    expect(s.tactics.reviews).toEqual([]);
+  });
+
+  it('leaves an existing tactics rating alone', () => {
+    const save = { ...defaultSave(), onboarded: true, seedElo: 1500, seedSource: 'lichess' };
+    save.ratings.tactics = { rating: 1333, games: 5, history: [] };
+    expect(migrate(save).ratings.tactics.rating).toBe(1333);
+  });
+});

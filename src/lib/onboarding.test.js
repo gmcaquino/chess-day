@@ -8,7 +8,7 @@ describe('onboarding', () => {
     expect(s.onboarded).toBe(true);
     expect(s.seedElo).toBe(1500);
     expect(s.seedSource).toBe('fide');
-    expect(Object.values(s.ratings).map((r) => r.rating)).toEqual([1750, 1750, 1750]);
+    expect(Object.values(s.ratings).map((r) => r.rating)).toEqual([1750, 1750, 1750, 1750]);
   });
 
   it('uses the default when skipped', () => {
