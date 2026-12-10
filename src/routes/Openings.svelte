@@ -4,6 +4,8 @@
   import OpeningStudy from '../lib/OpeningStudy.svelte';
   import OpeningQuiz from '../lib/OpeningQuiz.svelte';
   import OpeningLearn from '../lib/OpeningLearn.svelte';
+  import OpeningReview from '../lib/OpeningReview.svelte';
+  import { dueMoves, reviewLine } from '../lib/moveReviews.js';
   import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { quizLines } from '../lib/quiz.js';
@@ -15,12 +17,15 @@
   let family = $state(null);
   let studying = $state(null);
   let learning = $state(null); // opening open in Learn mode
+  let reviewing = $state(false); // reviewing due opening moves
   let studyFrom = $state('mine'); // tab the study or learn screen was opened from, for Back
   let quizFocus = $state(''); // opening the quiz is narrowed to; '' = all of My list
 
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
 
   const study = $derived(progress.save.openings.studyList);
+  const movesDue = $derived(dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}).length);
+  const dueLine = $derived(reviewLine(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}));
   const byId = $derived(data ? new Map(data.openings.map((o) => [o.id, o])) : new Map());
   const mine = $derived(study.map((id) => byId.get(id)).filter(Boolean));
   const next = $derived(nextToPractise(mine.map((o) => o.id), progress.save.openings.progress));
@@ -79,7 +84,13 @@
   <span class="rating">Rating {progress.save.ratings.openings.rating}</span>
 </div>
 
-{#if !studying && !learning}
+{#if !studying && !learning && !reviewing}
+{#if dueLine}
+  <div class="due" class:waiting={movesDue > 0}>
+    <span>{dueLine}</span>
+    {#if movesDue}<button class="primary" onclick={() => (reviewing = true)}>Review</button>{/if}
+  </div>
+{/if}
 <div class="tabs segmented" role="tablist">
   <button role="tab" aria-selected={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; learning = null; }}>My list ({study.length})</button>
   <button role="tab" aria-selected={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; learning = null; }}>Browse</button>
@@ -91,6 +102,8 @@
   <p class="error">{error}</p>
 {:else if !data}
   <p class="muted">Loading openings...</p>
+{:else if reviewing}
+  <OpeningReview onclose={() => (reviewing = false)} />
 {:else if learning}
   {#key learning.id}
     <OpeningLearn line={learning} openings={data.openings} onclose={() => (learning = null)} backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'} />
@@ -171,6 +184,8 @@
 {/if}
 
 <style>
+  .due { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: var(--content); margin: 0 auto 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); font-size: var(--fs-sm); }
+  .due.waiting { color: var(--text); font-weight: 600; border-color: var(--accent); }
   .list-summary { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .head, .tabs, .lines, .families, .search, .back, h2, p, .error { max-width: var(--content); margin-left: auto; margin-right: auto; }
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 12px; }

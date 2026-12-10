@@ -17,7 +17,7 @@ export function defaultSave() {
     seedElo: null, // the official rating the player entered, if any
     seedSource: null, // 'lichess' | 'chesscom' | 'fide' | 'uscf' | 'other'
     ratings: Object.fromEntries(AREAS.map((a) => [a, { rating: DEFAULT_RATING, games: 0, history: [] }])),
-    openings: { studyList: [], progress: {}, learned: {} }, // progress: { [openingId]: { walkthroughs, drills, lastPracticed, bestStreak } }; learned: { [uci path key]: timestamp } (Learn mode)
+    openings: { studyList: [], progress: {}, learned: {}, reviews: {} }, // progress: { [openingId]: { walkthroughs, drills, lastPracticed, bestStreak } }; learned: { [uci path key]: timestamp } (Learn mode); reviews: { [key]: { step, due } }
     midgame: { reviews: [] }, // spaced-repetition queue: [{ id, due, interval, ease, reps }]
     checkmate: { patternsSeen: {}, reviews: [] }, // patternsSeen: { [theme]: { solved, failed } }; reviews: missed puzzles, as in midgame
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats

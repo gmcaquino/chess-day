@@ -3,6 +3,7 @@
   import { progress } from '../lib/progress.svelte.js';
   import { SEED_SOURCES } from '../lib/rating.js';
   import { dueReviews } from '../lib/reviews.js';
+  import { dueMoves } from '../lib/moveReviews.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
   import { goalProgress, trainingStreak } from '../lib/streak.js';
   import { DEFAULT_SETTINGS } from '../lib/settings.js';
@@ -13,6 +14,7 @@
   const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
   const mateReviewsDue = $derived(dueReviews(save.checkmate.reviews ?? []).length);
   const listSize = $derived(save.openings.studyList.length);
+  const movesDue = $derived(dueMoves(save.openings.learned ?? {}, save.openings.reviews ?? {}).length);
   const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
   const day = $derived(trainingStreak(save));
   const goal = $derived(goalProgress(day.today, (save.settings ?? DEFAULT_SETTINGS).dailyGoal ?? DEFAULT_SETTINGS.dailyGoal));
@@ -25,8 +27,8 @@
       route: 'openings',
       title: 'Openings',
       piece: 'knight',
-      next: listSize ? `${plural(listSize, 'opening')} in your list` : 'Pick the openings you want to learn',
-      waiting: false,
+      next: movesDue ? `${plural(movesDue, 'move')} due for review` : listSize ? `${plural(listSize, 'opening')} in your list` : 'Pick the openings you want to learn',
+      waiting: movesDue > 0,
     },
     {
       route: 'midgame',
