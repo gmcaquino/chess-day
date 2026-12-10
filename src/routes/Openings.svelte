@@ -17,6 +17,8 @@
   let family = $state(null);
   let studying = $state(null);
   let learning = $state(null); // opening open in Learn mode
+  let learnFrom = $state(null); // { line, moves } to return to Learn after drilling a line picked there
+  let studyMode = $state('walk'); // how the study screen opens: 'walk' | 'drill'
   let reviewing = $state(false); // reviewing due opening moves
   let studyFrom = $state('mine'); // tab the study or learn screen was opened from, for Back
   let quizFocus = $state(''); // opening the quiz is narrowed to; '' = all of My list
@@ -38,11 +40,13 @@
 
   function play(o, from) {
     studyFrom = from;
+    learnFrom = null;
     studying = o;
   }
 
   function learn(o, from) {
     studyFrom = from;
+    learnFrom = null;
     learning = o;
   }
 
@@ -106,16 +110,24 @@
   <OpeningReview onclose={() => (reviewing = false)} />
 {:else if learning}
   {#key learning.id}
-    <OpeningLearn line={learning} openings={data.openings} onclose={() => (learning = null)} backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'} />
+    <OpeningLearn
+      line={learning}
+      openings={data.openings}
+      startMoves={learnFrom?.line === learning ? learnFrom.moves : null}
+      onclose={() => { learning = null; learnFrom = null; }}
+      backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
+      onstudy={(l, mode) => { learnFrom = { line: learning, moves: [...l.uci] }; studyMode = mode; studying = l; learning = null; }}
+    />
   {/key}
 {:else if studying}
   <OpeningStudy
     line={studying}
     openings={data.openings}
-    onclose={() => (studying = null)}
-    backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
+    onclose={() => { studying = null; studyMode = 'walk'; if (learnFrom) learning = learnFrom.line; }}
+    backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My list'}
+    startMode={studyMode}
     inList={study.includes(studying.id)}
-    onadd={() => toggle(studying.id)}
+    onadd={typeof studying.id === 'number' ? () => toggle(studying.id) : null}
   />
 {:else if tab === 'quiz'}
   {#if mine.length}

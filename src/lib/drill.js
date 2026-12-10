@@ -3,9 +3,14 @@
 import { Chess } from 'chess.js';
 
 export class LineDrill {
-  /** line: { san: string[] }, color: 'white' | 'black' */
-  constructor(line, color) {
+  /**
+   * line: { san: string[] }, color: 'white' | 'black'
+   * switchLine(uciMoves): optional; for a move off the line, returns the book
+   * line it leads into (with `san`), or null when the move is not a book move.
+   */
+  constructor(line, color, switchLine = null) {
     this.line = line;
+    this.switchLine = switchLine;
     this.color = color;
     this.chess = new Chess();
     this.ply = 0;
@@ -36,7 +41,8 @@ export class LineDrill {
   }
 
   /**
-   * The player tries a move. Returns { result: 'correct' | 'wrong' | 'illegal', expected }.
+   * The player tries a move. Returns { result: 'correct' | 'switched' | 'wrong' | 'illegal', expected }.
+   * 'switched': another book move, so the drill now follows that line (returned as `line`).
    * On a wrong move the mistake is recorded and the board is left unchanged so
    * the UI can show the right move and then call playExpected().
    */
@@ -52,6 +58,16 @@ export class LineDrill {
       this.ply++;
       this.lastMove = [m.from, m.to];
       return { result: 'correct', expected };
+    }
+    if (this.switchLine) {
+      const uci = this.chess.history({ verbose: true }).map((x) => x.from + x.to + (x.promotion ?? ''));
+      const next = this.switchLine(uci);
+      if (next && next.san.length > this.ply && next.san[this.ply] === m.san) {
+        this.line = next;
+        this.ply++;
+        this.lastMove = [m.from, m.to];
+        return { result: 'switched', expected, line: next };
+      }
     }
     this.chess.undo();
     this.mistakes.push({ ply: this.ply, expected, played: m.san });
