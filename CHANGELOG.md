@@ -10,6 +10,9 @@
 - A Continue badge on the home screen marks the area you trained last.
 - Back up your progress to a file and restore it on another browser or device.
 
+**Endgames**
+- Endgames: 18 essential endgames in four groups (basic mates, king and pawn, rook endgames, minor pieces), each with a short explanation and a goal: win it or hold the draw against Stockfish at full strength. Hint shows the engine's move as an arrow; Restart any time. Mastered endgames show on the list and on Your progress, and are kept in Back up.
+
 **Play it out**
 - After any Midgame, Checkmate or Tactics answer, Play it out keeps the position going against Stockfish at 1000, 1400, 1800, 2200 or Max (remembered), with a move list, Take back, Resign and Stop. The result says whether you converted the advantage; Copy PGN and Analyse on Lichess at the end. Unrated, counts toward your daily goal.
 
