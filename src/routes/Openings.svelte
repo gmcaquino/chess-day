@@ -3,6 +3,7 @@
   import { progress } from '../lib/progress.svelte.js';
   import OpeningStudy from '../lib/OpeningStudy.svelte';
   import OpeningQuiz from '../lib/OpeningQuiz.svelte';
+  import OpeningLearn from '../lib/OpeningLearn.svelte';
   import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { quizLines } from '../lib/quiz.js';
@@ -13,7 +14,8 @@
   let query = $state('');
   let family = $state(null);
   let studying = $state(null);
-  let studyFrom = $state('mine'); // tab the study screen was opened from, for Back
+  let learning = $state(null); // opening open in Learn mode
+  let studyFrom = $state('mine'); // tab the study or learn screen was opened from, for Back
   let quizFocus = $state(''); // opening the quiz is narrowed to; '' = all of My list
 
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
@@ -34,6 +36,11 @@
     studying = o;
   }
 
+  function learn(o, from) {
+    studyFrom = from;
+    learning = o;
+  }
+
   function toggle(id) {
     progress.update((s) => {
       s.openings.studyList = toggleStudy(s.openings.studyList, id);
@@ -52,8 +59,9 @@
       {/if}
     </div>
     <div class="actions">
-      {#if practise}<button class="primary" onclick={() => play(o, 'mine')}>Practise</button>{/if}
-      {#if !practise}<button class="primary" onclick={() => play(o, 'browse')} aria-label="Play {o.name}">Play</button>{/if}
+      <button class="primary" onclick={() => learn(o, practise ? 'mine' : 'browse')} aria-label="Learn {o.name}">Learn</button>
+      {#if practise}<button onclick={() => play(o, 'mine')}>Practise</button>{/if}
+      {#if !practise}<button onclick={() => play(o, 'browse')} aria-label="Play {o.name}">Play</button>{/if}
       {#if practise}
         <button class="remove" onclick={() => toggle(o.id)} aria-label="Remove {o.name} from my list">Remove</button>
       {:else}
@@ -71,11 +79,11 @@
   <span class="rating">Rating {progress.save.ratings.openings.rating}</span>
 </div>
 
-{#if !studying}
+{#if !studying && !learning}
 <div class="tabs segmented" role="tablist">
-  <button role="tab" aria-selected={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; }}>My list ({study.length})</button>
-  <button role="tab" aria-selected={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; }}>Browse</button>
-  <button role="tab" aria-selected={tab === 'quiz'} onclick={() => { tab = 'quiz'; studying = null; }}>Quiz</button>
+  <button role="tab" aria-selected={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; learning = null; }}>My list ({study.length})</button>
+  <button role="tab" aria-selected={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; learning = null; }}>Browse</button>
+  <button role="tab" aria-selected={tab === 'quiz'} onclick={() => { tab = 'quiz'; studying = null; learning = null; }}>Quiz</button>
 </div>
 {/if}
 
@@ -83,6 +91,10 @@
   <p class="error">{error}</p>
 {:else if !data}
   <p class="muted">Loading openings...</p>
+{:else if learning}
+  {#key learning.id}
+    <OpeningLearn line={learning} openings={data.openings} onclose={() => (learning = null)} backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'} />
+  {/key}
 {:else if studying}
   <OpeningStudy
     line={studying}

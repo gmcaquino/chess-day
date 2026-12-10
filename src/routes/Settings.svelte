@@ -2,6 +2,7 @@
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
   import { SHORTCUT_HELP } from '../lib/shortcuts.js';
+  import { LEARN_BATCH_CHOICES } from '../lib/learn.js';
   import { BOARD_THEMES, DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS, boardTheme, isDefaultSettings, restoreDefaults } from '../lib/settings.js';
 
   const settings = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings });
@@ -21,6 +22,12 @@
   function setGoal(n) {
     progress.update((s) => {
       s.settings = { ...DEFAULT_SETTINGS, ...s.settings, dailyGoal: n };
+    });
+  }
+
+  function setBatch(n) {
+    progress.update((s) => {
+      s.settings = { ...DEFAULT_SETTINGS, ...s.settings, learnBatch: n };
     });
   }
 
@@ -77,6 +84,19 @@
       <div class="segmented goal-choices" role="tablist" aria-labelledby="goal-label">
         {#each GOAL_CHOICES as n (n)}
           <button role="tab" aria-selected={settings.dailyGoal === n} onclick={() => setGoal(n)}>{n || 'Off'}</button>
+        {/each}
+      </div>
+    </div>
+  </li>
+  <li>
+    <div class="row goal-row">
+      <span class="text">
+        <span class="label" id="batch-label">Learn session length</span>
+        <span class="hint">New opening moves per Learn session before a short summary.</span>
+      </span>
+      <div class="segmented goal-choices" role="radiogroup" aria-labelledby="batch-label">
+        {#each LEARN_BATCH_CHOICES as n (n)}
+          <button role="radio" aria-checked={settings.learnBatch === n} onclick={() => setBatch(n)}>{n}</button>
         {/each}
       </div>
     </div>
