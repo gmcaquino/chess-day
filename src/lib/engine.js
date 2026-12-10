@@ -136,18 +136,20 @@ export class Engine {
   /**
    * Analyse a position. Calls are queued, so concurrent callers never mix output.
    * Options: depth (default 14), movetime (ms, overrides depth), multiPv (default 1),
-   * searchMoves (UCI moves to restrict the search to; multiPv defaults to their count).
+   * searchMoves (UCI moves to restrict the search to; multiPv defaults to their count),
+   * skill (Stockfish Skill Level 0-20, default 20 = full strength).
    * Returns { bestMove, lines: [{ multipv, depth, score: {cp}|{mate}, pv }] }.
    * Scores are from the side to move's point of view.
    * Rejects with EngineError if the engine fails or the search runs past analyseTimeout.
    */
-  analyse(fen, { depth = 14, movetime, multiPv, searchMoves } = {}) {
+  analyse(fen, { depth = 14, movetime, multiPv, searchMoves, skill = 20 } = {}) {
     const run = async () => {
       await this.ready;
       const pvs = multiPv ?? (searchMoves?.length || 1);
       const search = async () => {
         this.send('ucinewgame');
         this.send(`setoption name MultiPV value ${pvs}`);
+        this.send(`setoption name Skill Level value ${skill}`);
         await this.isReady();
         this.send(`position fen ${fen}`);
         const done = this.waitFor((l) => l.startsWith('bestmove'));
