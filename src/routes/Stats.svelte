@@ -8,6 +8,8 @@
   import ActivityBars from '../lib/ActivityBars.svelte';
   import { longestStreak, recentDays, recentSummary, streakText, trainingStreak } from '../lib/streak.js';
   import { DEFAULT_SETTINGS } from '../lib/settings.js';
+  import { ENDGAMES } from '../lib/data/endgames.js';
+  import { endgameSummary } from '../lib/endgame.js';
 
   const AREAS = [
     { key: 'openings', title: 'Openings', unit: 'quiz question' },
@@ -20,6 +22,7 @@
   const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS, Date.now(), TACTIC_THEMES));
   const days = $derived(recentDays(progress.save));
   const streakLine = $derived(streakText(trainingStreak(progress.save).streak, longestStreak(progress.save)));
+  const endgames = $derived(endgameSummary(progress.save, ENDGAMES));
   const goal = $derived({ ...DEFAULT_SETTINGS, ...progress.save.settings }.dailyGoal);
 </script>
 
@@ -33,6 +36,14 @@
     <p class="summary">{recentSummary(days)}{goal ? ` · goal ${goal} a day` : ''}</p>
     {#if streakLine}<p class="summary streak">{streakLine}</p>{/if}
     <ActivityBars {days} {goal} />
+  </section>
+
+  <section class="area" aria-labelledby="h-endgames">
+    <div class="head">
+      <h2 id="h-endgames">Endgames</h2>
+      <span class="rating">{endgames.mastered}<span class="of">/{endgames.total}</span></span>
+    </div>
+    <p class="summary">{endgames.mastered} mastered{endgames.tried > endgames.mastered ? `, ${endgames.tried - endgames.mastered} tried` : ''}. <a href={href('endgames')}>Practise endgames</a></p>
   </section>
 
   {#each stats as { key, title, unit, s, week } (key)}
@@ -83,6 +94,7 @@
   .week.up { color: var(--good); }
   .week.down { color: var(--bad); }
   .rating { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .of { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
   .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
   .nums div { display: grid; gap: 2px; }
   dt { color: var(--muted); font-size: 0.75rem; }
