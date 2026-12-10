@@ -10,6 +10,9 @@
 - A Continue badge on the home screen marks the area you trained last.
 - Back up your progress to a file and restore it on another browser or device.
 
+**My games**
+- My games: enter a Lichess or Chess.com username (or paste PGN) to bring in your last 20 to 50 public games. Stockfish checks them in your browser, with progress and a Stop button, and every move that lost 2 pawns or more becomes a "find a better move" puzzle with the game, opponent, date and link. Misses come back for review. Stored on this device only, not in Back up.
+
 **Openings**
 - Review: every move you learn comes back for review at growing intervals (4 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month, 3 months); a miss starts it over. Home and Openings show how many moves are due, and reviews count toward your daily goal and streak.
 - Learn: play an opening on the board move by move (new moves are shown with an arrow first), with book replies played for you, and carry on into the next variation from where it splits. Sessions stop for a summary after 5, 10 or 20 new moves (Settings).

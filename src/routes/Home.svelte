@@ -142,6 +142,10 @@
   {/each}
 </ul>
 
+<a class="stats-link" href={href('games')}>
+  <span>My games <span class="hint">retry your own mistakes</span></span>
+  <span class="chev" aria-hidden="true">›</span>
+</a>
 <a class="stats-link" href={href('stats')}>
   <span>Your progress</span>
   <span class="chev" aria-hidden="true">›</span>
@@ -233,6 +237,7 @@
     transition: background-color 120ms ease;
   }
   .stats-link:hover { background: var(--accent-soft); }
+  .stats-link .hint { margin-left: 6px; color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
   .chev { color: var(--muted); font-size: 1.25rem; line-height: 1; }
   footer {
     display: flex;
