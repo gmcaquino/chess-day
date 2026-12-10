@@ -23,6 +23,7 @@ export function defaultSave() {
     midgame: { reviews: [] }, // spaced-repetition queue: [{ id, due, interval, ease, reps }]
     checkmate: { patternsSeen: {}, reviews: [] }, // patternsSeen: { [theme]: { solved, failed } }; reviews: missed puzzles, as in midgame
     tactics: { themesSeen: {}, reviews: [] }, // as checkmate, keyed by tactic theme; difficulty: 'easier' | 'normal' | 'harder' once chosen
+    rush: { runs: {}, best: {} }, // Puzzle Streak / Rush: runs: { [mode]: [{ score, t }] } (last 200), best: { [mode]: all-time best }
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
     activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak
     settings: { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate', learnBatch: 10 }, // preferences

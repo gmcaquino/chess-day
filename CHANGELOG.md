@@ -39,6 +39,7 @@
 
 **Tactics**
 - New Tactics area: rated puzzles from the Lichess database where you play the whole winning line, with its own rating (seeded from your onboarding rating). Train one of 18 themes (fork, pin, skewer, discovered attack, deflection, zwischenzug and more) or Mixed, at Easier, Normal or Harder. Each theme has a short lesson with an example position; missed puzzles come back for review, as in Checkmate.
+- Puzzle Streak (no clock, one wrong move ends it, one skip) and 3-minute Puzzle Rush (three strikes) in Tactics: unrated runs of rising puzzles with personal bests for today, this week and all time, and your missed puzzles to replay.
 
 **Everywhere**
 - Moving pieces by drag or tap-tap works on phones without scrolling the page.
