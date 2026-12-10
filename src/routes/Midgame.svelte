@@ -10,7 +10,7 @@
   import { nextPuzzle } from '../lib/pool.js';
   import { getEngine, EngineError } from '../lib/engine.js';
   import { generateCandidates } from '../lib/candidates.js';
-  import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels, DIFFICULTIES, difficultyRating } from '../lib/midgame.js';
+  import { brushFor, hintToRuleOut, hintedCredit, midgamePosition, tacticLabels, DIFFICULTIES, difficultyRating, matchCandidate, movableDests } from '../lib/midgame.js';
   import { explainCandidate, linePositions, numberLine } from '../lib/explain.js';
   import { playResult } from '../lib/sound.js';
   import { shortcutKey, isNext } from '../lib/shortcuts.js';
@@ -31,6 +31,8 @@
   let errorKind = $state('load'); // 'load' | 'engine'
   let ruledOut = $state(null); // candidate crossed out by a hint
   let replay = $state(null); // { c, steps, ply } while stepping through a candidate's line
+  let boardNote = $state(''); // after a move on the board that isn't one of the three
+  let showAll = $state(false); // show all three candidates as arrows (after an off-list move)
 
   const shown = $derived(replay ? replay.steps[replay.ply] : null);
 
@@ -59,7 +61,8 @@
     if (replay) return replay.ply === 0 ? [arrow(replay.c, brushFor(replay.c))] : [];
     if (status === 'answered') return candidates.map((c) => arrow(c, brushFor(c)));
     const c = hovered ?? picked;
-    return c ? [arrow(c, 'blue')] : [];
+    if (c) return [arrow(c, 'blue')];
+    return showAll ? candidates.filter((x) => x !== ruledOut).map((x) => arrow(x, 'blue')) : [];
   });
 
   async function load() {
@@ -71,6 +74,8 @@
     reviewNote = '';
     replay = null;
     ruledOut = null;
+    boardNote = '';
+    showAll = false;
     candidates = [];
     if (mode === 'review' && !due.length) mode = 'rated';
     try {
@@ -116,6 +121,20 @@
     if (!c.best) progress.update((s) => {
       addMiss(s.midgame.reviews, puzzle);
     });
+  }
+
+  // Your side can move on the board while choosing; the move is matched to a candidate.
+  const movable = $derived(status === 'choose' && !replay && position ? { color: position.color, dests: movableDests(position.fen) } : null);
+
+  function playedOnBoard(from, to) {
+    const c = matchCandidate(candidates, from, to);
+    if (c && c !== ruledOut) {
+      boardNote = '';
+      choose(c);
+    } else {
+      boardNote = c ? 'That move was ruled out by the hint. Pick one of the other two.' : 'Pick one of the three marked moves.';
+      showAll = true;
+    }
   }
 
   function startReviews() {
@@ -191,10 +210,10 @@
 {:else}
   <TrainLayout>
   {#snippet prompt()}
-  <p class="task"><strong>{position.color === 'white' ? 'White' : 'Black'} to move.</strong> Which of these three is best?</p>
+  <p class="task"><strong>{position.color === 'white' ? 'White' : 'Black'} to move.</strong> Which of these three is best? Play it on the board or pick it below.</p>
   {/snippet}
   {#snippet stage()}
-  <PositionBoard fen={shown?.fen ?? position.fen} orientation={position.color} lastMove={shown ? shown.lastMove ?? position.lastMove : position.lastMove} {shapes} />
+  <PositionBoard fen={shown?.fen ?? position.fen} orientation={position.color} lastMove={shown ? shown.lastMove ?? position.lastMove : position.lastMove} {shapes} {movable} onmove={playedOnBoard} />
   {/snippet}
   {#snippet panel()}
 
@@ -204,6 +223,7 @@
     </div>
     <p class="muted center small">Preparing candidate moves...</p>
   {:else}
+    {#if boardNote && status === 'choose'}<p class="board-note" role="status">{boardNote}</p>{/if}
     <div class="choices">
       {#each candidates as c, i (c.uci)}
         <button
@@ -343,4 +363,5 @@
   .show-line { margin-top: 6px; min-height: 30px; padding: 0 10px; font-size: var(--fs-sm); }
   .choice.ruled-out { opacity: 0.45; text-decoration: line-through; cursor: not-allowed; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .board-note { max-width: var(--content); margin: 12px auto 0; color: var(--warn); font-weight: 600; font-size: var(--fs-sm); }
 </style>
