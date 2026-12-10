@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { areaStats, lastTrainedArea, trainingSummary, yRange } from './stats.js';
+import { areaStats, lastTrainedArea, trainingSummary, weekChange, weekChangeText, yRange } from './stats.js';
 
 describe('areaStats', () => {
   it('handles an area with no results', () => {
@@ -87,5 +87,30 @@ describe('lastTrainedArea', () => {
       checkmate: { history: [{ t: 7 }] },
     };
     expect(lastTrainedArea(ratings)).toBe('midgame');
+  });
+});
+
+describe('weekChange', () => {
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.UTC(2026, 11, 10);
+  it('adds up rating changes from the last 7 days only', () => {
+    const entry = { rating: 1530, history: [
+      { t: now - 10 * day, r: 1500, d: 20 },
+      { t: now - 6 * day, r: 1520, d: 20 },
+      { t: now - 2 * day, r: 1508, d: -12 },
+      { t: now - 1000, r: 1530, d: 22 },
+    ] };
+    expect(weekChange(entry, now)).toBe(30);
+  });
+  it('is null with no recent results', () => {
+    expect(weekChange({ rating: 1200, history: [] }, now)).toBeNull();
+    expect(weekChange({ rating: 1200 }, now)).toBeNull();
+    expect(weekChange({ rating: 1200, history: [{ t: now - 8 * day, r: 1210, d: 10 }] }, now)).toBeNull();
+  });
+  it('formats gains, losses and no change', () => {
+    expect(weekChangeText(34)).toBe('+34 this week');
+    expect(weekChangeText(-12)).toBe('\u221212 this week');
+    expect(weekChangeText(0)).toBe('\u00b10 this week');
+    expect(weekChangeText(null)).toBe('');
   });
 });

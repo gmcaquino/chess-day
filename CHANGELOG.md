@@ -6,6 +6,7 @@
 - Progress screen: a rating history chart and a training summary for each area, with your best rating, and a "Last 14 days" activity chart with your daily goal line.
 - Daily streak and a daily goal you can set, shown on the home screen.
 - Your progress shows your current streak and your longest streak ever.
+- Your progress shows how much each area's rating has moved in the last 7 days.
 - A Continue badge on the home screen marks the area you trained last.
 - Back up your progress to a file and restore it on another browser or device.
 

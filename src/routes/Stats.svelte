@@ -1,7 +1,7 @@
 <script>
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
-  import { areaStats, trainingSummary } from '../lib/stats.js';
+  import { areaStats, trainingSummary, weekChange, weekChangeText } from '../lib/stats.js';
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
   import RatingChart from '../lib/RatingChart.svelte';
   import ActivityBars from '../lib/ActivityBars.svelte';
@@ -14,7 +14,7 @@
     { key: 'checkmate', title: 'Checkmate', unit: 'puzzle' },
   ];
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]) })));
+  const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]), week: weekChange(progress.save.ratings[a.key]) })));
   const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS));
   const days = $derived(recentDays(progress.save));
   const streakLine = $derived(streakText(trainingStreak(progress.save).streak, longestStreak(progress.save)));
@@ -33,11 +33,14 @@
     <ActivityBars {days} {goal} />
   </section>
 
-  {#each stats as { key, title, unit, s } (key)}
+  {#each stats as { key, title, unit, s, week } (key)}
     <section class="area" aria-labelledby="h-{key}">
       <div class="head">
         <h2 id="h-{key}">{title}</h2>
-        <span class="rating">{s.rating}</span>
+        <span class="rating-wrap">
+          {#if week !== null}<span class="week" class:up={week > 0} class:down={week < 0}>{weekChangeText(week)}</span>{/if}
+          <span class="rating">{s.rating}</span>
+        </span>
       </div>
       <p class="summary">{summary[key]}</p>
       {#if s.points.length > 1}
@@ -73,6 +76,10 @@
   .head { display: flex; justify-content: space-between; align-items: baseline; }
   h2 { margin: 0; }
   .summary { margin: -6px 0 0; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .rating-wrap { display: flex; align-items: baseline; gap: 10px; }
+  .week { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .week.up { color: var(--good); }
+  .week.down { color: var(--bad); }
   .rating { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
   .nums div { display: grid; gap: 2px; }
