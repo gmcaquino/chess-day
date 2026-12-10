@@ -10,6 +10,9 @@
 - A Continue badge on the home screen marks the area you trained last.
 - Back up your progress to a file and restore it on another browser or device.
 
+**Play it out**
+- After any Midgame, Checkmate or Tactics answer, Play it out keeps the position going against Stockfish at 1000, 1400, 1800, 2200 or Max (remembered), with a move list, Take back, Resign and Stop. The result says whether you converted the advantage; Copy PGN and Analyse on Lichess at the end. Unrated, counts toward your daily goal.
+
 **My games**
 - My games: enter a Lichess or Chess.com username (or paste PGN) to bring in your last 20 to 50 public games. Stockfish checks them in your browser, with progress and a Stop button, and every move that lost 2 pawns or more becomes a "find a better move" puzzle with the game, opponent, date and link. Misses come back for review. Stored on this device only, not in Back up.
 
