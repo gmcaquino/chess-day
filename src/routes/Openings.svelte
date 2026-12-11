@@ -87,6 +87,9 @@
   <h1>Openings</h1>
   <span class="rating">Rating {progress.save.ratings.openings.rating}</span>
 </div>
+{#if !studying && !learning && !reviewing}
+  <a class="rep-link" href={href('repertoire')}>My repertoire: build your own White and Black lines ›</a>
+{/if}
 
 {#if !studying && !learning && !reviewing}
 {#if dueLine}
@@ -196,6 +199,7 @@
 {/if}
 
 <style>
+  .rep-link { display: inline-block; margin: -4px 0 10px; font-size: var(--fs-sm); font-weight: 600; }
   .due { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: var(--content); margin: 0 auto 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); font-size: var(--fs-sm); }
   .due.waiting { color: var(--text); font-weight: 600; border-color: var(--accent); }
   .list-summary { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }

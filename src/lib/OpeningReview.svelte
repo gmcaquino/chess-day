@@ -11,12 +11,12 @@
 
   /**
    * Review the opening moves that are due, one position after another.
-   * Props: onclose
+   * Props: onclose, only (optional Set of move keys, e.g. one repertoire's moves)
    */
-  let { onclose = () => {} } = $props();
+  let { onclose = () => {}, only = null } = $props();
 
   // The due list is fixed when the session starts, so a miss isn't asked again at once.
-  const queue = untrack(() => dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}));
+  const queue = untrack(() => dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}).filter((k) => !only || only.has(k)));
   let index = $state(0);
   let right = $state(0);
   let missed = $state(0);
