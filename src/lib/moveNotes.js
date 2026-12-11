@@ -69,5 +69,6 @@ export function namesAlong(line, openings) {
 
 /** Which side a line is usually studied from: defences as Black, everything else as White. */
 export function studySide(line) {
+  if (line?.side === 'white' || line?.side === 'black') return line.side;
   return /defen[cs]e|counter|gambit declined|refused/i.test(line.family) ? 'black' : 'white';
 }
