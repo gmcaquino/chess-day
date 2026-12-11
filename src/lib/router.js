@@ -1,7 +1,7 @@
 // Minimal hash router. Hash routes need no server rewrites, so the static
 // build works on any host (Amplify, previews, file servers) as-is.
 
-export const routes = ['home', 'openings', 'repertoire', 'midgame', 'checkmate', 'tactics', 'endgames', 'games', 'stats', 'settings'];
+export const routes = ['home', 'openings', 'repertoire', 'midgame', 'checkmate', 'tactics', 'endgames', 'vision', 'games', 'stats', 'settings'];
 
 /** Turn a location hash like "#/midgame" into a known route name. */
 export function parseHash(hash) {

@@ -25,6 +25,7 @@ export function defaultSave() {
     tactics: { themesSeen: {}, reviews: [] }, // as checkmate, keyed by tactic theme; difficulty: 'easier' | 'normal' | 'harder' once chosen
     repertoire: {}, // My repertoire: { white: { name, side, moves: { [pathKey]: uci[] } }, black: ... }
     endgames: {}, // Endgame practice: { [id]: { tries, wins, last } }
+    vision: { best: {}, runs: 0 }, // Board vision: best: { 'mode:orientation': most correct in one run }
     rush: { runs: {}, best: {} }, // Puzzle Streak / Rush: runs: { [mode]: [{ score, t }] } (last 200), best: { [mode]: all-time best }
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
     activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak

@@ -146,6 +146,10 @@
   <span>Endgames <span class="hint">win or hold key positions</span></span>
   <span class="chev" aria-hidden="true">›</span>
 </a>
+<a class="stats-link" href={href('vision')}>
+  <span>Board vision <span class="hint">know every square by sight</span></span>
+  <span class="chev" aria-hidden="true">›</span>
+</a>
 <a class="stats-link" href={href('games')}>
   <span>My games <span class="hint">retry your own mistakes</span></span>
   <span class="chev" aria-hidden="true">›</span>
