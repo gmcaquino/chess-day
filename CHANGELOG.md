@@ -10,6 +10,9 @@
 - A Continue badge on the home screen marks the area you trained last.
 - Back up your progress to a file and restore it on another browser or device.
 
+**Board vision**
+- Board vision: a 30-second drill on a board with no coordinates. Find the named square, or name the marked square from four choices, with the board from White, Black or a random side. Each answer flashes green or red at once; the result shows your score, accuracy and the squares you missed. Personal bests for each drill and side are kept in Back up.
+
 **Endgames**
 - Endgames: 18 essential endgames in four groups (basic mates, king and pawn, rook endgames, minor pieces), each with a short explanation and a goal: win it or hold the draw against Stockfish at full strength. Hint shows the engine's move as an arrow; Restart any time. Mastered endgames show on the list and on Your progress, and are kept in Back up.
 

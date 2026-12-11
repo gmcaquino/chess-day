@@ -8,13 +8,14 @@
   import Stats from './routes/Stats.svelte';
   import Games from './routes/Games.svelte';
   import Endgames from './routes/Endgames.svelte';
+  import Vision from './routes/Vision.svelte';
   import Repertoire from './routes/Repertoire.svelte';
   import Settings from './routes/Settings.svelte';
   import Onboarding from './routes/Onboarding.svelte';
   import { progress } from './lib/progress.svelte.js';
   import { boardTheme } from './lib/settings.js';
 
-  const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate, tactics: Tactics, endgames: Endgames, repertoire: Repertoire, games: Games, stats: Stats, settings: Settings };
+  const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate, tactics: Tactics, endgames: Endgames, vision: Vision, repertoire: Repertoire, games: Games, stats: Stats, settings: Settings };
 
   let route = $state(parseHash(location.hash));
   const View = $derived(views[route]);
