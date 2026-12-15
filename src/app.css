@@ -1,18 +1,31 @@
 :root {
-  /* Palette: cool neutrals, one violet accent, three status colours. */
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --text: #17181c;
-  --muted: #60636b;
-  --border: #dfe1e6;
-  --accent: #5b45c9;
-  --accent-soft: rgb(91 69 201 / 0.1);
-  --on-accent: #ffffff;
-  --good: #1d8458;
-  --warn: #a8701a;
-  --bad: #c23d36;
-  --radius: 10px;
-  --radius-sm: 8px;
+  /* Brand system: black backdrop, clear glass, one glacier accent used sparingly. Dark only. */
+  --bg: #030507;
+  --bg-top: #111215;
+  --surface: rgb(8 10 12 / 0.58);
+  --surface-solid: #0d0f12;
+  --text: #f1f0ee;
+  --muted: #9b978f;
+  --border: rgb(255 255 255 / 0.09);
+  --accent: #a8d8ea;
+  --accent-soft: rgb(168 216 234 / 0.12);
+  --on-accent: #030507;
+  --good: #8fd3b6;
+  --warn: #e0b26a;
+  --bad: #ef8a74;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --pill: 999px;
+  /* Glass: a faint fill, a soft lift, and a rim that catches light top-left and glacier bottom-right. */
+  --glass-shadow: 0 24px 50px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.09);
+  --glass-rim: linear-gradient(135deg, rgb(255 255 255 / 0.8), rgb(168 216 234 / 0.14) 32%, rgb(255 255 255 / 0.03) 60%, rgb(168 216 234 / 0.6));
+  --pill-glass: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+  --blur: blur(14px) saturate(160%);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Type: Inter Tight for headings and numbers, Inter for text, italic Cormorant as the quiet second voice. */
+  --font-display: 'Inter Tight Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-aside: 'Cormorant Garamond', Georgia, serif;
   /* Type scale (1.25 ratio) */
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
@@ -22,29 +35,13 @@
   --board-size: min(100%, 560px, max(280px, 100dvh - 290px));
   /* Width of a screen's content column; widens on desktop for the side-by-side layout. */
   --content: 560px;
-  color-scheme: light dark;
-  font-family: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #131418;
-    --surface: #1c1d22;
-    --text: #ecedf0;
-    --muted: #9a9da6;
-    --border: #2e3038;
-    --accent: #a395f5;
-    --accent-soft: rgb(163 149 245 / 0.14);
-    --on-accent: #131418;
-    --good: #4cc38a;
-    --warn: #e0a43c;
-    --bad: #f06c63;
-  }
 }
 
 /* Snap the board to whole pixels per square so square edges and pieces stay sharp. */
@@ -56,37 +53,90 @@
 
 html, body { margin: 0; }
 
+html { background: var(--bg); }
+
 body {
-  background: var(--bg);
+  position: relative;
+  isolation: isolate;
   color: var(--text);
   min-height: 100dvh;
   -webkit-text-size-adjust: 100%;
 }
+/* Backdrop: deep black, lifting to space gray at the very top, with film grain over it. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before { background: linear-gradient(0deg, var(--bg) 0%, var(--bg) 80%, var(--bg-top) 100%); }
+body::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px;
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
 
-h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; font-weight: 650; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; }
+
+/* The quiet second voice: italic Cormorant in muted gray, backing up the main text. */
+.aside { font-family: var(--font-aside); font-style: italic; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+
+/* Clear glass pane with a refracting rim. Use on cards, lists and sheets. */
+.glass {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+}
+.glass::after,
+.list::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Lists clip their rows, so their rim sits just inside the edge. */
+.list { position: relative; }
+.list::after { inset: 0; }
+@media (prefers-reduced-transparency: reduce) { .glass, .list { background: var(--surface-solid); } }
+
+/* Bars and charts grow in once when they appear. */
+@keyframes fill-in { from { transform: scaleX(0); } }
+@keyframes grow-in { from { transform: scaleY(0); } }
+@keyframes draw-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 h1 { font-size: var(--fs-xl); }
 h2 { font-size: var(--fs-lg); }
 h3 { font-size: var(--fs-md); }
 
-a { color: var(--accent); text-underline-offset: 3px; }
+a { color: var(--text); text-decoration-color: rgb(168 216 234 / 0.6); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
 
 /* Ratings and counters line up digit for digit. */
-.rating, .count, .num { font-variant-numeric: tabular-nums; }
+.rating, .count, .num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 
 button {
   font: inherit;
   font-weight: 550;
   min-height: 44px;
   padding: 0 1rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border-radius: var(--pill);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: var(--pill-glass);
   color: var(--text);
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 110ms ease;
 }
 button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--text) 28%, var(--border)); }
-button:active:not(:disabled) { background: var(--bg); }
+button:active:not(:disabled) { transform: scale(0.97); }
 button:disabled { opacity: 0.45; cursor: default; }
 
 /* Main action on a screen. */
@@ -96,13 +146,13 @@ button.primary {
   color: var(--on-accent);
   font-weight: 600;
 }
-button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); border-color: transparent; }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, #fff); border-color: transparent; }
 
 /* Chosen option in a set of tabs or toggles. */
 button.on, button[aria-selected='true'], button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.12);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -117,8 +167,10 @@ button:focus-visible { outline-offset: 2px; }
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: var(--pill);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: var(--pill-glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 .segmented button {
   flex: 1;
@@ -131,10 +183,10 @@ button:focus-visible { outline-offset: 2px; }
 .segmented button:hover:not(:disabled) { border-color: transparent; color: var(--text); }
 .segmented button[aria-selected='true'],
 .segmented button[aria-checked='true'] {
-  background: var(--surface);
+  background: rgb(255 255 255 / 0.12);
   color: var(--text);
-  border-color: var(--border);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  border-color: rgb(255 255 255 / 0.3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 
 /* Grouped list: one bordered block, rows divided by hairlines (home, openings, patterns). */
@@ -145,6 +197,7 @@ button:focus-visible { outline-offset: 2px; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--glass-shadow);
   overflow: hidden;
 }
 .list > li + li { border-top: 1px solid var(--border); }
@@ -157,7 +210,7 @@ button:focus-visible { outline-offset: 2px; }
   text-align: left;
   font-weight: 450;
 }
-.list .row-button:hover:not(:disabled) { background: var(--accent-soft); }
+.list .row-button:hover:not(:disabled) { background: rgb(255 255 255 / 0.05); }
 .list .row-button:focus-visible { outline-offset: -3px; }
 
 input[type='search'], input[type='text'], select {
@@ -174,6 +227,7 @@ input[type='search']:focus, input[type='text']:focus, select:focus { border-colo
 /* Small secondary label, e.g. an ECO code. */
 .chip {
   display: inline-block;
+  font-family: var(--font-body);
   padding: 0 6px;
   border-radius: 4px;
   font-size: 0.75rem;
@@ -188,6 +242,7 @@ input[type='search']:focus, input[type='text']:focus, select:focus { border-colo
 /* Outcome of an answer: one tinted line that slides in once. */
 .result {
   position: relative;
+  border: 1px solid transparent;
   display: block;
   margin: 0;
   padding: 10px 12px 10px 28px;
@@ -207,14 +262,14 @@ input[type='search']:focus, input[type='text']:focus, select:focus { border-colo
   border-radius: 50%;
   background: currentColor;
 }
-.result.good { color: var(--good); background: color-mix(in srgb, var(--good) 11%, transparent); }
+.result.good { color: var(--accent); background: var(--accent-soft); border-color: rgb(168 216 234 / 0.35); }
 .result.ok { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
-.result.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.result.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
 .result .detail { font-weight: 450; color: var(--text); }
 @keyframes result-in { from { opacity: 0; transform: translateY(4px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 /* Back link at the top of each card screen: a full-size touch target in the content column. */

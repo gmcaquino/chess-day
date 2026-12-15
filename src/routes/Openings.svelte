@@ -207,7 +207,7 @@
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; margin-bottom: 12px; }
   h1 { margin: 0; }
   h2 { margin: 12px auto 10px; }
-  .rating { font-weight: 650; color: var(--accent); }
+  .rating { font-weight: 600; color: var(--text); }
   .tabs { margin-bottom: 16px; }
   .muted { color: var(--muted); }
   .error { color: var(--bad); }
@@ -234,11 +234,11 @@
   .suggest {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     max-width: var(--content); margin: 0 auto 16px; padding: 14px 16px;
-    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border: 1px solid var(--border); border-left: 3px solid rgb(255 255 255 / 0.22);
     border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface);
   }
   .suggest-text { display: grid; gap: 2px; min-width: 0; }
-  .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+  .eyebrow { font-family: var(--font-aside); font-style: italic; color: var(--muted); font-size: 1.05rem; font-weight: 400; }
   .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
   .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
   .suggest .primary { flex: none; }

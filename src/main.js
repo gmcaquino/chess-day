@@ -1,6 +1,8 @@
 import { mount } from 'svelte';
 import '@lichess-org/chessground/assets/chessground.base.css';
-import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import '@fontsource/cormorant-garamond/latin-400-italic.css';
 import '@lichess-org/chessground/assets/chessground.cburnett.css';
 import './board-theme.css';
 import './piece-icons.css';

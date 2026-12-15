@@ -42,7 +42,7 @@
       <line class="grid" x1={pad.left} x2={width - pad.right} y1={y(tk)} y2={y(tk)} />
       <text class="tick" x={pad.left - 8} y={y(tk)} dy="0.32em" text-anchor="end">{Math.round(tk)}</text>
     {/each}
-    <path class="line" d={path} />
+    <path class="line" d={path} pathLength="1" />
     {#if hover !== null}
       <line class="cross" x1={x(hover)} x2={x(hover)} y1={pad.top} y2={height - pad.bottom} />
       <circle class="dot" cx={x(hover)} cy={y(points[hover].r)} r="4.5" />
@@ -63,15 +63,15 @@
   svg { display: block; overflow: visible; }
   .grid { stroke: var(--border); stroke-width: 1; }
   .tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-  .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .line { fill: none; stroke: rgb(241 240 238 / 0.85); stroke-dasharray: 1; animation: draw-in 1.2s var(--ease) 0.15s both; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
   .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
-  .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
   .tip {
     position: absolute;
     top: -6px;
     transform: translate(-50%, -100%);
     background: var(--text);
-    color: var(--surface);
+    color: var(--bg);
     border-radius: var(--radius-sm);
     padding: 4px 8px;
     font-size: 0.75rem;

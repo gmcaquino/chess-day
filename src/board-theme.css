@@ -1,21 +1,15 @@
-/* Chess Day board theme: quiet slate squares that sit with the app palette.
-   Replaces chessground's brown theme. Squares are drawn as one crisp SVG. */
+/* Chess Day board theme: glacier squares in the brand colour, drawn as one crisp SVG.
+   Replaces chessground's brown theme. Slate, Green and Wood are choices in Settings. */
 cg-board {
-  background-color: #ecebf0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23ecebf0'/%3E%3Cpath fill='%23b2adc3' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
+  background-color: #dfe8ec;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23dfe8ec'/%3E%3Cpath fill='%237b97a4' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
   background-size: 100% 100%;
 }
+:root[data-board='slate'] cg-board { background-color: #ecebf0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23ecebf0'/%3E%3Cpath fill='%23b2adc3' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E"); }
 
-@media (prefers-color-scheme: dark) {
-  cg-board {
-    background-color: #b8b4c4;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23b8b4c4'/%3E%3Cpath fill='%23847e9c' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
-  }
-}
-
-/* Move hints and highlights, all from the accent colour. */
-cg-board square.last-move { background-color: rgb(91 69 201 / 0.22); }
-cg-board square.selected { background-color: rgb(91 69 201 / 0.38); }
+/* Move hints and highlights: a deep glacier tint that reads on every board. */
+cg-board square.last-move { background-color: rgb(40 120 150 / 0.38); }
+cg-board square.selected { background-color: rgb(40 120 150 / 0.5); }
 cg-board square.move-dest {
   background: radial-gradient(rgb(23 24 28 / 0.28) 19%, transparent 21%);
 }
@@ -23,7 +17,7 @@ cg-board square.oc.move-dest {
   background: radial-gradient(transparent 0%, transparent 79%, rgb(23 24 28 / 0.28) 81%);
 }
 cg-board square.move-dest:hover,
-cg-board square.move-dest.hover { background: rgb(91 69 201 / 0.3); }
+cg-board square.move-dest.hover { background: rgb(40 120 150 / 0.42); }
 cg-board square.premove-dest {
   background: radial-gradient(rgb(23 24 28 / 0.18) 19%, transparent 21%);
 }
@@ -37,30 +31,18 @@ cg-board square.check {
 .orientation-white .files :nth-child(even),
 .orientation-black .ranks :nth-child(even),
 .orientation-black .files :nth-child(odd) {
-  color: #6e6883;
+  color: #5b7682;
 }
 .orientation-white .ranks :nth-child(even),
 .orientation-white .files :nth-child(odd),
 .orientation-black .ranks :nth-child(odd),
 .orientation-black .files :nth-child(even) {
-  color: #f3f2f6;
+  color: #eef4f6;
 }
-@media (prefers-color-scheme: dark) {
-  .orientation-white .ranks :nth-child(odd),
-  .orientation-white .files :nth-child(even),
-  .orientation-black .ranks :nth-child(even),
-  .orientation-black .files :nth-child(odd) {
-    color: #5d5873;
-  }
-  .orientation-white .ranks :nth-child(even),
-  .orientation-white .files :nth-child(odd),
-  .orientation-black .ranks :nth-child(odd),
-  .orientation-black .files :nth-child(even) {
-    color: #dcd9e4;
-  }
-}
+:root[data-board='slate'] .orientation-white .ranks :nth-child(odd), :root[data-board='slate'] .orientation-white .files :nth-child(even), :root[data-board='slate'] .orientation-black .ranks :nth-child(even), :root[data-board='slate'] .orientation-black .files :nth-child(odd) { color: #6e6883; }
+:root[data-board='slate'] .orientation-white .ranks :nth-child(even), :root[data-board='slate'] .orientation-white .files :nth-child(odd), :root[data-board='slate'] .orientation-black .ranks :nth-child(odd), :root[data-board='slate'] .orientation-black .files :nth-child(even) { color: #f3f2f6; }
 
-/* Board colour choices (Settings). Slate above is the default. Same colours in light and dark mode. */
+/* Board colour choices (Settings). Glacier above is the default. */
 :root[data-board='green'] cg-board { background-color: #eeeed2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23eeeed2'/%3E%3Cpath fill='%23769656' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E"); }
 :root[data-board='green'] .orientation-white .ranks :nth-child(odd), :root[data-board='green'] .orientation-white .files :nth-child(even), :root[data-board='green'] .orientation-black .ranks :nth-child(even), :root[data-board='green'] .orientation-black .files :nth-child(odd) { color: #769656; }
 :root[data-board='green'] .orientation-white .ranks :nth-child(even), :root[data-board='green'] .orientation-white .files :nth-child(odd), :root[data-board='green'] .orientation-black .ranks :nth-child(odd), :root[data-board='green'] .orientation-black .files :nth-child(even) { color: #eeeed2; }

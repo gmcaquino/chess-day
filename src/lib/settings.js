@@ -1,18 +1,19 @@
 // Player preferences for every board, saved with progress (so backups keep them).
 import { progress } from './progress.svelte.js';
 
-export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'slate', learnBatch: 10 };
+export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'glacier', learnBatch: 10 };
 
 /** Board colour choices: [light, dark] square colours, used for the Settings swatches. */
 export const BOARD_THEMES = {
+  glacier: { label: 'Glacier', colors: ['#dfe8ec', '#7b97a4'] },
   slate: { label: 'Slate', colors: ['#ecebf0', '#b2adc3'] },
   green: { label: 'Green', colors: ['#eeeed2', '#769656'] },
   wood: { label: 'Wood', colors: ['#f0d9b5', '#b58863'] },
 };
 
-/** The saved board theme, falling back to slate for unknown values. */
+/** The saved board theme, falling back to glacier for unknown values. */
 export function boardTheme(settings = {}) {
-  return BOARD_THEMES[settings.boardTheme] ? settings.boardTheme : 'slate';
+  return BOARD_THEMES[settings.boardTheme] ? settings.boardTheme : 'glacier';
 }
 
 /** Daily goal choices (results per day); 0 turns the goal off. */

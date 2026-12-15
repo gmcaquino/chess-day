@@ -18,9 +18,9 @@ describe('board settings', () => {
 });
 
 describe('boardTheme', () => {
-  it('defaults to slate and rejects unknown themes', () => {
-    expect(boardTheme()).toBe('slate');
-    expect(boardTheme({ boardTheme: 'neon' })).toBe('slate');
+  it('defaults to glacier and rejects unknown themes', () => {
+    expect(boardTheme()).toBe('glacier');
+    expect(boardTheme({ boardTheme: 'neon' })).toBe('glacier');
     expect(boardTheme({ boardTheme: 'wood' })).toBe('wood');
   });
 });

@@ -44,7 +44,6 @@
   }
 </script>
 
-<a class="back-link" href={href('home')}>&larr; Home</a>
 <h1>Settings</h1>
 
 <ul class="list settings">
@@ -129,21 +128,21 @@
   dd { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
   dt kbd { min-width: 1.8em; padding: 1px 6px; text-align: center; font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.6; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--text); }
   @media (hover: none), (pointer: coarse) { .keys { display: none; } }
-  .settings, .fine, .restore, h1, .back-link { max-width: 640px; margin-inline: auto; }
+  .settings, .fine, .restore, h1 { max-width: 640px; margin-inline: auto; }
   .restore { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
   .restore .fine { margin: 0; }
-  .back-link { display: block; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; cursor: pointer; }
   .text { display: grid; gap: 2px; }
   .goal-row { cursor: default; flex-wrap: wrap; }
   .goal-choices { flex: none; }
   .themes { display: flex; gap: 8px; flex-wrap: wrap; }
   .theme { display: grid; justify-items: center; gap: 4px; min-width: 64px; padding: 8px 10px; font-size: var(--fs-sm); font-weight: 550; }
-  .theme[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--accent); }
+  .theme[aria-checked='true'] { border-color: rgb(255 255 255 / 0.6); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); color: var(--text); }
   .swatch { width: 32px; height: 32px; border-radius: 4px; background: conic-gradient(var(--d) 0 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0); }
   .goal-choices button { flex: none; min-width: 44px; min-height: 36px; }
   .label { font-weight: 600; }
   .hint, .fine { color: var(--muted); font-size: var(--fs-sm); }
+  .hint { font-family: var(--font-aside); font-style: italic; font-size: 1.05rem; line-height: 1.3; }
   .fine { margin-top: 12px; }
   input[type='checkbox'] {
     appearance: none;
@@ -165,7 +164,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: var(--surface);
+    background: #f1f0ee;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
     transition: transform 150ms ease;
   }

@@ -80,7 +80,7 @@
   .tools { display: flex; gap: 4px; flex-wrap: wrap; }
   @media (hover: none), (pointer: coarse) { .help-btn { display: none; } }
   .scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, black 45%, transparent); }
-  .sheet { width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 40px rgb(0 0 0 / 0.25); }
+  .sheet { width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--glass-shadow); }
   .sheet h2 { margin: 0; font-size: var(--fs-lg); }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; align-items: center; }
   dt { display: flex; gap: 4px; }

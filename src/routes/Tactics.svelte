@@ -183,7 +183,7 @@
 <style>
   .head { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--content); margin: 8px auto 12px; }
   h1 { margin: 0; }
-  .rating { font-weight: 650; color: var(--accent); }
+  .rating { font-weight: 600; color: var(--text); }
   .tabs { max-width: var(--content); margin: 0 auto 16px; }
   .muted { color: var(--muted); }
   .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: -4px auto 12px; flex-wrap: wrap; }
@@ -205,12 +205,12 @@
     margin: 0 auto 16px;
     padding: 14px 16px;
     border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
+    border-left: 3px solid rgb(255 255 255 / 0.22);
     border-radius: 0 var(--radius) var(--radius) 0;
     background: var(--surface);
   }
   .suggest-text { display: grid; gap: 2px; min-width: 0; }
-  .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+  .eyebrow { font-family: var(--font-aside); font-style: italic; color: var(--muted); font-size: 1.05rem; font-weight: 400; }
   .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
   .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
   .suggest .primary { flex: none; }
@@ -219,8 +219,8 @@
   .step { display: flex; gap: 6px; }
   .step button { min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); }
   .lesson .record { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .lesson .record.seen { color: var(--accent); font-weight: 600; }
-  .lesson { padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; }
+  .lesson .record.seen { color: var(--text); font-weight: 600; }
+  .lesson { padding: 14px 16px; border-left: 3px solid rgb(255 255 255 / 0.22); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; }
   .lesson h2 { margin: 0 0 6px; }
   .lesson p { margin: 6px 0 0; }
   .example { display: grid; gap: 16px; max-width: var(--content); margin: 0 auto; }
@@ -240,7 +240,7 @@
   .name { font-weight: 650; }
   .idea { grid-column: 1; color: var(--muted); font-size: var(--fs-sm); }
   .stat { grid-column: 1; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .stat.seen { color: var(--accent); font-weight: 600; }
+  .stat.seen { color: var(--text); font-weight: 600; }
   .go { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 1.5rem; color: var(--muted); line-height: 1; }
   @media (min-width: 700px) {
     .example { grid-template-columns: minmax(0, 420px) 1fr; }
