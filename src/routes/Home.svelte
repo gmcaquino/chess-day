@@ -105,7 +105,7 @@
   {#if day.streak || (day.today && !goal)}
     <p class="streak">
       {#if day.streak}<strong>{day.streak}-day streak</strong>{/if}
-      {#if !day.today}<span>train today to keep it</span>{:else if !goal}<span>{day.today} today</span>{/if}
+      {#if !day.today}<span class="aside">train today to keep it</span>{:else if !goal}<span class="aside">{day.today} today</span>{/if}
     </p>
   {/if}
 </div>
@@ -114,11 +114,11 @@
     <div class="goal-bar" role="progressbar" aria-label="Daily goal" aria-valuemin="0" aria-valuemax={goal.goal} aria-valuenow={Math.min(goal.done, goal.goal)}>
       <span style:width="{goal.pct}%"></span>
     </div>
-    <span class="goal-text">{goal.reached ? 'Daily goal reached' : `${goal.done} of ${goal.goal} today`}</span>
+    <span class="goal-text aside">{goal.reached ? 'Daily goal reached' : `${goal.done} of ${goal.goal} today`}</span>
   </div>
 {/if}
 
-<ul class="areas">
+<ul class="areas list">
   {#each areas as a (a.route)}
     {@const r = save.ratings[a.route]}
     {@const d = lastDelta(a.route)}
@@ -127,14 +127,14 @@
         <span class="mark" aria-hidden="true"><span class="piece-icon {a.piece}"></span></span>
         <span class="text">
           <span class="title">{a.title}{#if lastArea === a.route}<span class="continue">Continue</span>{/if}</span>
-          <span class="next" class:waiting={a.waiting}>{a.next}</span>
+          <span class="next" class:aside={!a.waiting} class:waiting={a.waiting}>{a.next}</span>
         </span>
         <span class="score" aria-label="{a.title} rating {r.rating}">
           <span class="rating">{r.rating}</span>
           {#if d}
             <span class="delta" class:up={d > 0} class:down={d < 0}>{d > 0 ? `+${d}` : d} last</span>
           {:else}
-            <span class="delta">rating</span>
+            <span class="delta aside">rating</span>
           {/if}
         </span>
       </a>
@@ -143,30 +143,25 @@
 </ul>
 
 <a class="stats-link" href={href('endgames')}>
-  <span>Endgames <span class="hint">win or hold key positions</span></span>
+  <span>Endgames <span class="hint aside">win or hold key positions</span></span>
   <span class="chev" aria-hidden="true">›</span>
 </a>
 <a class="stats-link" href={href('vision')}>
-  <span>Board vision <span class="hint">know every square by sight</span></span>
+  <span>Board vision <span class="hint aside">know every square by sight</span></span>
   <span class="chev" aria-hidden="true">›</span>
 </a>
 <a class="stats-link" href={href('games')}>
-  <span>My games <span class="hint">retry your own mistakes</span></span>
-  <span class="chev" aria-hidden="true">›</span>
-</a>
-<a class="stats-link" href={href('stats')}>
-  <span>Your progress</span>
+  <span>My games <span class="hint aside">retry your own mistakes</span></span>
   <span class="chev" aria-hidden="true">›</span>
 </a>
 
 <footer>
   {#if save.seedElo}
-    <span>Started from {save.seedElo} on {SEED_SOURCES[save.seedSource]?.label ?? 'an official list'}.</span>
+    <span class="aside">Started from {save.seedElo} on {SEED_SOURCES[save.seedSource]?.label ?? 'an official list'}.</span>
   {:else}
-    <span>Started at the default rating.</span>
+    <span class="aside">Started at the default rating.</span>
   {/if}
   <span class="actions">
-    <a class="link" href={href('settings')}>Settings</a>
     <button class="link" onclick={backUp}>Back up</button>
     <button class="link" onclick={() => fileInput.click()}>Restore</button>
     <button class="link" onclick={startOver}>Start over</button>
@@ -180,25 +175,18 @@
 <style>
   .title-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin: 12px 0 16px; }
   h1 { margin: 0; }
-  .streak { display: flex; gap: 6px; margin: 0; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .streak { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--muted); font-size: var(--fs-sm); }
   .streak > * + *::before { content: '·'; margin-right: 6px; color: var(--muted); }
-  .streak strong { color: var(--accent); font-weight: 650; }
-  .goal { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: -4px auto 16px; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-  .goal-bar { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--border) 70%, transparent); overflow: hidden; }
-  .goal-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 300ms ease; }
-  .goal.reached .goal-bar span { background: var(--good); }
-  .goal.reached .goal-text { color: var(--good); font-weight: 600; }
+  .streak strong { color: var(--text); font-weight: 600; }
+  .streak .aside { font-size: 1.05rem; }
+  .goal { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: -4px auto 16px; font-variant-numeric: tabular-nums; }
+  .goal-text { font-size: 1.05rem; }
+  .goal-bar { flex: 1; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+  .goal-bar span { display: block; height: 100%; border-radius: inherit; background: rgb(255 255 255 / 0.7); transform-origin: left; transition: width 300ms ease; animation: fill-in 1s var(--ease) 150ms both; }
+  .goal.reached .goal-bar span { background: var(--accent); }
+  .goal.reached .goal-text { color: var(--accent); }
   @media (prefers-reduced-motion: reduce) { .goal-bar span { transition: none; } }
-  .areas {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    overflow: hidden;
-  }
-  li + li { border-top: 1px solid var(--border); }
+
   .area {
     display: grid;
     grid-template-columns: auto 1fr auto;
@@ -209,7 +197,7 @@
     text-decoration: none;
     transition: background-color 120ms ease;
   }
-  .area:hover { background: var(--accent-soft); }
+  .area:hover { background: rgb(255 255 255 / 0.04); }
   .area:focus-visible { outline-offset: -3px; }
   .mark {
     display: grid;
@@ -217,17 +205,19 @@
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: rgb(255 255 255 / 0.05);
+    border: 1px solid rgb(255 255 255 / 0.12);
     font-size: 38px;
   }
   .text { display: grid; gap: 2px; min-width: 0; }
-  .title { font-size: var(--fs-lg); font-weight: 650; letter-spacing: -0.015em; }
+  .title { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.02em; }
   .next { color: var(--muted); font-size: var(--fs-sm); }
-  .next.waiting { color: var(--accent); font-weight: 600; }
+  .next.aside { font-size: 1.05rem; line-height: 1.25; }
+  .next.waiting { color: var(--accent); font-weight: 500; }
   .score { display: grid; justify-items: end; gap: 0; }
-  .rating { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+  .rating { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
   .delta { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .delta.aside { font-size: 0.95rem; }
   .delta.up { color: var(--good); }
   .delta.down { color: var(--bad); }
   .stats-link {
@@ -239,13 +229,14 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
+    box-shadow: var(--glass-shadow);
     color: var(--text);
     font-weight: 600;
     text-decoration: none;
     transition: background-color 120ms ease;
   }
-  .stats-link:hover { background: var(--accent-soft); }
-  .stats-link .hint { margin-left: 6px; color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
+  .stats-link:hover { background: rgb(255 255 255 / 0.05); }
+  .stats-link .hint { margin-left: 6px; font-size: 1.05rem; }
   .chev { color: var(--muted); font-size: 1.25rem; line-height: 1; }
   footer {
     display: flex;
@@ -257,6 +248,7 @@
     color: var(--muted);
     font-size: var(--fs-sm);
   }
+  footer .aside { font-size: 1rem; }
   .actions { display: flex; align-items: center; gap: 16px; }
   .actions .link { display: inline-flex; align-items: center; min-height: 44px; font-size: inherit; line-height: 1.4; }
   .note { margin: 12px 0 0; font-size: var(--fs-sm); }

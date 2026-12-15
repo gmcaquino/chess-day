@@ -288,7 +288,7 @@
   .error { color: var(--bad, #c0392b); }
   .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-variant-numeric: tabular-nums; }
   .bar { flex: 1 1 160px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--border) 70%, transparent); overflow: hidden; }
-  .bar span { display: block; height: 100%; background: var(--accent); transition: width 0.3s; }
+  .bar span { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: width 0.3s; animation: fill-in 0.8s var(--ease) both; }
   .practice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 8px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
   .practice h2 { margin: 0; font-size: 1.05rem; }
   h2.sub { font-size: 1rem; margin: 16px 0 6px; }

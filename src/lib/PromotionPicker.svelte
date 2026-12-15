@@ -54,7 +54,7 @@
     gap: 6px;
     padding: 8px;
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--surface-solid);
     border: 1px solid var(--border);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
     animation: result-in 140ms ease-out;

@@ -12,6 +12,7 @@
   import Repertoire from './routes/Repertoire.svelte';
   import Settings from './routes/Settings.svelte';
   import Onboarding from './routes/Onboarding.svelte';
+  import Nav from './lib/Nav.svelte';
   import { progress } from './lib/progress.svelte.js';
   import { boardTheme } from './lib/settings.js';
 
@@ -40,6 +41,10 @@
   {/if}
 </main>
 
+{#if progress.save.onboarded}
+  <Nav {route} />
+{/if}
+
 <style>
   header {
     display: flex;
@@ -47,12 +52,12 @@
     /* Line the brand up with the content column; respect notches. */
     padding: max(4px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right), calc((100% - 928px) / 2)) 4px
       max(16px, env(safe-area-inset-left), calc((100% - 928px) / 2));
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
   }
   .brand {
-    font-weight: 700;
-    font-size: 1.15rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -0.03em;
     color: var(--text);
     text-decoration: none;
     display: inline-flex;
@@ -62,6 +67,7 @@
   main {
     max-width: 960px;
     margin: 0 auto;
-    padding: 8px max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    /* Bottom room for the floating nav. */
+    padding: 8px max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 </style>

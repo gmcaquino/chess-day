@@ -261,7 +261,7 @@
   .muted { color: var(--muted); }
   .intro { max-width: var(--content); margin: 0 auto 16px; }
   .modes-grid { display: grid; gap: 12px; max-width: var(--content); margin: 0 auto; }
-  .mode-card { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); }
+  .mode-card { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid rgb(255 255 255 / 0.22); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); }
   .mode-card h2 { margin: 0; font-size: var(--fs-lg); }
   .mode-card p { margin: 0; }
   .mode-card .primary { justify-self: start; margin-top: 4px; }
@@ -280,9 +280,9 @@
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .summary { display: grid; gap: 8px; max-width: var(--content); margin: 0 auto 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   .summary p, .summary h3 { margin: 0; }
-  .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+  .eyebrow { font-family: var(--font-aside); font-style: italic; color: var(--muted); font-size: 1.05rem; font-weight: 400; }
   .score strong { font-size: 2.4rem; letter-spacing: -0.02em; }
-  .new-best { justify-self: start; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; }
+  .new-best { justify-self: start; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
   .summary h3 { font-size: var(--fs-sm); color: var(--muted); margin-top: 6px; }
   .missed { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
   .missed button { width: 100%; display: flex; justify-content: space-between; align-items: center; }

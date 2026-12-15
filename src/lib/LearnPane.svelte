@@ -117,7 +117,7 @@
   .main { flex: none; white-space: nowrap; padding: 0 5px; border-radius: 999px; font-size: 0.65rem; font-weight: 700; color: var(--on-accent, #fff); background: var(--accent); }
   .pct { grid-area: pct; font-size: 0.78rem; font-weight: 650; font-variant-numeric: tabular-nums; }
   .bar { grid-area: bar; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--border) 60%, transparent); overflow: hidden; }
-  .bar span { display: block; height: 100%; background: var(--accent); }
+  .bar span { display: block; height: 100%; background: rgb(255 255 255 / 0.6); transform-origin: left; animation: fill-in 0.8s var(--ease) both; }
   .foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
   .foot button { min-height: 32px; padding: 0 10px; font-size: 0.8rem; }
   .reveal {

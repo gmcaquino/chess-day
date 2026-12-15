@@ -249,9 +249,9 @@
   .after { display: grid; gap: 8px; }
   .after p { margin: 0; }
   .hidden { display: none; }
-  .replay { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+  .replay { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   .replay .count { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .replay-btn { justify-self: start; }
-  .pattern { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
+  .pattern { padding: 10px 12px; border-left: 3px solid rgb(255 255 255 / 0.22); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
 </style>

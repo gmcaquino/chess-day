@@ -29,25 +29,25 @@
 <h1>Your progress</h1>
 
 <div class="areas">
-  <section class="area" aria-labelledby="h-recent">
+  <section class="area glass" aria-labelledby="h-recent">
     <div class="head">
       <h2 id="h-recent">Last 14 days</h2>
     </div>
-    <p class="summary">{recentSummary(days)}{goal ? ` · goal ${goal} a day` : ''}</p>
-    {#if streakLine}<p class="summary streak">{streakLine}</p>{/if}
+    <p class="summary aside">{recentSummary(days)}{goal ? ` · goal ${goal} a day` : ''}</p>
+    {#if streakLine}<p class="summary streak aside">{streakLine}</p>{/if}
     <ActivityBars {days} {goal} />
   </section>
 
-  <section class="area" aria-labelledby="h-endgames">
+  <section class="area glass" aria-labelledby="h-endgames">
     <div class="head">
       <h2 id="h-endgames">Endgames</h2>
       <span class="rating">{endgames.mastered}<span class="of">/{endgames.total}</span></span>
     </div>
-    <p class="summary">{endgames.mastered} mastered{endgames.tried > endgames.mastered ? `, ${endgames.tried - endgames.mastered} tried` : ''}. <a href={href('endgames')}>Practise endgames</a></p>
+    <p class="summary aside">{endgames.mastered} mastered{endgames.tried > endgames.mastered ? `, ${endgames.tried - endgames.mastered} tried` : ''}. <a href={href('endgames')}>Practise endgames</a></p>
   </section>
 
   {#each stats as { key, title, unit, s, week } (key)}
-    <section class="area" aria-labelledby="h-{key}">
+    <section class="area glass" aria-labelledby="h-{key}">
       <div class="head">
         <h2 id="h-{key}">{title}</h2>
         <span class="rating-wrap">
@@ -55,7 +55,7 @@
           <span class="rating">{s.rating}</span>
         </span>
       </div>
-      <p class="summary">{summary[key]}</p>
+      <p class="summary aside">{summary[key]}</p>
       {#if s.points.length > 1}
         <RatingChart points={s.points} label="{title} rating" />
         <dl class="nums">
@@ -65,7 +65,7 @@
           <div><dt>Streak</dt><dd>{s.streak}</dd></div>
         </dl>
         {#if s.recent < s.games}
-          <p class="fine">Chart and success rate cover your last {plural(s.recent, unit)}.</p>
+          <p class="fine aside">Chart and success rate cover your last {plural(s.recent, unit)}.</p>
         {/if}
       {:else}
         <p class="empty">No results yet. <a href={href(key)}>Start training</a></p>
@@ -78,9 +78,6 @@
   h1 { margin: 12px 0 16px; }
   .areas { display: grid; gap: 12px; }
   .area {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
     padding: 16px 20px 18px;
     display: grid;
     gap: 12px;
@@ -88,18 +85,19 @@
   }
   .head { display: flex; justify-content: space-between; align-items: baseline; }
   h2 { margin: 0; }
-  .summary { margin: -6px 0 0; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .summary { margin: -6px 0 0; color: var(--muted); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
   .rating-wrap { display: flex; align-items: baseline; gap: 10px; }
   .week { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
   .week.up { color: var(--good); }
   .week.down { color: var(--bad); }
-  .rating { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .rating { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .of { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
   .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
   .nums div { display: grid; gap: 2px; }
-  dt { color: var(--muted); font-size: 0.75rem; }
-  dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  dt { font-family: var(--font-aside); font-style: italic; color: var(--muted); font-size: 0.95rem; }
+  dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
   .fine, .empty { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+  .fine.aside { font-size: 1rem; }
   @media (min-width: 900px) {
     h1, .areas { max-width: 640px; margin-inline: auto; }
   }

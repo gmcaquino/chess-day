@@ -181,7 +181,7 @@
     <span class="mode-label">{due.length} review{due.length === 1 ? '' : 's'} due</span>
     <button onclick={startReviews}>Review now</button>
   {:else}
-    <span class="mode-label muted">{progress.save.midgame.reviews.length ? `${progress.save.midgame.reviews.length} in your review queue, none due yet` : 'Missed positions come back here for review.'}</span>
+    <span class="mode-label aside">{progress.save.midgame.reviews.length ? `${progress.save.midgame.reviews.length} in your review queue, none due yet` : 'Missed positions come back here for review.'}</span>
   {/if}
 </div>
 {#if mode !== 'review'}
@@ -314,7 +314,7 @@
   .idea-label { color: var(--muted); font-weight: 600; margin-right: 2px; }
   .head { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--content); margin: 8px auto 4px; }
   h1 { margin: 0; }
-  .rating { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .rating { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
   .task { max-width: var(--content); margin: 0 auto 12px; }
   .muted { color: var(--muted); }
   .center { text-align: center; }
@@ -322,8 +322,8 @@
   .small { font-size: var(--fs-sm); margin: 8px 0 0; }
   .choices, .result, .bar, .explain { width: 100%; }
   .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: var(--content); margin: 12px auto 0; }
-  .choice { position: relative; display: grid; gap: 2px; justify-items: center; align-content: center; padding: 10px 6px; height: auto; min-height: 64px; }
-  .choice .key { position: absolute; top: 4px; left: 4px; margin: 0; }
+  .choice { position: relative; display: grid; gap: 2px; justify-items: center; align-content: center; padding: 10px 6px; height: auto; min-height: 64px; border-radius: 16px; }
+  .choice .key { position: absolute; top: 6px; left: 8px; margin: 0; }
   .choice.skeleton { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); animation: breathe 1.6s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: 0.5; } }
   .san { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.01em; }
@@ -331,8 +331,8 @@
   .mine { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 999px; font-size: 0.7rem; line-height: 18px; font-weight: 650; background: var(--text); color: var(--bg); white-space: nowrap; }
   .choice.answered { cursor: default; }
   .choice.answered:not(.picked):not(.best) { opacity: 0.7; }
-  .choice.best { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface)); }
-  .choice.best .verdict { color: var(--good); }
+  .choice.best { border-color: var(--accent); background: var(--accent-soft); }
+  .choice.best .verdict { color: var(--accent); }
   .choice.ok { border-color: var(--warn); }
   .choice.ok .verdict { color: var(--warn); }
   .choice.bad { border-color: var(--bad); }
@@ -343,6 +343,7 @@
   .credit { color: var(--muted); }
   .modes { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: var(--content); margin: 0 auto 8px; flex-wrap: wrap; }
   .mode-label { font-size: 0.9rem; }
+  .mode-label.aside { font-size: 1.05rem; }
   .difficulty { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: 0 auto 12px; }
   .difficulty-label { color: var(--muted); font-size: var(--fs-sm); font-weight: 550; }
   .difficulty .segmented button { min-height: 34px; padding: 0 12px; }
@@ -355,7 +356,7 @@
   .explain .eval { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .explain p { margin: 4px 0 0; }
   .explain .line { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; word-spacing: 0.15em; }
-  .replay { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+  .replay { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   .replay-title { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .count { min-width: 48px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
