@@ -8,8 +8,12 @@ import './board-theme.css';
 import './piece-icons.css';
 import './app.css';
 import App from './App.svelte';
+import { startSync } from './lib/account.svelte.js';
 
 export default mount(App, { target: document.getElementById('app') });
+
+// Keep progress in step with the personal account, when signed in.
+startSync();
 
 // Offline support and home-screen install (production builds only).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

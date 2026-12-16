@@ -1,6 +1,8 @@
 <script>
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
+  import { account } from '../lib/account.svelte.js';
+  import AccountForm from '../lib/AccountForm.svelte';
   import { SHORTCUT_HELP } from '../lib/shortcuts.js';
   import { LEARN_BATCH_CHOICES } from '../lib/learn.js';
   import { BOARD_THEMES, DEFAULT_SETTINGS, GOAL_CHOICES, SETTING_LABELS, boardTheme, isDefaultSettings, restoreDefaults } from '../lib/settings.js';
@@ -42,9 +44,38 @@
       s.settings = { ...DEFAULT_SETTINGS, ...s.settings, [key]: !settings[key] };
     });
   }
+
+  const SYNC_TEXT = { idle: '', syncing: 'Syncing…', offline: 'Offline. Changes will sync when you are back online.', error: 'Sync failed. Try again in a moment.' };
+  const syncText = $derived(
+    account.status === 'synced' && account.lastSync
+      ? `Synced at ${account.lastSync.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`
+      : SYNC_TEXT[account.status] ?? '',
+  );
 </script>
 
 <h1>Settings</h1>
+
+<section class="account" aria-labelledby="account-h">
+  <h2 id="account-h">Account</h2>
+  {#if account.signedIn}
+    <div class="list acct-card">
+      <div class="acct-row">
+        <span class="text">
+          <span class="label">{account.email}</span>
+          <span class="hint">Your ratings, lists and settings are saved to your account and follow you to any device you sign in on.</span>
+        </span>
+      </div>
+      <div class="acct-actions">
+        <button onclick={() => account.sync()} disabled={account.status === 'syncing'}>Sync now</button>
+        <button onclick={() => account.signOut()}>Sign out</button>
+        <span class="fine" role="status">{syncText}</span>
+      </div>
+    </div>
+    <p class="fine">Signing out keeps your progress on this device.</p>
+  {:else}
+    <div class="list acct-card"><AccountForm /></div>
+  {/if}
+</section>
 
 <ul class="list settings">
   {#each Object.entries(SETTING_LABELS) as [key, { label, hint }] (key)}
@@ -119,6 +150,12 @@
 
 <style>
   h1 { margin: 8px 0 16px; }
+  .account { max-width: 640px; margin: 0 auto 28px; }
+  .account h2 { margin: 0 0 10px; font-size: var(--fs-lg); }
+  .acct-card { display: grid; gap: 12px; padding: 16px 20px; margin: 0; }
+  .acct-row .text { display: grid; gap: 2px; }
+  .acct-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .acct-actions .fine { margin: 0; }
   .keys { max-width: 640px; margin: 28px auto 0; }
   .keys h2 { margin: 0 0 2px; font-size: var(--fs-lg); }
   .keys dl { margin: 10px 0 0; }

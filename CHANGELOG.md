@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Account**
+- Sign in with your email and password (Settings, or "Already have an account?" on the welcome screen). Your ratings, lists, reviews and settings are saved to your account and sync between your devices automatically. Sign-ups are limited to the owner.
+
 **Home and progress**
 - Progress screen: a rating history chart and a training summary for each area, with your best rating, and a "Last 14 days" activity chart with your daily goal line.
 - Daily streak and a daily goal you can set, shown on the home screen.

@@ -39,6 +39,15 @@ Check after the first deploy: in the browser console, `crossOriginIsolated` must
 
 Because the repo is public, anyone can open a PR from a fork, and Amplify may build it. Keep no secrets in Amplify environment variables (the app has none), and turn previews off if build minutes start to climb.
 
+## Account and sync (Supabase)
+
+The personal account (KAN-63) uses a free Supabase project, `chess-day` (ref `xvsqfcesuwixnltkybmu`, us-east-1). The app calls its Auth and REST APIs with `fetch` (`src/lib/account.js`); the URL and publishable key are public by design.
+
+- Table `public.saves`: one row per account (`user_id`, `data` jsonb, `updated_at`), row level security so each account reads and writes only its own row.
+- Sign-ups are limited to the owner: a `before insert` trigger on `auth.users` rejects any email not in `public.private_owner` (no access for anon or signed-in users). To allow another person, insert their email there.
+- Sync: newer `savedAt` wins on sign-in, app start and when the app comes back to the foreground; changes upload 2 seconds after they happen. A device with nothing played takes the account's save.
+- Free projects pause after a week with no requests; resume from the Supabase dashboard if sign-in stops working after a long break.
+
 ## Cost
 
 - Free tier (new AWS accounts, first 12 months, or as covered by account credits): about 1,000 build minutes, 5 GB storage and 15 GB data served per month.
