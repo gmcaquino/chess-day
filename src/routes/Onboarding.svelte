@@ -1,4 +1,5 @@
 <script>
+  import AccountForm from '../lib/AccountForm.svelte';
   import { progress } from '../lib/progress.svelte.js';
   import { completeOnboarding } from '../lib/onboarding.js';
   import { SEED_SOURCES, seedRating } from '../lib/rating.js';
@@ -52,6 +53,11 @@
     <button type="submit" class="primary" disabled={!valid}>Start training</button>
     <button type="button" class="link" onclick={skip}>I don't have a rating, start at 1200</button>
   </form>
+
+  <details class="have-account">
+    <summary>Already have an account? Sign in</summary>
+    <AccountForm intro="Your ratings and progress will load from your account." />
+  </details>
 </section>
 
 <style>
@@ -84,5 +90,7 @@
   .preview strong { color: var(--text); }
   .preview.error { color: var(--bad); }
   .primary { min-height: 52px; }
+  .have-account { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .have-account summary { cursor: pointer; color: var(--muted); font-size: var(--fs-sm); margin-bottom: 12px; }
   .link { border: none; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-weight: 450; }
 </style>

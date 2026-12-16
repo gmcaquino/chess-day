@@ -5,6 +5,15 @@ import { recordResult } from './results.js';
 
 class Progress {
   save = $state(loadSave());
+  /** Called after every local change (the account uses it to upload). */
+  onChange = null;
+
+  #persist(next) {
+    next.savedAt = new Date().toISOString();
+    this.save = next;
+    writeSave(next);
+    this.onChange?.(next);
+  }
 
   /** Apply a change and persist it. `fn` may mutate the draft in place. */
   update(fn) {
@@ -12,8 +21,7 @@ class Progress {
     const out = fn(draft);
     // Only accept a returned value if it is a whole save; otherwise keep the mutated draft.
     const next = out && typeof out === 'object' && !Array.isArray(out) && 'ratings' in out ? out : draft;
-    this.save = next;
-    writeSave(next);
+    this.#persist(next);
   }
 
   /** Record a finished puzzle for an area; returns { before, after, delta }. */
@@ -27,13 +35,18 @@ class Progress {
 
   /** Replace everything with a restored save and persist it. */
   replace(save) {
+    this.#persist(save);
+  }
+
+  /** Take a save from the account without uploading it again. */
+  adopt(save) {
     this.save = save;
     writeSave(save);
   }
 
   reset() {
     clearSave();
-    this.save = defaultSave();
+    this.#persist(defaultSave());
   }
 }
 
