@@ -29,7 +29,7 @@ export function defaultSave() {
     rush: { runs: {}, best: {} }, // Puzzle Streak / Rush: runs: { [mode]: [{ score, t }] } (last 200), best: { [mode]: all-time best }
     solved: {}, // { [puzzleId]: lastSeenTimestamp } to avoid repeats
     activity: {}, // { 'YYYY-MM-DD': results that day } for the daily streak
-    settings: { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'glacier', learnBatch: 10 }, // preferences
+    settings: { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'glacier', learnBatch: 10, voice: true, voiceListen: false }, // preferences
   };
 }
 

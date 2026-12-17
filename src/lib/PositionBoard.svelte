@@ -3,12 +3,14 @@
   import { onMount } from 'svelte';
   import { Chessground } from '@lichess-org/chessground';
   import { oriented } from './flip.svelte.js';
+  import VoiceButton from './VoiceButton.svelte';
 
   /**
    * A board with optional arrows. View-only unless `movable` is set.
    * Props: fen, orientation, lastMove ([from, to]), shapes (chessground DrawShape[]),
    *   movable  { color: 'white' | 'black', dests: Map } to let that side drag or tap-tap a move
-   *   onmove   called with (from, to) when a move is played; the board then springs
+   *   onmove   called with (from, to, promotion?) when a move is played (voice moves pass
+   *            the promotion piece when one was said); the board then springs
    *            back to `fen`, so the parent decides what the move means.
    */
   let { fen, orientation = 'white', lastMove = undefined, shapes = [], movable = null, onmove = () => {} } = $props();
@@ -23,6 +25,12 @@
 
   let el;
   let ground;
+  // Once the board has taken a move, keep the mic in place (disabled between turns) so the layout doesn't jump.
+  let everMovable = $state(false);
+  $effect(() => {
+    if (movable) everMovable = true;
+  });
+  const voicePosition = () => (movable ? { fen, dests: movable.dests } : null);
 
   onMount(() => {
     ground = Chessground(el, {
@@ -55,6 +63,7 @@
 
 <div class="board-wrap" data-fen={fen}>
   <div class="board" bind:this={el}></div>
+  {#if everMovable}<VoiceButton position={voicePosition} onmove={(from, to, promotion) => onmove(from, to, promotion)} />{/if}
 </div>
 
 <style>

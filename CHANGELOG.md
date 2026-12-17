@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Voice moves**
+- Say your move instead of dragging: a mic button under every board that takes a move (Openings, Midgame, Checkmate, Tactics, Endgames, My games, Play it out, My repertoire). Say it in notation or words, like "e4", "knight f3", "e takes d5", "castles kingside" or "e8 queen". Common mishearings ("see four", "before") are understood; if two pieces fit you pick which one, and anything that isn't legal is never played. In Board vision, say the square to answer, and the mic keeps listening through the run. Voice moves and Keep listening can be switched in Settings. Works in Chrome and Safari, including iPhone.
+
 **Account**
 - Sign in with your email and password (Settings, or "Already have an account?" on the welcome screen). Your ratings, lists, reviews and settings are saved to your account and sync between your devices automatically. Sign-ups are limited to the owner.
 

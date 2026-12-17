@@ -9,6 +9,7 @@
   import { needsPromotion } from './promotion.js';
   import { playMove, playResult } from './sound.js';
   import PromotionPicker from './PromotionPicker.svelte';
+  import VoiceButton from './VoiceButton.svelte';
 
   /**
    * Memory drill for one opening line: the player plays their side from memory.
@@ -55,9 +56,20 @@
     }
   }
 
-  async function onMove(from, to) {
-    let promotion;
-    if (needsPromotion(drill.chess.fen(), from, to)) {
+  let busy = false;
+  const voicePosition = () => (drill && !drill.done && drill.playerTurn && !busy ? { fen: drill.chess.fen() } : null);
+
+  async function voiceMove(from, to, promotion) {
+    busy = true;
+    try {
+      await onMove(from, to, promotion);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function onMove(from, to, promotion) {
+    if (!promotion && needsPromotion(drill.chess.fen(), from, to)) {
       promotion = await picker.ask(color);
       if (!promotion) return sync();
     }
@@ -100,7 +112,7 @@
       coordinates: boardPrefs().coordinates,
       animation: { enabled: boardPrefs().animation },
       movable: { free: false, showDests: boardPrefs().showDests },
-      events: { move: onMove },
+      events: { move: (from, to) => onMove(from, to) },
     });
     sync(false);
     opponent();
@@ -111,6 +123,7 @@
 <div class="board-wrap">
   <div class="board" bind:this={el}></div>
   <PromotionPicker bind:this={picker} />
+  <VoiceButton position={voicePosition} onmove={voiceMove} />
 </div>
 
 <style>

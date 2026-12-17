@@ -7,6 +7,7 @@
   import { legalDests } from './chess.js';
   import { needsPromotion } from './promotion.js';
   import PromotionPicker from './PromotionPicker.svelte';
+  import VoiceButton from './VoiceButton.svelte';
   import { playMove, playResult } from './sound.js';
 
   /**
@@ -48,9 +49,20 @@
     onfinish({ solved, mistakes: session.mistakes });
   }
 
-  async function onUserMove(from, to) {
-    let promotion;
-    if (needsPromotion(session.chess.fen(), from, to)) {
+  let busy = false;
+  const voicePosition = () => (session && !session.done && !busy && status !== 'loading' && session.chess.turn() === session.color[0] ? { fen: session.chess.fen() } : null);
+
+  async function voiceMove(from, to, promotion) {
+    busy = true;
+    try {
+      await onUserMove(from, to, promotion);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function onUserMove(from, to, promotion) {
+    if (!promotion && needsPromotion(session.chess.fen(), from, to)) {
       promotion = await picker.ask(session.color);
       if (!promotion) return sync();
     }
@@ -132,6 +144,7 @@
 <div class="board-wrap" data-status={status}>
   <div class="board" bind:this={el}></div>
   <PromotionPicker bind:this={picker} />
+  <VoiceButton position={voicePosition} onmove={voiceMove} />
 </div>
 
 <style>

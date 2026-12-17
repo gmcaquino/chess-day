@@ -77,9 +77,9 @@
     save((r) => deleteBranch(r, path, uci));
   }
 
-  function onmove(from, to) {
+  function onmove(from, to, said) {
     if (!movableDests(pos.fen).get(from)?.includes(to)) return;
-    add(from + to + (needsPromotion(pos.fen, from, to) ? 'q' : ''));
+    add(from + to + (needsPromotion(pos.fen, from, to) ? said ?? 'q' : ''));
   }
 
   function rename(e) {

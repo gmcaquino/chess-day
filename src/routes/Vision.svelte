@@ -5,6 +5,7 @@
   import { logActivity } from '../lib/streak.js';
   import { playResult } from '../lib/sound.js';
   import { BOARD_THEMES, boardTheme } from '../lib/settings.js';
+  import VoiceButton from '../lib/VoiceButton.svelte';
   import { DURATION, MODES, ORIENTATIONS, bestKey, choices, isLight, nextSquare, recordRun, scoreRun, squareAt } from '../lib/vision.js';
 
   const FLASH_MS = 260;
@@ -178,6 +179,7 @@
     {/if}
 
     {#if phase === 'run'}
+      <VoiceButton mode="square" active={phase === 'run'} onsquare={answer} keepListening={true} />
       <button class="link stop" onclick={stop}>Stop</button>
     {:else if result}
       <div class="done" role="status">
