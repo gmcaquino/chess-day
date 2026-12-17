@@ -1,7 +1,7 @@
 // Player preferences for every board, saved with progress (so backups keep them).
 import { progress } from './progress.svelte.js';
 
-export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'glacier', learnBatch: 10 };
+export const DEFAULT_SETTINGS = { coordinates: true, showDests: true, animation: true, sounds: false, autoQueen: false, dailyGoal: 10, boardTheme: 'glacier', learnBatch: 10, voice: true, voiceListen: false };
 
 /** Board colour choices: [light, dark] square colours, used for the Settings swatches. */
 export const BOARD_THEMES = {
@@ -25,6 +25,8 @@ export const SETTING_LABELS = {
   animation: { label: 'Animate moves', hint: 'Pieces slide instead of jumping. Off when your device asks for reduced motion.' },
   autoQueen: { label: 'Always promote to a queen', hint: 'Skip the piece picker when a pawn reaches the last rank.' },
   sounds: { label: 'Sounds', hint: 'A click for each move and a short tone for right and wrong answers.' },
+  voice: { label: 'Voice moves', hint: 'A mic button under the board: say a move like "knight f3" or "castles kingside". Needs Chrome or Safari.' },
+  voiceListen: { label: 'Keep listening', hint: 'The mic stays on between moves until you tap it again, so you can play by voice alone.' },
 };
 
 /** Are all settings at their defaults? (pure, for tests) */
@@ -47,6 +49,12 @@ export function groundOptions(settings = {}, reducedMotion = false) {
 
 /** Should promotions skip the picker and become a queen? (pure, for tests) */
 export const autoQueenOn = (settings = {}) => Boolean({ ...DEFAULT_SETTINGS, ...settings }.autoQueen);
+
+/** Is the voice moves mic shown? (pure, for tests) */
+export const voiceOn = (settings = {}) => Boolean({ ...DEFAULT_SETTINGS, ...settings }.voice);
+
+/** Does the mic keep listening between moves? (pure, for tests) */
+export const voiceListenOn = (settings = {}) => Boolean({ ...DEFAULT_SETTINGS, ...settings }.voiceListen);
 
 /** Options for the current player, read when a board is created. */
 export function boardPrefs() {

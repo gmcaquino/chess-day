@@ -97,10 +97,10 @@
     }
   }
 
-  async function onmove(from, to) {
+  async function onmove(from, to, said) {
     if (!movable) return;
-    let promotion;
-    if (needsPromotion(fen, from, to)) {
+    let promotion = said;
+    if (!promotion && needsPromotion(fen, from, to)) {
       promotion = await picker.ask(color);
       if (!promotion) return;
     }

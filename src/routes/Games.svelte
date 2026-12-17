@@ -122,10 +122,10 @@
     result = null;
   }
 
-  async function onmove(from, to) {
+  async function onmove(from, to, said) {
     if (!puzzle || result || checking) return;
-    let promo = '';
-    if (needsPromotion(puzzle.fen, from, to)) {
+    let promo = said ?? '';
+    if (!promo && needsPromotion(puzzle.fen, from, to)) {
       promo = (await picker.ask(game.color)) ?? '';
       if (!promo) return;
     }
