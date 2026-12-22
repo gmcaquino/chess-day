@@ -6,6 +6,7 @@
   import { progress } from './progress.svelte.js';
   import { recordStudy } from './drill.js';
   import { moveNote, studySide } from './moveNotes.js';
+  import { trapNote } from './data/cheese.js';
   import { movesText } from './openings.js';
   import { movableDests } from './midgame.js';
   import { DEFAULT_SETTINGS } from './settings.js';
@@ -55,7 +56,7 @@
   const fresh = $derived(single && yours && !learned[moveKey([...moves, single.uci], moves.length)]);
   const shapes = $derived(single && fresh && !auto ? [{ orig: single.uci.slice(0, 2), dest: single.uci.slice(2, 4), brush: 'green' }] : []);
   const movable = $derived(!auto && options.length ? { color: turn, dests: movableDests(pos.fen) } : null);
-  const lastNote = $derived(moves.length ? moveNote(positions.at(-2).fen, sans.at(-1)) : '');
+  const lastNote = $derived(moves.length ? (trapNote(line, moves.length - 1) ?? moveNote(positions.at(-2).fen, sans.at(-1))) : '');
   const crumb = $derived(`${line.family || line.name} › ${movesText(sans)}`);
   const title = $derived(
     ended ? 'End of the book line' : options.length > 1 ? 'How would you like to proceed?' : yours ? `Your move: ${single?.label}` : 'Book reply',

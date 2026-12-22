@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Cheese openings**
+- A Cheese openings playlist in Openings > Browse: seven fast traps that often work below about 1000 (Fool's Mate, Scholar's Mate, Legal's Mate, Blackburne Shilling, Stafford, Englund and Kieninger), each played out to checkmate, shortest first. Every line shows which side you play, the opponent's mistake and what to do if they don't fall for it. Learn and Play work as for other lines, the board flips for Black's traps, Learn points out the mistake as it happens, and the lines can be added to My list or found by search.
+
 **Faster voice answers**
 - Voice answers no longer wait for you to pause. As soon as the words so far name exactly one square (Board vision) or one legal move, it answers, and in Board vision you can keep calling squares without stopping. Half-heard words never count: a move waits until the piece, the full square and any promotion piece have been said.
 

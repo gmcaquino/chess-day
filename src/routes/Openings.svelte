@@ -9,6 +9,11 @@
   import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { quizLines } from '../lib/quiz.js';
+  import { CHEESE_FAMILY, cheeseLines, mistakeLabel } from '../lib/data/cheese.js';
+
+  const cheese = cheeseLines();
+  // Trap lines learn and drill on their own: other book moves would lead away from the trap.
+  const bookFor = (o) => (o.trap ? [o] : data.openings);
 
   let data = $state(null);
   let error = $state('');
@@ -28,15 +33,15 @@
   const study = $derived(progress.save.openings.studyList);
   const movesDue = $derived(dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}).length);
   const dueLine = $derived(reviewLine(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}));
-  const byId = $derived(data ? new Map(data.openings.map((o) => [o.id, o])) : new Map());
+  const byId = $derived(data ? new Map([...data.openings, ...cheese].map((o) => [o.id, o])) : new Map());
   const mine = $derived(study.map((id) => byId.get(id)).filter(Boolean));
   const next = $derived(nextToPractise(mine.map((o) => o.id), progress.save.openings.progress));
   const nextLine = $derived(next ? byId.get(next.id) : null);
   const quizSet = $derived(quizLines(mine, quizFocus));
   const quizKey = $derived(quizSet.length === 1 && mine.length > 1 ? String(quizSet[0].id) : 'all');
-  const results = $derived(data && query.trim() ? searchOpenings(data.openings, query) : []);
+  const results = $derived(data && query.trim() ? searchOpenings([...cheese, ...data.openings], query) : []);
   const popular = $derived(data ? popularFamilies(data.families) : []);
-  const familyLines = $derived(data && family ? linesOfFamily(data.openings, family) : []);
+  const familyLines = $derived(family === CHEESE_FAMILY ? cheese : data && family ? linesOfFamily(data.openings, family) : []);
 
   function play(o, from) {
     studyFrom = from;
@@ -62,6 +67,10 @@
     <div class="info">
       <span class="name">{o.name}</span>
       <span class="moves"><span class="chip">{o.eco}</span> {movesText(o.san)}</span>
+      {#if o.trap}
+        <span class="trap">You play {o.side === 'white' ? 'White' : 'Black'} · mate in {o.mateIn} · their mistake: <strong>{mistakeLabel(o)}</strong></span>
+        <span class="trap if-not">If they don't fall for it: {o.trap.ifNot}</span>
+      {/if}
       {#if practise}
         {@const s = studySummary(progress.save.openings.progress[o.id])}
         <span class="progress" class:new={s.text === 'New'}>{#if s.known}<span class="known">Known</span>{/if}{s.text}</span>
@@ -115,7 +124,7 @@
   {#key learning.id}
     <OpeningLearn
       line={learning}
-      openings={data.openings}
+      openings={bookFor(learning)}
       startMoves={learnFrom?.line === learning ? learnFrom.moves : null}
       onclose={() => { learning = null; learnFrom = null; }}
       backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
@@ -125,7 +134,7 @@
 {:else if studying}
   <OpeningStudy
     line={studying}
-    openings={data.openings}
+    openings={bookFor(studying)}
     onclose={() => { studying = null; studyMode = 'walk'; if (learnFrom) learning = learnFrom.line; }}
     backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My list'}
     startMode={studyMode}
@@ -180,12 +189,14 @@
   {:else if family}
     <button class="back" onclick={() => (family = null)}>&larr; All families</button>
     <h2>{family}</h2>
+    {#if family === CHEESE_FAMILY}<p class="muted">Fast traps that often work below about 1000. Each line plays out to checkmate if your opponent falls for it, shortest first.</p>{/if}
     <ul class="lines list">{#each familyLines as o (o.id)}{@render line(o)}{/each}</ul>
   {:else}
     {#if popular.length}
       <section class="popular" aria-labelledby="popular-h">
         <h2 id="popular-h" class="eyebrow">Popular</h2>
         <div class="chips">
+          <button class="pop cheese" onclick={() => (family = CHEESE_FAMILY)}>{CHEESE_FAMILY}</button>
           {#each popular as name (name)}<button class="pop" onclick={() => (family = name)}>{name}</button>{/each}
         </div>
       </section>
@@ -245,6 +256,9 @@
   .focus { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: 0 auto 12px; color: var(--muted); font-size: var(--fs-sm); }
   .focus select { flex: 1; min-width: 0; max-width: 360px; }
   .popular { max-width: var(--content); margin: 0 auto 14px; }
+  .pop.cheese { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .trap { color: var(--muted); font-size: var(--fs-sm); }
+  .trap strong { color: var(--bad); }
   .popular .eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .pop { min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 550; }
