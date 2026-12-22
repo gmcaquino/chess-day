@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Faster voice answers**
+- Voice answers no longer wait for you to pause. As soon as the words so far name exactly one square (Board vision) or one legal move, it answers, and in Board vision you can keep calling squares without stopping. Half-heard words never count: a move waits until the piece, the full square and any promotion piece have been said.
+
 **Voice moves**
 - Say your move instead of dragging: a mic button under every board that takes a move (Openings, Midgame, Checkmate, Tactics, Endgames, My games, Play it out, My repertoire). Say it in notation or words, like "e4", "knight f3", "e takes d5", "castles kingside" or "e8 queen". Common mishearings ("see four", "before") are understood; if two pieces fit you pick which one, and anything that isn't legal is never played. In Board vision, say the square to answer, and the mic keeps listening through the run. Voice moves and Keep listening can be switched in Settings. Works in Chrome and Safari, including iPhone.
 

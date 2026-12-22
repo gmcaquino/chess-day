@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestMove, parseMove, parseSquare, tokens } from './voice.js';
+import { bestMove, feedResult, parseMove, parseSquare, quickMove, quickSquare, tokens } from './voice.js';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const uci = (r) => (r.move ? r.move.from + r.move.to + (r.move.promotion ?? '') : null);
@@ -74,5 +74,53 @@ describe('voice moves', () => {
     expect(parseSquare('dee five')).toBe('d5');
     expect(parseSquare('nothing')).toBeNull();
     expect(tokens('castles king side')).toEqual([{ castle: '' }, { side: 'k' }]);
+  });
+});
+
+describe('acting on partial speech', () => {
+  const quick = (text, fen = START) => {
+    const m = quickMove([text], fen);
+    return m ? m.from + m.to + (m.promotion ?? '') : null;
+  };
+
+  it('plays a move as soon as the words name exactly one', () => {
+    expect(quick('e4')).toBe('e2e4');
+    expect(quick('knight f3')).toBe('g1f3');
+    expect(quick('castles kingside', 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1')).toBe('e1g1');
+  });
+
+  it('waits on half-heard words', () => {
+    expect(quick('knight')).toBeNull();
+    expect(quick('e takes')).toBeNull();
+    expect(quick('castle', 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1')).toBeNull();
+    // "e2" is the start of "e2 to e4", and no piece was named: don't guess Be2.
+    expect(quick('e2', 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1')).toBeNull();
+    // A promotion waits for the piece.
+    expect(quick('e8', '8/4P3/8/8/8/8/k7/4K3 w - - 0 1')).toBeNull();
+    expect(quick('e8 queen', '8/4P3/8/8/8/8/k7/4K3 w - - 0 1')).toBe('e7e8q');
+  });
+
+  it('reads a square from partial speech', () => {
+    expect(quickSquare(['echo four'])).toBe('e4');
+    expect(quickSquare(['echo'])).toBeNull();
+  });
+
+  it('acts once per phrase, then only on the words after it', () => {
+    const res = (text, isFinal = false) => Object.assign([{ transcript: text }], { isFinal });
+    const used = new Map();
+    const got = [];
+    const late = [];
+    const cb = { onresult: (a) => late.push(a[0]), oninterim: (a) => (quickSquare(a) ? (got.push(quickSquare(a)), true) : false) };
+    feedResult(res('e'), 0, used, cb);
+    feedResult(res('e 4'), 0, used, cb);
+    feedResult(res('e 4'), 0, used, cb);
+    feedResult(res('e 4 d'), 0, used, cb);
+    feedResult(res('e 4 d 5'), 0, used, cb);
+    feedResult(res('e 4 d 5', true), 0, used, cb);
+    expect(got).toEqual(['e4', 'd5']);
+    expect(late).toEqual([]);
+    // A phrase nothing matched early still reaches the final-result path.
+    feedResult(res('hello', true), 1, used, cb);
+    expect(late).toEqual(['hello']);
   });
 });

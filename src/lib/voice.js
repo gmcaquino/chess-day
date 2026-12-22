@@ -87,7 +87,7 @@ export function tokens(text) {
   return out;
 }
 
-const toMove = (m) => ({ from: m.from, to: m.to, promotion: m.promotion, san: m.san });
+const toMove = (m) => ({ from: m.from, to: m.to, promotion: m.promotion, san: m.san, piece: m.piece });
 
 /**
  * Match a transcript to the legal moves of `fen`.
@@ -170,28 +170,70 @@ export function bestMove(alternatives, fen) {
   return best ?? { none: true, heard: alternatives[0] ?? '' };
 }
 
+/**
+ * A move from a partial (still being spoken) transcript, or null to wait for more.
+ * Only the top alternative counts, and only when it is one move that can't be the start
+ * of a longer phrase: a pawn move or castling, or a piece move with the piece or the
+ * from-square said, and never a promotion whose piece hasn't been said yet.
+ */
+export function quickMove(alternatives, fen) {
+  const text = alternatives[0];
+  if (!text) return null;
+  const r = parseMove(text, fen);
+  if (!r.move) return null;
+  const m = r.move;
+  if (m.san.includes('=') && !m.promotion) return null;
+  const t = tokens(text);
+  const named = m.piece === 'p' || m.san.startsWith('O-O') || t.some((x) => x.piece) || t.filter((x) => x.square).length > 1;
+  return named ? m : null;
+}
+
+/** A square from a partial transcript (top alternative only), or null. */
+export function quickSquare(alternatives) {
+  return alternatives[0] ? parseSquare(alternatives[0]) : null;
+}
+
+const words = (text) => String(text ?? '').trim().split(/\s+/).filter(Boolean);
+
+/**
+ * Feed one speech result through: partial results go to `oninterim` (which returns true
+ * when it acted), final ones to `onresult`. Once a phrase has been acted on, only the words
+ * spoken after that point are passed on, and its final result is checked quietly
+ * (through `oninterim`) so the same answer isn't given twice.
+ * `used` maps result index -> words already acted on.
+ */
+export function feedResult(result, index, used, { onresult, oninterim }) {
+  const skip = used.get(index) ?? 0;
+  const full = [...result].map((a) => words(a.transcript));
+  const alts = full.map((w) => w.slice(skip).join(' ')).filter(Boolean);
+  if (!alts.length) return;
+  if (result.isFinal && !skip) {
+    onresult(alts);
+    return;
+  }
+  if (oninterim && oninterim(alts)) used.set(index, Math.max(skip, full[0]?.length ?? 0));
+}
+
 /** Is speech recognition available in this browser? */
 export function speechSupported() {
   return typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
 /**
- * Start listening. Calls onresult(alternatives[]) for each final phrase, onend() when the
- * recogniser stops, onerror(code) on errors. Returns stop().
+ * Start listening. Calls oninterim(alternatives[]) as words arrive (return true once it has
+ * acted on them), onresult(alternatives[]) for each final phrase not already acted on,
+ * onend() when the recogniser stops, onerror(code) on errors. Returns stop().
  */
-export function listen({ continuous = false, onresult, onend = () => {}, onerror = () => {} }) {
+export function listen({ continuous = false, onresult, oninterim = null, onend = () => {}, onerror = () => {} }) {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const rec = new Rec();
   rec.lang = 'en-US';
   rec.continuous = continuous;
-  rec.interimResults = false;
+  rec.interimResults = Boolean(oninterim);
   rec.maxAlternatives = 5;
+  const used = new Map();
   rec.onresult = (e) => {
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const r = e.results[i];
-      if (!r.isFinal) continue;
-      onresult([...r].map((a) => a.transcript.trim()).filter(Boolean));
-    }
+    for (let i = e.resultIndex; i < e.results.length; i++) feedResult(e.results[i], i, used, { onresult, oninterim });
   };
   rec.onerror = (e) => onerror(e.error);
   rec.onend = () => onend();
