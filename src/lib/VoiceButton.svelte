@@ -2,7 +2,7 @@
   import { onDestroy } from 'svelte';
   import { progress } from './progress.svelte.js';
   import { voiceOn, voiceListenOn } from './settings.js';
-  import { bestMove, listen, parseSquare, speechSupported } from './voice.js';
+  import { bestMove, listen, parseSquare, quickMove, quickSquare, speechSupported } from './voice.js';
 
   /**
    * Microphone button for saying a move (or, with mode 'square', a square).
@@ -53,6 +53,29 @@
     } else note = `Heard “${r.heard}”. That isn't a legal move here.`;
   }
 
+  // Partial speech: answer as soon as the words so far name exactly one answer, without
+  // waiting for the pause that ends the phrase. Returns true when it acted.
+  function early(alternatives) {
+    if (mode === 'square') {
+      if (!active) return false;
+      const sq = quickSquare(alternatives);
+      if (!sq) return false;
+      choices = [];
+      note = '';
+      onsquare(sq);
+      return true;
+    }
+    const pos = position();
+    if (!pos) return false;
+    const m = quickMove(alternatives, pos.fen);
+    if (!m || (pos.dests && !pos.dests.get(m.from)?.includes(m.to))) return false;
+    choices = [];
+    note = m.san;
+    onmove(m.from, m.to, m.promotion);
+    if (!keep) stop?.(); // one tap = one move; the rest of the phrase isn't needed
+    return true;
+  }
+
   function pick(m) {
     choices = [];
     const pos = position();
@@ -68,6 +91,7 @@
     stop = listen({
       continuous: keep,
       onresult: heard,
+      oninterim: early,
       onerror: (code) => {
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           wanted = false;
