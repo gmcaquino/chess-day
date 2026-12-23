@@ -11,19 +11,20 @@
   import { movableDests } from './midgame.js';
   import { DEFAULT_SETTINGS } from './settings.js';
   import { playMove } from './sound.js';
-  import { isPlayerPly, learnPaths, learnTree, moveKey, openingProgress, pathPositions, pathSan, plyLabel } from './learn.js';
+  import { autoReply, backTarget, learnArrow, learnOptions, learnPaths, learnTree, newLearnedKey, openingProgress, pathPositions, pathSan, plyLabel } from './learn.js';
   import { bookIndex, bookOptions, lineAt, otherReplies } from './book.js';
   import { loadPopularity } from './data/popularity.js';
 
   /**
-   * Learn mode: the opening's own moves are played, then the player plays their
-   * side and the opponent's most common book reply is played for them (Other
-   * replies lets them switch to another). At each of the player's branches the
-   * pane asks how to proceed, listing each book move with how often masters
+   * Learn mode: from the initial position the player plays their own side, with
+   * an arrow on each move not learned yet; only moves they play count as
+   * learned. The opponent's moves are played for them: the opening's own first,
+   * then the most common book reply (Other replies lets them switch to
+   * another). At each of the player's branches the pane asks how to proceed, listing each book move with how often masters
    * play it. Pick one (or play it on the board) and the line carries on; Back
    * a move to try another branch. Off-book moves are taken back with a hint.
    * Props: line (the opening), openings (all lines), onclose, backLabel,
-   *        startMoves (resume at these moves), onstudy(line, mode) to open the drill ('drill') or walkthrough ('walk') for the line so far
+   *        startMoves (resume at these moves), onstudy(line, mode, moves) to open the drill ('drill') or walkthrough ('walk') for the line so far, then resume Learn at `moves`
    */
   let { line, openings, startMoves = null, onclose = () => {}, backLabel = 'My list', onstudy = () => {} } = $props();
 
@@ -49,31 +50,31 @@
   const positions = $derived(pathPositions(moves));
   const sans = $derived(pathSan(moves));
   const pos = $derived(positions.at(-1));
-  const options = $derived(bookOptions(index, moves, popularity));
+  const options = $derived(learnOptions(bookOptions(index, moves, popularity), line.uci, moves.length));
   const turn = $derived(moves.length % 2 === 0 ? 'white' : 'black');
   const yours = $derived(turn === side);
   const ended = $derived(!auto && options.length === 0);
-  const current = $derived(lineAt(index, moves));
+  const current = $derived(moves.length < base ? line : lineAt(index, moves));
   const single = $derived(options.length === 1 ? options[0] : null);
-  const fresh = $derived(single && yours && !learned[moveKey([...moves, single.uci], moves.length)]);
-  const shapes = $derived(single && fresh && !auto ? [{ orig: single.uci.slice(0, 2), dest: single.uci.slice(2, 4), brush: 'green' }] : []);
+  const shapes = $derived(auto ? [] : learnArrow(paths, moves, side, options, learned));
+  const canBack = $derived(backTarget(moves.length - 1, side, base) < moves.length);
   const movable = $derived(!auto && options.length ? { color: turn, dests: movableDests(pos.fen) } : null);
   const lastNote = $derived(moves.length ? (trapNote(line, moves.length - 1) ?? moveNote(positions.at(-2).fen, sans.at(-1))) : '');
   const others = $derived(auto ? [] : otherReplies(index, moves, side, base, popularity));
-  const crumb = $derived(`${line.family || line.name} › ${movesText(sans)}`);
+  const crumb = $derived([line.family || line.name, movesText(sans)].filter(Boolean).join(' › '));
   const title = $derived(
     ended ? 'End of the book line' : options.length > 1 ? 'How would you like to proceed?' : yours ? `Your move: ${single?.label}` : 'Book reply',
   );
 
-  /** Play a move, record it if it was yours, then carry on through forced book replies. */
+  /** Play a move, record it if it was yours, then carry on with the opponent's reply. */
   function play(uci) {
-    const i = moves.length;
     const next = [...moves, uci];
     playMove(pos.fen, pathPositions(next).at(-1).fen);
-    if (isPlayerPly(i, side) && !learned[moveKey(next, i)]) {
+    const key = newLearnedKey(next, side, learned);
+    if (key) {
       newCount++;
       progress.update((s) => {
-        s.openings.learned = { ...(s.openings.learned ?? {}), [moveKey(next, i)]: Date.now() };
+        s.openings.learned = { ...(s.openings.learned ?? {}), [key]: Date.now() };
       });
       if (!logged) {
         logged = true;
@@ -85,16 +86,15 @@
     forward();
   }
 
-  // After a move: the opponent's most common book reply is played for you; on your turn a choice opens the pane.
+  // After a move: the opponent's reply is played for you; on your turn a choice opens the pane.
   function forward() {
     clearTimeout(timer);
-    const opts = bookOptions(index, moves, popularity);
-    const theirs = moves.length % 2 !== (side === 'white' ? 0 : 1);
-    if (moves.length < base || (opts.length && theirs)) {
+    const reply = autoReply(learnOptions(bookOptions(index, moves, popularity), line.uci, moves.length), moves.length, side);
+    if (reply) {
       auto = true;
       timer = setTimeout(() => {
         auto = false;
-        play(moves.length < base ? line.uci[moves.length] : opts[0].uci);
+        play(reply);
       }, moves.length < base ? 450 : 600);
       return;
     }
@@ -118,25 +118,21 @@
   }
 
   function back() {
-    clearTimeout(timer);
-    auto = false;
-    note = '';
-    if (moves.length > base) moves = moves.slice(0, -1);
-    paneOpen = true;
+    if (canBack) backTo(moves.length - 1);
   }
 
-  /** Jump back to an earlier move (not before the opening's own moves). */
+  /** Jump back to an earlier move (inside the opening's own moves, to your turn). */
   function backTo(n) {
     clearTimeout(timer);
     auto = false;
     note = '';
-    moves = moves.slice(0, Math.max(base, n));
+    moves = moves.slice(0, backTarget(n, side, base));
     paneOpen = true;
   }
 
   function onkey(e) {
     if (e.target.closest?.('input, textarea, select')) return;
-    if (e.key === 'ArrowLeft' && moves.length > base) back();
+    if (e.key === 'ArrowLeft' && canBack) back();
     else return;
     e.preventDefault();
   }
@@ -162,8 +158,8 @@
   {#snippet stage()}
   <div class="stage">
     <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
-    {#if !auto && moves.length >= base}
-      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {note} {crumb} {ended} canBack={moves.length > base} onpick={play} onback={back} ondrill={() => onstudy(current, 'drill')} />
+    {#if !auto}
+      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {note} {crumb} {ended} {canBack} onpick={play} onback={back} ondrill={() => onstudy(current, 'drill', [...moves])} />
     {/if}
   </div>
   {/snippet}
@@ -177,14 +173,14 @@
     {#each sans as san, i (i)}
       <li class:black={i % 2 === 1}>
         {#if i % 2 === 0}<span class="num">{i / 2 + 1}.</span>{/if}
-        <button class="move" class:fixed={i < base} disabled={i + 1 < base || i + 1 === moves.length} onclick={() => backTo(i + 1)}>{san}</button>
+        <button class="move" class:fixed={i < base} disabled={i + 1 === moves.length || backTarget(i + 1, side, base) >= moves.length} onclick={() => backTo(i + 1)}>{san}</button>
       </li>
     {/each}
   </ol>
   <div class="actions">
-    <button onclick={back} disabled={moves.length <= base}>&lsaquo; Back a move</button>
-    <button onclick={() => onstudy(current, 'drill')}>Drill this line</button>
-    <button onclick={() => onstudy(current, 'walk')}>Play this line</button>
+    <button onclick={back} disabled={!canBack}>&lsaquo; Back a move</button>
+    <button onclick={() => onstudy(current, 'drill', [...moves])}>Drill this line</button>
+    <button onclick={() => onstudy(current, 'walk', [...moves])}>Play this line</button>
   </div>
   {/snippet}
   </TrainLayout>

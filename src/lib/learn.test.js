@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { branchNote, branchPoint, learnPaths, learnTree, moveKey, nextPathIndex, openingProgress, pathPositions, pathSan, unlearnedPlies } from './learn.js';
+import { autoReply, backTarget, branchNote, branchPoint, learnArrow, learnOptions, learnPaths, learnTree, moveKey, newLearnedKey, nextPathIndex, openingProgress, pathPositions, pathSan, unlearnedPlies } from './learn.js';
+import { bookIndex, bookOptions } from './book.js';
 
 // A small Italian-style tree. Root: 1.e4 e5 2.Nf3 Nc6 3.Bc4
 const L = (id, uci) => ({ id, uci, san: [] });
@@ -62,5 +63,68 @@ describe('learn paths', () => {
     expect(pos).toHaveLength(8);
     expect(pos[1].lastMove).toEqual(['e2', 'e4']);
     expect(pos[0].fen.startsWith('rnbqkbnr/pppppppp')).toBe(true);
+  });
+});
+
+describe('playing the opening yourself', () => {
+  const index = bookIndex([...openings.map((o) => ({ ...o, name: `L${o.id}` }))]);
+  const paths = learnPaths(learnTree(openings, root), 'white');
+  const at = (moves) => learnOptions(bookOptions(index, moves), root.uci, moves.length);
+  const count = (learned) => openingProgress(paths, 'white', learned).learned;
+
+  it('starts at the initial position with nothing learned and waits for White', () => {
+    expect(pathPositions([])[0].fen).toBe('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    expect(count({})).toBe(0);
+    expect(autoReply(at([]), 0, 'white')).toBe(null);
+    expect(autoReply(at([]), 0, 'black')).toBe('e2e4');
+  });
+
+  it('offers only the opening\'s own move inside the opening, even when another is more popular', () => {
+    expect(bookOptions(index, []).map((o) => o.uci)).toEqual(['e2e4']);
+    expect(at(['e2e4']).map((o) => o.uci)).toEqual(['e7e5']);
+    const two = [{ uci: 'c7c5' }, { uci: 'e7e5' }];
+    expect(learnOptions(two, root.uci, 1).map((o) => o.uci)).toEqual(['e7e5']);
+    expect(autoReply(learnOptions(two, root.uci, 1), 1, 'white')).toBe('e7e5');
+    expect(learnOptions(two, root.uci, root.uci.length)).toBe(two);
+    expect(learnOptions(two, [], 0)).toBe(two);
+  });
+
+  it('adds exactly one learned move for your move and none for the opponent\'s', () => {
+    const learned = {};
+    const moves = [];
+    const counts = [];
+    for (const u of root.uci) {
+      moves.push(u);
+      const key = newLearnedKey(moves, 'white', learned);
+      if (key) learned[key] = 1;
+      counts.push(count(learned));
+    }
+    expect(counts).toEqual([1, 1, 2, 2, 3]);
+    expect(newLearnedKey(['e2e4'], 'white', learned)).toBe(null);
+  });
+
+  it('shows an arrow for your move until it is learned', () => {
+    expect(learnArrow(paths, [], 'white', at([]))).toEqual([{ orig: 'e2', dest: 'e4', brush: 'green' }]);
+    expect(learnArrow(paths, [], 'white', at([]), { e2e4: 1 })).toEqual([]);
+    expect(learnArrow(paths, ['e2e4'], 'white', at(['e2e4']))).toEqual([]); // opponent's turn
+    // After the opening, a White branch arrows the repertoire move, else the first option.
+    const bc5 = [...root.uci, 'f8c5'];
+    const branch = [{ uci: 'b2b4' }, { uci: 'c2c3' }];
+    expect(learnArrow(paths, bc5, 'white', branch)[0]).toMatchObject({ orig: 'c2', dest: 'c3' });
+    expect(learnArrow(paths, [...root.uci, 'h7h6'], 'white', branch)[0]).toMatchObject({ orig: 'b2', dest: 'b4' });
+  });
+
+  it('goes back to your own turn inside the opening', () => {
+    // White, five-move opening: from 4 plies back to 2, then 0.
+    expect(backTarget(3, 'white', 5)).toBe(2);
+    expect(backTarget(1, 'white', 5)).toBe(0);
+    expect(backTarget(-1, 'white', 5)).toBe(0);
+    // Black keeps White's first move, also with a one-move opening.
+    expect(backTarget(2, 'black', 5)).toBe(1);
+    expect(backTarget(0, 'black', 1)).toBe(1);
+    // After the opening, and in repertoire Learn (no opening moves), one move at a time.
+    expect(backTarget(5, 'white', 5)).toBe(5);
+    expect(backTarget(6, 'white', 5)).toBe(6);
+    expect(backTarget(0, 'black', 0)).toBe(0);
   });
 });
