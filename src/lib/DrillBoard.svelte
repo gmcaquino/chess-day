@@ -25,6 +25,7 @@
   let picker;
   let shownFen; // last position drawn, for the move sound
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let gone = false; // restarted or closed: a drill that no longer exists must not report back
 
   function sync(movable = true) {
     const c = drill.chess;
@@ -42,6 +43,7 @@
   async function opponent() {
     while (!drill.done && !drill.playerTurn) {
       await wait(350);
+      if (gone) return;
       drill.advance();
       sync(false);
     }
@@ -82,6 +84,7 @@
       sync(false);
       ground.setAutoShapes([{ orig: sq[0], dest: sq[1], brush: 'green' }]);
       await wait(1400);
+      if (gone) return;
       ground.setAutoShapes([]);
       drill.playExpected();
     } else if (r.result === 'switched') {
@@ -116,7 +119,10 @@
     });
     sync(false);
     opponent();
-    return () => ground.destroy();
+    return () => {
+      gone = true;
+      ground.destroy();
+    };
   });
 </script>
 

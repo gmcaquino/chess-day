@@ -45,6 +45,10 @@
   const step = $derived(steps[ply]);
   const record = $derived(progress.save.openings.progress[line.id]);
   const others = $derived(ply > 0 ? otherBookMoves(openings, line, ply - 1) : []);
+  // A running memory drill must not spell out the line; it shows again once the drill ends.
+  const lineText = $derived(
+    mode !== 'drill' ? movesText(line.san) : drillResult ? movesText((drillLine ?? line).san) : ''
+  );
 
   function go(to) {
     ply = Math.max(0, Math.min(line.san.length, to));
@@ -108,7 +112,7 @@
   {#snippet heading()}
   <div class="heading">
     <h2>{line.name}</h2>
-    <p class="muted">{line.eco} · {movesText(line.san)}</p>
+    {#if line.eco || lineText}<p class="muted">{[line.eco, lineText].filter(Boolean).join(' · ')}</p>{/if}
     <div class="tabs segmented" role="tablist">
       <button role="tab" aria-selected={mode === 'walk'} onclick={() => (mode = 'walk')}>Walkthrough</button>
       <button role="tab" aria-selected={mode === 'drill'} onclick={startDrill}>Memory drill</button>

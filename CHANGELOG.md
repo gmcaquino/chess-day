@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Memory drill keeps the line hidden**
+- The moves of the line are no longer written above the board while a Memory drill runs; the full line appears once the drill ends.
+
 **Learn lets you play the opening's own moves**
 - Openings Learn now starts from the initial position. You play your side's moves yourself, with an arrow on each one you haven't learned, and only moves you play count as learned.
 
