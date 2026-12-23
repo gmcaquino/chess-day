@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Openings on phones: move choices under the board**
+- On phones, the Learn move choices now sit in a strip under the board instead of a panel over it, so the whole board stays visible and nothing reopens over it after each move. The strip shows the top three moves (more are one tap away), and after a pick the board and choices scroll into view together. Desktop is unchanged.
+
 **Cheese openings**
 - A Cheese openings playlist in Openings > Browse: seven fast traps that often work below about 1000 (Fool's Mate, Scholar's Mate, Legal's Mate, Blackburne Shilling, Stafford, Englund and Kieninger), each played out to checkmate, shortest first. Every line shows which side you play, the opponent's mistake and what to do if they don't fall for it. Learn and Play work as for other lines, the board flips for Black's traps, Learn points out the mistake as it happens, and the lines can be added to My list or found by search.
 

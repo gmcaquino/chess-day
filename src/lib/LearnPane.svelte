@@ -5,6 +5,8 @@
    * The "How would you like to proceed?" pane: a frosted-glass panel that floats
    * over the right side of the board without changing its size. When collapsed
    * it is fully hidden behind a small ‹ button at the board's right edge.
+   * On phones it is a strip under the board instead, always shown, so the whole
+   * board stays visible.
    * Props: open (bindable), options, title, note (gentle correction), crumb,
    *        onpick(uci), onback, ondrill, canBack, ended
    */
@@ -13,7 +15,15 @@
   // Keep the pane short: the most played moves first, the rest one tap away.
   // Phones show one fewer so the pane and its buttons fit on the board.
   const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 480px)').matches;
-  const SHOWN = narrow ? 4 : 5;
+  const SHOWN = narrow ? 3 : 5;
+  const strip = narrow;
+  const shown = $derived(open || strip);
+  let root;
+  // In the strip, keep the board and the choices in view together after each pick.
+  function pick(uci) {
+    onpick(uci);
+    if (strip) requestAnimationFrame(() => root?.parentElement?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }
   let more = $state(false);
   let lastKey = '';
   $effect.pre(() => {
@@ -23,20 +33,20 @@
   const visible = $derived(more ? options : options.slice(0, SHOWN));
 </script>
 
-<div class="overlay">
-  <aside class="pane" class:open aria-hidden={!open} inert={!open} aria-label="Next move choices">
+<div class="overlay" class:strip bind:this={root}>
+  <aside class="pane" class:open={shown} aria-hidden={!shown} inert={!shown} aria-label="Next move choices">
     <div class="head">
       {#if crumb}<p class="crumb">{crumb}</p>{/if}
-      <button class="collapse" onclick={() => (open = false)} aria-label="Hide the move choices">›</button>
+      {#if !strip}<button class="collapse" onclick={() => (open = false)} aria-label="Hide the move choices">›</button>{/if}
     </div>
     {#if note}<p class="note" role="status">{note}</p>{/if}
     <h3>{title}</h3>
     {#if options.length}
-      <p class="sub">Tap an option or play it on the board.{' '}{#if options.some((o) => o.share !== null)}<span class="legend">% = share of master games.</span>{/if}</p>
+      <p class="sub" class:hide={strip}>Tap an option or play it on the board.{' '}{#if options.some((o) => o.share !== null)}<span class="legend">% = share of master games.</span>{/if}</p>
       <ul class="options">
         {#each visible as o (o.uci)}
           <li>
-            <button class="option" onclick={() => onpick(o.uci)}>
+            <button class="option" onclick={() => pick(o.uci)}>
               <span class="mv">{o.label}</span>
               <span class="name"><span class="nm">{o.name.replace(/^[^:]+:\s*/, '') || o.name}</span>{#if o.main}<span class="main">main line</span>{/if}</span>
               {#if o.share !== null}
@@ -56,7 +66,7 @@
       <button class="primary" onclick={ondrill}>Drill this line</button>
     </div>
   </aside>
-  {#if !open}
+  {#if !shown}
     <button class="reveal" onclick={() => (open = true)} aria-label="Show the move choices">‹</button>
   {/if}
 </div>
@@ -138,6 +148,23 @@
     font-size: 1.3rem;
     line-height: 1;
     pointer-events: auto;
+  }
+  /* Phones: a strip in the page flow under the board, not a panel over it. */
+  .overlay.strip { position: static; overflow: visible; pointer-events: auto; margin-top: 8px; }
+  .sub.hide { display: none; }
+  .strip .pane {
+    position: static;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    transform: none;
+    visibility: visible;
+    transition: none;
+    border-color: var(--border);
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
   }
   @media (max-width: 480px) {
     .pane { width: 62%; padding: 8px; gap: 4px; }
