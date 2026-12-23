@@ -89,3 +89,18 @@ export function mainContinuation(index, moves) {
   }
   return lineAt(index, path);
 }
+
+/**
+ * The opponent's replies the player could have faced instead of the last move,
+ * when that move was the opponent's and was one of several book replies
+ * (Learn plays the most common one for you). Otherwise []. `side` is 'white' | 'black';
+ * moves before `base` (the opening's own moves) never count.
+ */
+export function otherReplies(index, moves, side, base = 0, popularity = {}) {
+  const i = moves.length - 1;
+  if (i < base || i < 0) return [];
+  const theirs = i % 2 === (side === 'white' ? 1 : 0);
+  if (!theirs) return [];
+  const opts = bookOptions(index, moves.slice(0, -1), popularity);
+  return opts.length > 1 ? opts.map((o) => ({ ...o, played: o.uci === moves[i] })) : [];
+}

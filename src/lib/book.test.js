@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookIndex, bookOptions, isBookMove, lineAt, mainContinuation } from './book.js';
+import { bookIndex, bookOptions, isBookMove, lineAt, mainContinuation, otherReplies } from './book.js';
 import { branchPositions, moveShare, shareText } from './data/popularity.js';
 
 const o = (id, name, uci) => ({ id, name, eco: 'B20', family: name.split(':')[0], uci, san: [] });
@@ -70,5 +70,26 @@ describe('popularity data', () => {
     expect(shareText(0.64)).toBe('0.6%');
     expect(shareText(0.2)).toBe('rare');
     expect(shareText(null)).toBe('');
+  });
+});
+
+describe('other replies', () => {
+  it('lists the alternatives to an opponent reply that had several book choices', () => {
+    // White studies 1.e4: after 1...c5 2.Nf3, Black had d6 and e6.
+    const r = otherReplies(index, ['e2e4', 'c7c5', 'g1f3', 'e7e6'], 'white');
+    expect(r.map((x) => x.label)).toEqual(['2...d6', '2...e6']);
+    expect(r.find((x) => x.played).uci).toBe('e7e6');
+  });
+
+  it('works for Black: White replies are the opponent', () => {
+    const r = otherReplies(index, ['e2e4', 'c7c5', 'g1f3'], 'black', 0, POP);
+    expect(r[0].uci).toBe('g1f3');
+    expect(r.map((x) => x.share)).toEqual([83, 7.5, 6.3]);
+  });
+
+  it('is empty after your own move, a forced reply, or inside the opening itself', () => {
+    expect(otherReplies(index, ['e2e4', 'c7c5', 'g1f3'], 'white')).toEqual([]);
+    expect(otherReplies(index, ['e2e4', 'c7c5', 'b1c3', 'b8c6'], 'white')).toEqual([]);
+    expect(otherReplies(index, ['e2e4', 'c7c5', 'g1f3'], 'black', 3)).toEqual([]);
   });
 });
