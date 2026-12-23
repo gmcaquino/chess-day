@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Defend it**
+- Every cheese trap now has a "Defend it" side next to "Spring it": play the side being trapped, find the safe reply at the critical move, and read why it works, in Learn and Drill.
+
 **Memory drill keeps the line hidden**
 - The moves of the line are no longer written above the board while a Memory drill runs; the full line appears once the drill ends.
 

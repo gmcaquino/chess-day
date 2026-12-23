@@ -1,6 +1,7 @@
 // Memory drill: the player plays their side of an opening line from memory;
 // the opponent's moves are played automatically.
 import { Chess } from 'chess.js';
+import { alsoSafe } from './data/cheese.js';
 
 export class LineDrill {
   /**
@@ -41,7 +42,8 @@ export class LineDrill {
   }
 
   /**
-   * The player tries a move. Returns { result: 'correct' | 'switched' | 'wrong' | 'illegal', expected }.
+   * The player tries a move. Returns { result: 'correct' | 'also' | 'switched' | 'wrong' | 'illegal', expected }.
+   * 'also': another safe move at a defend line's last ply; taken back, not a mistake (`note` says why).
    * 'switched': another book move, so the drill now follows that line (returned as `line`).
    * On a wrong move the mistake is recorded and the board is left unchanged so
    * the UI can show the right move and then call playExpected().
@@ -58,6 +60,11 @@ export class LineDrill {
       this.ply++;
       this.lastMove = [m.from, m.to];
       return { result: 'correct', expected };
+    }
+    const note = alsoSafe(this.line, this.ply, m.san);
+    if (note) {
+      this.chess.undo();
+      return { result: 'also', expected, note };
     }
     if (this.switchLine) {
       const uci = this.chess.history({ verbose: true }).map((x) => x.from + x.to + (x.promotion ?? ''));

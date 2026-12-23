@@ -1,12 +1,13 @@
 <script>
   import { untrack } from 'svelte';
+  import { Chess } from 'chess.js';
   import PositionBoard from './PositionBoard.svelte';
   import TrainLayout from './TrainLayout.svelte';
   import LearnPane from './LearnPane.svelte';
   import { progress } from './progress.svelte.js';
   import { recordStudy } from './drill.js';
   import { moveNote, studySide } from './moveNotes.js';
-  import { trapNote } from './data/cheese.js';
+  import { alsoSafe, trapNote } from './data/cheese.js';
   import { movesText } from './openings.js';
   import { movableDests } from './midgame.js';
   import { DEFAULT_SETTINGS } from './settings.js';
@@ -113,7 +114,8 @@
   function onboard(from, to) {
     const uci = options.find((o) => o.uci.slice(0, 4) === from + to)?.uci;
     if (uci) return play(uci);
-    note = options.length > 1 ? "That one isn't a book move here. Try one of these lines instead." : `Not quite. The book move here is ${single?.label}.`;
+    const also = line.defend && alsoSafe(line, moves.length, new Chess(pos.fen).move({ from, to }).san);
+    note = also || (options.length > 1 ? "That one isn't a book move here. Try one of these lines instead." : `Not quite. The book move here is ${single?.label}.`);
     paneOpen = true;
   }
 
@@ -165,7 +167,10 @@
   {/snippet}
   {#snippet panel()}
   <p class="now"><span class="label">Now in</span> {current.name}</p>
-  {#if lastNote}<p class="note"><strong>{plyLabel(moves.length - 1, sans.at(-1))}</strong> {lastNote}</p>{/if}
+  {#if lastNote}
+    <!-- A defend idea already starts with its move number. -->
+    <p class="note">{#if lastNote !== line.defend?.idea}<strong>{plyLabel(moves.length - 1, sans.at(-1))}</strong>{/if} {lastNote}</p>
+  {/if}
   {#if newCount}
     <p class="count" class:goal={newCount >= batch}>{newCount >= batch ? `Nice session: ${newCount} new moves learned.` : `New this session: ${newCount} of ${batch}`}</p>
   {/if}

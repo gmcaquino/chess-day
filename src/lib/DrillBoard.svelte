@@ -77,6 +77,10 @@
     }
     const r = drill.tryMove(from, to, promotion);
     if (r.result === 'illegal') return sync();
+    if (r.result === 'also') {
+      onstatus({ ply: drill.ply, status: 'also', note: r.note });
+      return sync();
+    }
     if (r.result === 'wrong') {
       const sq = drill.expectedSquares();
       onstatus({ ply: drill.ply, status: 'wrong', expected: r.expected });
