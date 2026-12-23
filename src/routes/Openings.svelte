@@ -128,7 +128,7 @@
       startMoves={learnFrom?.line === learning ? learnFrom.moves : null}
       onclose={() => { learning = null; learnFrom = null; }}
       backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
-      onstudy={(l, mode) => { learnFrom = { line: learning, moves: [...l.uci] }; studyMode = mode; studying = l; learning = null; }}
+      onstudy={(l, mode, at) => { learnFrom = { line: learning, moves: at }; studyMode = mode; studying = l; learning = null; }}
     />
   {/key}
 {:else if studying}

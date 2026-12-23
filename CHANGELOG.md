@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Learn lets you play the opening's own moves**
+- Openings Learn now starts from the initial position. You play your side's moves yourself, with an arrow on each one you haven't learned, and only moves you play count as learned.
+
 **Learn plays the opponent's reply for you**
 - In Openings Learn you now play only your own side. After your move, the opponent's most common book reply is played for you after a short pause. "Other replies" in the move pane lists the alternatives with how often masters play each, and tapping one switches to it. Works whether you play White or Black.
 

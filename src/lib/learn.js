@@ -115,3 +115,45 @@ export function openingProgress(paths, side, learned = {}) {
   for (const k of keys) if (learned[k]) n++;
   return { learned: n, total: keys.size };
 }
+
+/**
+ * The book options Learn offers at ply `ply`: inside the opening's own moves
+ * (`prefix`, its UCI array) only that move, so the player can't leave the line
+ * there; after them, every option.
+ */
+export function learnOptions(options, prefix, ply) {
+  if (ply >= prefix.length) return options;
+  return options.filter((o) => o.uci === prefix[ply]).map((o) => ({ ...o, main: false }));
+}
+
+/** The move the app plays by itself at ply `ply`: the opponent's first option, never one of the player's. */
+export function autoReply(options, ply, side) {
+  return isPlayerPly(ply, side) ? null : (options[0]?.uci ?? null);
+}
+
+/** The arrow for the player's next move (the repertoire move, else the first option), until it is learned. */
+export function learnArrow(paths, moves, side, options, learned = {}) {
+  if (!isPlayerPly(moves.length, side)) return [];
+  const rep = paths.find((p) => p.length > moves.length && moves.every((u, i) => p[i] === u))?.[moves.length];
+  const uci = options.some((o) => o.uci === rep) ? rep : options[0]?.uci;
+  if (!uci || learned[moveKey([...moves, uci], moves.length)]) return [];
+  return [{ orig: uci.slice(0, 2), dest: uci.slice(2, 4), brush: 'green' }];
+}
+
+/** The key to record as learned when the last move of `path` is played, or null (opponent's move, or already learned). */
+export function newLearnedKey(path, side, learned = {}) {
+  const i = path.length - 1;
+  const key = moveKey(path, i);
+  return isPlayerPly(i, side) && !learned[key] ? key : null;
+}
+
+/**
+ * How many moves stay on the board when going back to `n`. Inside the opening's
+ * own moves (`base` of them) you always land on your own turn, so as Black
+ * White's first move stays.
+ */
+export function backTarget(n, side, base) {
+  if (!base) return Math.max(0, n);
+  const t = n < base && !isPlayerPly(n, side) ? n - 1 : n;
+  return Math.max(side === 'white' ? 0 : 1, t);
+}
