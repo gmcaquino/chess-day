@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Learn plays the opponent's reply for you**
+- In Openings Learn you now play only your own side. After your move, the opponent's most common book reply is played for you after a short pause. "Other replies" in the move pane lists the alternatives with how often masters play each, and tapping one switches to it. Works whether you play White or Black.
+
 **Openings on phones: move choices under the board**
 - On phones, the Learn move choices now sit in a strip under the board instead of a panel over it, so the whole board stays visible and nothing reopens over it after each move. The strip shows the top three moves (more are one tap away), and after a pick the board and choices scroll into view together. Desktop is unchanged.
 

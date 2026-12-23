@@ -7,10 +7,10 @@
    * it is fully hidden behind a small ‹ button at the board's right edge.
    * On phones it is a strip under the board instead, always shown, so the whole
    * board stays visible.
-   * Props: open (bindable), options, title, note (gentle correction), crumb,
+   * Props: open (bindable), options, others (the opponent's other book replies to the last move), onother(uci), title, note (gentle correction), crumb,
    *        onpick(uci), onback, ondrill, canBack, ended
    */
-  let { open = $bindable(true), options = [], title = '', note = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false } = $props();
+  let { open = $bindable(true), options = [], others = [], onother = () => {}, title = '', note = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false } = $props();
 
   // Keep the pane short: the most played moves first, the rest one tap away.
   // Phones show one fewer so the pane and its buttons fit on the board.
@@ -60,6 +60,22 @@
       {#if options.length > SHOWN}
         <button class="more" onclick={() => (more = !more)}>{more ? 'Fewer moves' : `${options.length - SHOWN} more book moves`}</button>
       {/if}
+    {/if}
+    {#if others.length}
+      <details class="others">
+        <summary>Other replies ({others.length - 1})</summary>
+        <ul class="options">
+          {#each others as o (o.uci)}
+            <li>
+              <button class="option" class:played={o.played} disabled={o.played} onclick={() => onother(o.uci)} aria-label="{o.label}{o.played ? ', played' : ''}">
+                <span class="mv">{o.label}</span>
+                <span class="name"><span class="nm">{o.played ? 'Played' : o.name.replace(/^[^:]+:\s*/, '') || o.name}</span></span>
+                {#if o.share !== null}<span class="pct">{shareText(o.share)}</span>{/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </details>
     {/if}
     <div class="foot">
       <button onclick={onback} disabled={!canBack}>Back a move</button>
@@ -128,6 +144,10 @@
   .pct { grid-area: pct; font-size: 0.78rem; font-weight: 650; font-variant-numeric: tabular-nums; }
   .bar { grid-area: bar; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--border) 60%, transparent); overflow: hidden; }
   .bar span { display: block; height: 100%; background: rgb(255 255 255 / 0.6); transform-origin: left; animation: fill-in 0.8s var(--ease) both; }
+  .others summary { cursor: pointer; font-size: 0.75rem; color: var(--accent); padding: 2px 0; }
+  .others .options { margin-top: 4px; }
+  .option.played { opacity: 0.7; border-color: var(--accent); }
+  .option:disabled { cursor: default; }
   .foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
   .foot button { min-height: 32px; padding: 0 10px; font-size: 0.8rem; }
   .reveal {

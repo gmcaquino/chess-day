@@ -12,11 +12,13 @@
   import { DEFAULT_SETTINGS } from './settings.js';
   import { playMove } from './sound.js';
   import { isPlayerPly, learnPaths, learnTree, moveKey, openingProgress, pathPositions, pathSan, plyLabel } from './learn.js';
-  import { bookIndex, bookOptions, lineAt } from './book.js';
+  import { bookIndex, bookOptions, lineAt, otherReplies } from './book.js';
   import { loadPopularity } from './data/popularity.js';
 
   /**
-   * Learn mode: the opening's own moves are played, then at every branch the
+   * Learn mode: the opening's own moves are played, then the player plays their
+   * side and the opponent's most common book reply is played for them (Other
+   * replies lets them switch to another). At each of the player's branches the
    * pane asks how to proceed, listing each book move with how often masters
    * play it. Pick one (or play it on the board) and the line carries on; Back
    * a move to try another branch. Off-book moves are taken back with a hint.
@@ -57,6 +59,7 @@
   const shapes = $derived(single && fresh && !auto ? [{ orig: single.uci.slice(0, 2), dest: single.uci.slice(2, 4), brush: 'green' }] : []);
   const movable = $derived(!auto && options.length ? { color: turn, dests: movableDests(pos.fen) } : null);
   const lastNote = $derived(moves.length ? (trapNote(line, moves.length - 1) ?? moveNote(positions.at(-2).fen, sans.at(-1))) : '');
+  const others = $derived(auto ? [] : otherReplies(index, moves, side, base, popularity));
   const crumb = $derived(`${line.family || line.name} › ${movesText(sans)}`);
   const title = $derived(
     ended ? 'End of the book line' : options.length > 1 ? 'How would you like to proceed?' : yours ? `Your move: ${single?.label}` : 'Book reply',
@@ -82,12 +85,12 @@
     forward();
   }
 
-  // After a move: a lone opponent reply is played for you; a choice opens the pane.
+  // After a move: the opponent's most common book reply is played for you; on your turn a choice opens the pane.
   function forward() {
     clearTimeout(timer);
-    const opts = bookOptions(index, moves);
+    const opts = bookOptions(index, moves, popularity);
     const theirs = moves.length % 2 !== (side === 'white' ? 0 : 1);
-    if (moves.length < base || (opts.length === 1 && theirs)) {
+    if (moves.length < base || (opts.length && theirs)) {
       auto = true;
       timer = setTimeout(() => {
         auto = false;
@@ -97,6 +100,14 @@
     }
     auto = false;
     paneOpen = true;
+  }
+
+  /** Take back the opponent's reply and play another one instead. */
+  function switchReply(uci) {
+    clearTimeout(timer);
+    auto = false;
+    moves = moves.slice(0, -1);
+    play(uci);
   }
 
   function onboard(from, to) {
@@ -152,7 +163,7 @@
   <div class="stage">
     <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
     {#if !auto && moves.length >= base}
-      <LearnPane bind:open={paneOpen} {options} {title} {note} {crumb} {ended} canBack={moves.length > base} onpick={play} onback={back} ondrill={() => onstudy(current, 'drill')} />
+      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {note} {crumb} {ended} canBack={moves.length > base} onpick={play} onback={back} ondrill={() => onstudy(current, 'drill')} />
     {/if}
   </div>
   {/snippet}
