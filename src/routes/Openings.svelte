@@ -9,11 +9,14 @@
   import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { quizLines } from '../lib/quiz.js';
-  import { CHEESE_FAMILY, cheeseLines, mistakeLabel } from '../lib/data/cheese.js';
+  import { CHEESE_FAMILY, cheeseLines, defendLines, mistakeLabel } from '../lib/data/cheese.js';
 
   const cheese = cheeseLines();
+  // Each trap's "Defend it" side, by the trap's id; `defending` holds the rows switched to it.
+  const defence = new Map(defendLines().map((d) => [d.id - 10000, d]));
+  let defending = $state({});
   // Trap lines learn and drill on their own: other book moves would lead away from the trap.
-  const bookFor = (o) => (o.trap ? [o] : data.openings);
+  const bookFor = (o) => (o.trap || o.defend ? [o] : data.openings);
 
   let data = $state(null);
   let error = $state('');
@@ -63,11 +66,21 @@
 </script>
 
 {#snippet line(o, practise = false)}
+  {@const defend = !practise && defending[o.id] ? defence.get(o.id) : null}
+  {@const pick = defend ?? o}
   <li class="line">
     <div class="info">
       <span class="name">{o.name}</span>
-      <span class="moves"><span class="chip">{o.eco}</span> {movesText(o.san)}</span>
-      {#if o.trap}
+      <span class="moves"><span class="chip">{o.eco}</span> {defend ? '' : movesText(o.san)}</span>
+      {#if o.trap && !practise}
+        <div class="segmented role-pick" role="radiogroup" aria-label="Side to train for {o.name}">
+          <button role="radio" aria-checked={!defend} onclick={() => (defending[o.id] = false)}>Spring it</button>
+          <button role="radio" aria-checked={!!defend} onclick={() => (defending[o.id] = true)}>Defend it</button>
+        </div>
+      {/if}
+      {#if defend}
+        <span class="trap">You play {defend.side === 'white' ? 'White' : 'Black'} · find the safe reply on move {Math.floor((defend.san.length - 1) / 2) + 1}</span>
+      {:else if o.trap}
         <span class="trap">You play {o.side === 'white' ? 'White' : 'Black'} · mate in {o.mateIn} · their mistake: <strong>{mistakeLabel(o)}</strong></span>
         <span class="trap if-not">If they don't fall for it: {o.trap.ifNot}</span>
       {/if}
@@ -77,12 +90,12 @@
       {/if}
     </div>
     <div class="actions">
-      <button class="primary" onclick={() => learn(o, practise ? 'mine' : 'browse')} aria-label="Learn {o.name}">Learn</button>
+      <button class="primary" onclick={() => learn(pick, practise ? 'mine' : 'browse')} aria-label="Learn {o.name}">Learn</button>
       {#if practise}<button onclick={() => play(o, 'mine')}>Practise</button>{/if}
-      {#if !practise}<button onclick={() => play(o, 'browse')} aria-label="Play {o.name}">Play</button>{/if}
+      {#if !practise}<button onclick={() => play(pick, 'browse')} aria-label="Play {o.name}">Play</button>{/if}
       {#if practise}
         <button class="remove" onclick={() => toggle(o.id)} aria-label="Remove {o.name} from my list">Remove</button>
-      {:else}
+      {:else if !defend}
         <button class="toggle" onclick={() => toggle(o.id)} aria-pressed={study.includes(o.id)}>
           {study.includes(o.id) ? 'In my list' : 'Add'}
         </button>
@@ -139,7 +152,7 @@
     backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My list'}
     startMode={studyMode}
     inList={study.includes(studying.id)}
-    onadd={typeof studying.id === 'number' ? () => toggle(studying.id) : null}
+    onadd={typeof studying.id === 'number' && !studying.defend ? () => toggle(studying.id) : null}
   />
 {:else if tab === 'quiz'}
   {#if mine.length}
@@ -259,6 +272,8 @@
   .pop.cheese { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .trap { color: var(--muted); font-size: var(--fs-sm); }
   .trap strong { color: var(--bad); }
+  .role-pick { justify-self: start; }
+  .role-pick button { white-space: nowrap; }
   .popular .eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 0.75rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .pop { min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 550; }

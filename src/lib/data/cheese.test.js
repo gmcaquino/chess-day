@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { CHEESE_FAMILY, cheeseLines, mistakeLabel, trapNote } from './cheese.js';
+import { CHEESE_FAMILY, cheeseLines, defendLines, mistakeLabel, trapNote } from './cheese.js';
+import { LineDrill } from '../drill.js';
 
 describe('cheese openings', () => {
   const lines = cheeseLines();
@@ -43,5 +44,87 @@ describe('cheese openings', () => {
     expect(trapNote(scholar, 6)).toBe('Checkmate!');
     expect(trapNote(scholar, 2)).toBeNull();
     expect(trapNote({ san: ['e4'] }, 0)).toBeNull();
+  });
+});
+
+// Can the side to move force mate within `n` of its own moves?
+function mateWithin(chess, n) {
+  if (n <= 0) return false;
+  return chess.moves().some((m) => {
+    chess.move(m);
+    const mates =
+      chess.isCheckmate() ||
+      (n > 1 &&
+        !chess.isDraw() &&
+        chess.moves().every((r) => {
+          chess.move(r);
+          const still = mateWithin(chess, n - 1);
+          chess.undo();
+          return still;
+        }));
+    chess.undo();
+    return mates;
+  });
+}
+
+const after = (sans) => {
+  const c = new Chess();
+  for (const s of sans) c.move(s);
+  return c;
+};
+
+describe('defend it', () => {
+  const springs = cheeseLines();
+  const lines = defendLines();
+  const springOf = (d) => springs.find((s) => s.id === d.id - 10000);
+
+  it('gives every trap a line for the trapped side that ends on the safe move, not the blunder', () => {
+    expect(lines.length).toBe(springs.length);
+    for (const d of lines) {
+      const s = springOf(d);
+      expect(d.name).toBe(s.name);
+      expect(d.side).not.toBe(s.side);
+      expect(d.san).toHaveLength(s.trap.mistake + 1);
+      expect(d.san.slice(0, -1)).toEqual(s.san.slice(0, s.trap.mistake));
+      expect(d.defend.blunder).toBe(s.san[s.trap.mistake]);
+      expect(d.san.at(-1)).not.toBe(d.defend.blunder);
+      expect(d.defend.accept).not.toContain(d.defend.blunder);
+      expect(d.uci).toHaveLength(d.san.length);
+      expect(trapNote(d, d.san.length - 1)).toBe(d.defend.idea);
+      expect(trapNote(d, 0)).toBeNull();
+    }
+  });
+
+  it('allows no mate in 2 after the safe move or an accepted one', () => {
+    for (const d of lines) {
+      for (const move of [d.san.at(-1), ...d.defend.accept]) {
+        const c = after([...d.san.slice(0, -1), move]);
+        expect(mateWithin(c, Math.min(2, springOf(d).mateIn)), `${d.name} ${move}`).toBe(false);
+      }
+    }
+  }, 60000);
+
+  it('the blunder does allow a forced mate where the trap is one', () => {
+    for (const name of ["Fool's", "Scholar's", "Legal's", 'Kieninger']) {
+      const d = lines.find((l) => l.name.startsWith(name));
+      expect(mateWithin(after([...d.san.slice(0, -1), d.defend.blunder]), 2), name).toBe(true);
+    }
+  });
+
+  it('drills the safe move: the blunder is a mistake, an accepted move is taken back without one', () => {
+    const scholar = lines.find((l) => l.name === "Scholar's Mate");
+    const drill = new LineDrill(scholar, scholar.side);
+    drill.autoPlay();
+    drill.tryMove('e7', 'e5');
+    drill.autoPlay();
+    drill.tryMove('b8', 'c6');
+    drill.autoPlay();
+    const also = drill.tryMove('d8', 'e7');
+    expect(also.result).toBe('also');
+    expect(also.note).toBe('3...Qe7 is also safe; the move to learn is 3...g6.');
+    expect(drill.mistakes).toEqual([]);
+    expect(drill.tryMove('g8', 'f6')).toMatchObject({ result: 'wrong', expected: 'g6' });
+    expect(drill.tryMove('g7', 'g6').result).toBe('correct');
+    expect(drill.done).toBe(true);
   });
 });

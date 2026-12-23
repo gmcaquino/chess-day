@@ -8,6 +8,7 @@
   import { recordStudy } from './drill.js';
   import { moveNote, namesAlong, studySide } from './moveNotes.js';
   import { linePgn, movesText } from './openings.js';
+  import { trapNote } from './data/cheese.js';
   import { lineUrl } from './lichess.js';
   import { copyText } from './clipboard.js';
   import { otherBookMoves } from './quiz.js';
@@ -138,7 +139,7 @@
         <p>Step through the line one move at a time. Each move comes with a short note on its idea.</p>
       {:else}
         <p class="mv">{moveLabel(ply - 1)}{#if names[ply - 1]}<span class="named"> · {names[ply - 1]}</span>{/if}</p>
-        <p>{step.note}</p>
+        <p>{(line.defend && trapNote(line, ply - 1)) || step.note}</p>
         {#if others.length}
           <p class="others">Other book moves here: {#each others as o, i (o.san)}{i ? ', ' : ''}<strong>{o.san}</strong> ({o.name}){/each}</p>
         {/if}
@@ -166,11 +167,13 @@
     <TrainLayout>
     {#snippet prompt()}
     {@render heading()}
+    {#if !line.defend}
     <div class="side-pick">
       Play as
       <button class:on={side === 'white'} onclick={() => { side = 'white'; startDrill(); }}>White</button>
       <button class:on={side === 'black'} onclick={() => { side = 'black'; startDrill(); }}>Black</button>
     </div>
+    {/if}
     {/snippet}
     {#snippet stage()}
     {#key drillKey}
@@ -191,12 +194,15 @@
             {/each}
           </ul>
         {/if}
+        {#if line.defend}<p>{line.defend.idea}</p>{/if}
         <div class="row">
           <button class="primary" onclick={startDrill}>Drill again</button>
           <button onclick={() => { mode = 'walk'; go(0); }}>Back to walkthrough</button>
         </div>
       {:else if drillStatus?.status === 'wrong'}
         <p class="result bad">Not quite. <span class="detail">The line continues {drillStatus.expected} (shown by the arrow).</span></p>
+      {:else if drillStatus?.status === 'also'}
+        <p class="result ok">{drillStatus.note}</p>
       {:else if drillStatus?.status === 'switched'}
         <p class="result good">Book move. <span class="detail">You're now in {drillStatus.line.name}; the drill follows it from here.</span></p>
       {:else if drillStatus?.status === 'correct'}
