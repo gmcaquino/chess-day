@@ -65,7 +65,7 @@
           <div><dt>Streak</dt><dd>{s.streak}</dd></div>
         </dl>
         {#if s.recent < s.games}
-          <p class="fine aside">Chart and success rate cover your last {plural(s.recent, unit)}.</p>
+          <p class="fine aside">Chart, success rate and best cover your last {plural(s.recent, unit)}.</p>
         {/if}
       {:else}
         <p class="empty">No results yet. <a href={href(key)}>Start training</a></p>
