@@ -103,6 +103,10 @@
       column-gap: 24px;
       align-items: start;
     }
+    /* A docked Learn pane fills only the room beside the board and scrolls inside itself (see
+       LearnPane.svelte). The column still counts in the page height, so nothing ends up under the nav. */
+    .side:has(> :global(.docked)) { display: flex; flex-direction: column; align-self: stretch; }
+    .side:has(> :global(.docked)) > :global(:not(.docked)) { flex-shrink: 0; }
     /* The verdict row takes 56px: the board gives it up unless the window is tall enough for both. */
     .train.has-verdict {
       --board-size: min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px));

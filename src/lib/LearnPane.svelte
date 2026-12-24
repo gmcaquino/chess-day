@@ -1,26 +1,35 @@
 <script>
+  import { untrack } from 'svelte';
   import { shareText } from './data/popularity.js';
   import LineComplete from './LineComplete.svelte';
 
   /**
-   * The "How would you like to proceed?" pane: a frosted-glass panel that floats
-   * over the right side of the board without changing its size. When collapsed
-   * it is fully hidden behind a small ‹ button at the board's right edge.
-   * On phones it is a strip under the board instead, always shown, so the whole
+   * The "How would you like to proceed?" pane. On desktop it is docked in the
+   * side column beside the board (`docked`), so it never covers a square.
+   * Narrower or shorter windows float it over the right side of the board
+   * without changing its size; collapsed, it is fully hidden behind a small ‹
+   * button at the board's right edge. On phones it is a strip under the board instead, always shown, so the whole
    * board stays visible. Once the line has ended it offers what to do next.
    * Props: open (bindable), options, others (the opponent's other book replies to the last move), onother(uci), title, crumb,
    *        onpick(uci), onback, ondrill, canBack, ended,
-   *        name (the finished line), onnext (null if there is no next line), onchoices
+   *        name (the finished line), onnext (null if there is no next line), onchoices,
+   *        docked, waiting (docked only: a book move is being played; keep the space, show nothing)
    */
-  let { open = $bindable(true), options = [], others = [], onother = () => {}, title = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false, name = '', onnext = null, onchoices = () => {} } = $props();
+  let { open = $bindable(true), options = [], others = [], onother = () => {}, title = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false, name = '', onnext = null, onchoices = () => {}, docked = false, waiting = false } = $props();
 
   // Keep the pane short: the most played moves first, the rest one tap away.
   // Phones show one fewer so the pane and its buttons fit on the board.
   const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 480px)').matches;
   const SHOWN = narrow ? 3 : 5;
-  const strip = narrow;
+  const strip = $derived(narrow && !docked); // a window widened past phone size docks
   const shown = $derived(open || strip);
-  let root;
+  let root = $state();
+  // While waiting, hold the docked height so the side panel below doesn't jump.
+  let held = $state(null);
+  $effect.pre(() => {
+    const hold = waiting;
+    untrack(() => (held = hold && root ? root.offsetHeight : null));
+  });
   // In the strip, keep the board and the choices in view together after each pick.
   function pick(uci) {
     onpick(uci);
@@ -35,7 +44,7 @@
   const visible = $derived(more ? options : options.slice(0, SHOWN));
 </script>
 
-<div class="overlay" class:strip bind:this={root}>
+<div class="overlay" class:strip class:docked class:waiting inert={waiting} style:height={held ? `${held}px` : null} bind:this={root}>
   <aside class="pane" class:glass={strip && ended} class:ended class:open={shown} aria-hidden={!shown} inert={!shown} aria-label="Next move choices">
     <div class="head">
       {#if crumb}<p class="crumb">{crumb}</p>{/if}
@@ -88,7 +97,7 @@
     </div>
   </aside>
   {#if !shown}
-    <button class="reveal" onclick={() => (open = true)} aria-label="Show the move choices">‹</button>
+    <button class="reveal" onclick={() => (open = true)} aria-label="Show the move choices">{docked ? 'Show the move choices' : '‹'}</button>
   {/if}
 </div>
 
@@ -194,6 +203,19 @@
   }
   /* A finished line's strip takes the shared glass look; its rim needs a positioned box. */
   .strip .pane.glass { position: relative; top: 0; right: 0; border-color: transparent; border-radius: var(--radius); box-shadow: var(--glass-shadow); }
+  /* Desktop: a card in the side column (see TrainLayout.svelte). It takes the height it needs and
+     scrolls inside itself when the column is short. */
+  .overlay.docked { position: static; overflow: visible; pointer-events: auto; display: flex; flex-direction: column; flex: 1 0 auto; height: 0; min-height: 180px; max-height: max-content; }
+  /* Collapsed, finished or waiting, it is just as tall as it is: the Line complete card is never cut. */
+  .overlay.docked:has(.reveal, .ended) { flex: none; height: auto; min-height: auto; }
+  .overlay.docked.waiting { flex: none; max-height: none; }
+  .docked .pane { position: static; width: auto; max-height: none; min-height: 0; transform: none; transition: none; border-color: var(--border); box-shadow: none; }
+  .docked .pane:not(.open) { display: none; }
+  .docked .option { padding: 3px 8px; }
+  /* Back a move and Drill stay in view when the pane has to scroll. */
+  .docked .pane:not(.ended) .foot { position: sticky; bottom: -10px; margin: 0 -10px -10px; padding: 6px 10px 10px; background: var(--surface-solid); box-shadow: 0 -12px 10px -6px var(--surface-solid); } /* the shadow fades options hidden below */
+  .docked .reveal { position: static; transform: none; align-self: start; width: auto; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: none; font-size: var(--fs-sm); }
+  .overlay.docked.waiting :is(.pane, .reveal) { visibility: hidden; }
   @media (max-width: 480px) {
     .pane { width: 62%; padding: 8px; gap: 4px; }
     .option { padding: 3px 6px; }
