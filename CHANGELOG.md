@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Openings: just Learn and Drill**
+- Every line now has two training buttons, Learn and Drill. Drill holds Memory drill, Quiz and Review, and the Quiz tab is gone. Play, Practise, Walkthrough and "Play this line" are gone too; Copy PGN and Open on Lichess moved into Learn. A line you have only learned now reads "Studied 2×", and your progress carries over.
+
 **Line complete card**
 - Reaching the end of a line in Openings Learn or a Memory drill now shows a "Line complete" card: Drill it, Next line or Back to choices. It replaces "End of the book line", "Drill again" and "Back to walkthrough".
 

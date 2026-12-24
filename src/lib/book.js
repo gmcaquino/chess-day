@@ -61,8 +61,8 @@ export function bookOptions(index, moves, popularity = {}) {
 }
 
 /**
- * An opening object for the moves played so far, for the drill and the
- * walkthrough: the dataset line itself when one ends here, otherwise the
+ * An opening object for the moves played so far, for the drill and the Learn
+ * pane: the dataset line itself when one ends here, otherwise the
  * named line it belongs to with these exact moves.
  */
 export function lineAt(index, moves) {

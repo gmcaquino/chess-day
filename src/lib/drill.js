@@ -96,10 +96,29 @@ export class LineDrill {
   }
 }
 
-/** Update a study record after a walkthrough or drill. */
+/**
+ * The learned moves that belong to `line`, for reviewing it in Drill: `side`'s
+ * moves on the way to its end and, unless it is a trap or Defend it line, beyond
+ * it. A position reached by another move order doesn't count.
+ */
+export function lineLearned(learned, line, side) {
+  const full = `${line.uci.join(' ')} `;
+  const beyond = !line.trap && !line.defend;
+  return Object.fromEntries(
+    Object.entries(learned).filter(([key]) => {
+      const mine = (key.split(' ').length % 2 === 1) === (side === 'white');
+      return mine && (full.startsWith(`${key} `) || (beyond && key.startsWith(full)));
+    }),
+  );
+}
+
+/**
+ * Update a study record: 'learn' (a visit to Learn) or 'drill'. Learn visits are
+ * saved as `walkthroughs`, the name existing saves use.
+ */
 export function recordStudy(progressMap, id, kind, mistakes = 0, now = Date.now()) {
   const r = (progressMap[id] ||= { walkthroughs: 0, drills: 0, perfectDrills: 0, lastPracticed: null });
-  if (kind === 'walkthrough') r.walkthroughs++;
+  if (kind === 'learn') r.walkthroughs++;
   if (kind === 'drill') {
     r.drills++;
     if (mistakes === 0) r.perfectDrills = (r.perfectDrills || 0) + 1;
@@ -128,7 +147,7 @@ export function studySummary(record, now = Date.now()) {
   const d = record?.drills ?? 0;
   const p = record?.perfectDrills ?? 0;
   if (!w && !d) return { text: 'New', known: false };
-  const parts = [d ? `Drilled ${d}×` : `Walked through ${w}×`];
+  const parts = [d ? `Drilled ${d}×` : `Studied ${w}×`];
   if (p) parts.push(`${p} perfect`);
   if (record.lastPracticed) parts.push(daysAgo(record.lastPracticed, now));
   return { text: parts.join(' · '), known: p > 0 };
@@ -152,7 +171,7 @@ export function listSummary(ids = [], progressMap = {}) {
  * Which line of My list to practise next, or null for fewer than 2 lines.
  * New lines first (list order), then lines not yet known (studied longest ago),
  * then the line studied longest ago.
- * Returns { id, reason } where reason is 'New to you', 'Not known yet' or 'Last practised …'.
+ * Returns { id, reason } where reason is 'New to you', 'Not known yet' or 'Last studied …'.
  */
 export function nextToPractise(ids, progressMap = {}, now = Date.now()) {
   if (!ids || ids.length < 2) return null;
@@ -165,5 +184,5 @@ export function nextToPractise(ids, progressMap = {}, now = Date.now()) {
   if (unknown.length) return { id: oldest(unknown), reason: 'Not known yet' };
   const id = oldest(ids);
   const t = rec(id)?.lastPracticed;
-  return { id, reason: t ? `Last practised ${daysAgo(t, now)}` : 'Keep it fresh' };
+  return { id, reason: t ? `Last studied ${daysAgo(t, now)}` : 'Keep it fresh' };
 }
