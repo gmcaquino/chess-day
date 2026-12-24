@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Rating chart on phones**
+- Tapping the chart on Your progress now shows that result's rating and date until you tap elsewhere, and the note says Best covers the recent results only.
+
 **Midgame explanations match the verdict**
 - The explanation no longer says a move loses or wins material when the engine's score says otherwise, and it counts material only after an exchange is finished.
 
