@@ -114,17 +114,17 @@ describe('playing the opening yourself', () => {
     expect(learnArrow(paths, [...root.uci, 'h7h6'], 'white', branch)[0]).toMatchObject({ orig: 'b2', dest: 'b4' });
   });
 
-  it('goes back to your own turn inside the opening', () => {
+  it('goes back to your own turn', () => {
     // White, five-move opening: from 4 plies back to 2, then 0.
-    expect(backTarget(3, 'white', 5)).toBe(2);
-    expect(backTarget(1, 'white', 5)).toBe(0);
-    expect(backTarget(-1, 'white', 5)).toBe(0);
+    expect(backTarget(3, 'white')).toBe(2);
+    expect(backTarget(1, 'white')).toBe(0);
+    expect(backTarget(-1, 'white')).toBe(0);
     // Black keeps White's first move, also with a one-move opening.
-    expect(backTarget(2, 'black', 5)).toBe(1);
-    expect(backTarget(0, 'black', 1)).toBe(1);
-    // After the opening, and in repertoire Learn (no opening moves), one move at a time.
-    expect(backTarget(5, 'white', 5)).toBe(5);
-    expect(backTarget(6, 'white', 5)).toBe(6);
-    expect(backTarget(0, 'black', 0)).toBe(0);
+    expect(backTarget(2, 'black')).toBe(1);
+    expect(backTarget(0, 'black')).toBe(1);
+    // Right after the opening, and after it: the same rule, a full move pair back.
+    expect(backTarget(5, 'white')).toBe(4);
+    expect(backTarget(6, 'white')).toBe(6);
+    expect(backTarget(6, 'black')).toBe(5);
   });
 });

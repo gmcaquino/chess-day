@@ -148,12 +148,11 @@ export function newLearnedKey(path, side, learned = {}) {
 }
 
 /**
- * How many moves stay on the board when going back to `n`. Inside the opening's
- * own moves (`base` of them) you always land on your own turn, so as Black
- * White's first move stays.
+ * How many moves stay on the board when going back from `n` plies kept: always
+ * your own turn, so going back never stops on the opponent's. As Black, White's
+ * first move stays.
  */
-export function backTarget(n, side, base) {
-  if (!base) return Math.max(0, n);
-  const t = n < base && !isPlayerPly(n, side) ? n - 1 : n;
+export function backTarget(n, side) {
+  const t = isPlayerPly(n, side) ? n : n - 1;
   return Math.max(side === 'white' ? 0 : 1, t);
 }
