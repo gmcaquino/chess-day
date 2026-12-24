@@ -15,11 +15,13 @@
   import Nav from './lib/Nav.svelte';
   import { progress } from './lib/progress.svelte.js';
   import { boardTheme } from './lib/settings.js';
+  import { topOnNewScreen } from './lib/screen.svelte.js';
 
   const views = { home: Home, openings: Openings, midgame: Midgame, checkmate: Checkmate, tactics: Tactics, endgames: Endgames, vision: Vision, repertoire: Repertoire, games: Games, stats: Stats, settings: Settings };
 
   let route = $state(parseHash(location.hash));
   const View = $derived(views[route]);
+  topOnNewScreen(() => `${route}:${!!progress.save.onboarded}`);
 
   // Board colours live on <html> so every board picks them up at once.
   $effect(() => {

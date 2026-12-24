@@ -12,6 +12,7 @@
   import { movesText } from './openings.js';
   import { dueIn, dueMoves, nextDue } from './moveReviews.js';
   import { resetFlip } from './flip.svelte.js';
+  import { topOnNewScreen } from './screen.svelte.js';
 
   /**
    * Drill one opening line from memory: Memory drill, Quiz or Review.
@@ -35,6 +36,7 @@
   let drillResult = $state(null);
   let drillLine = $state(null); // the variation the drill switched into, if any
   let studyEl;
+  topOnNewScreen(() => choice);
 
   // Counted when Review is opened or its scope changes, not live: the select
   // mustn't come or go (and move the board) while you answer.

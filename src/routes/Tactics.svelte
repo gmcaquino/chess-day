@@ -8,6 +8,7 @@
   import { TACTIC_THEMES, tacticByTheme, tacticSet } from '../lib/data/tactics.js';
   import { adjacentPatterns, patternRecord, suggestPattern } from '../lib/weakness.js';
   import { dueReviews } from '../lib/reviews.js';
+  import { topOnNewScreen } from '../lib/screen.svelte.js';
   import { DIFFICULTIES, difficultyRating, midgamePosition } from '../lib/midgame.js';
   import { solutionText } from '../lib/puzzle.js';
 
@@ -28,6 +29,7 @@
   let lesson = $state(null); // theme open in the Themes tab
   let theme = $state('mixed'); // rated puzzles: 'mixed' or one theme
   let reviewing = $state(false);
+  topOnNewScreen(() => `${tab}:${lesson?.theme}`);
 
   const rating = $derived(progress.save.ratings.tactics.rating);
   const stats = $derived(progress.save.tactics.themesSeen ?? {});

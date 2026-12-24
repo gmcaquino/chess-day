@@ -6,6 +6,7 @@
   import { dueMoves, reviewLine } from '../lib/moveReviews.js';
   import { getOpenings, linesOfFamily, movesText, nextInList, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
+  import { topOnNewScreen } from '../lib/screen.svelte.js';
   import { CHEESE_FAMILY, cheeseLines, defendLines, mistakeLabel } from '../lib/data/cheese.js';
 
   const cheese = cheeseLines();
@@ -26,6 +27,9 @@
   let run = $state(0); // bumped by Next line, so the Learn or Drill screen starts afresh
   let studyFrom = $state('mine'); // tab the Learn or Drill screen was opened from, for Back
 
+  // Learn, Drill, the next line and a family's line list each open at the top.
+  topOnNewScreen(() => `${learning?.id}:${drilling && (drilling.line?.id ?? 'due')}:${run}:${family}`);
+
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
 
   const study = $derived(progress.save.openings.studyList);
@@ -43,7 +47,6 @@
     studyFrom = from;
     learnFrom = null;
     drilling = { line: o, choice, scope };
-    scrollTo(0, 0); // the row may be far down the list
   }
 
   function learn(o, from) {
@@ -62,7 +65,6 @@
       if (drilling) drilling = { line, choice: 'memory', scope: 'line' };
       else learning = line;
       run++;
-      scrollTo(0, 0); // the button sits under the board
     };
   }
 

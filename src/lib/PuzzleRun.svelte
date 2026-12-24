@@ -10,6 +10,7 @@
   import { MODES, answerRun, bestText, clockText, isOver, newRun, personalBests, recordRun, runRating, skipPuzzle, timeLeft } from './rush.js';
   import { solutionText } from './puzzle.js';
   import { shortcutKey } from './shortcuts.js';
+  import { topOnNewScreen } from './screen.svelte.js';
 
   /**
    * Puzzle Streak and Puzzle Rush (unrated). `running` is bound so the parent
@@ -31,6 +32,7 @@
   let board;
   let busy = false;
   let timer;
+  topOnNewScreen(() => (summary ? 'summary' : mode ?? 'setup'));
 
   const bests = $derived(mode ? personalBests(progress.save.rush, mode, now) : null);
   const left = $derived(run ? timeLeft(run, now) : Infinity);
