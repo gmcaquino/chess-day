@@ -2,7 +2,7 @@
 
 A chess puzzle trainer with three areas:
 
-- **Openings**: walk through and drill the openings you pick, or quiz yourself on the best reply.
+- **Openings**: learn the openings you pick move by move, then drill them from memory: play the line, quiz yourself on the best reply or review the moves that are due.
 - **Midgame decisions**: choose the best of three candidate moves, with an engine explanation.
 - **Checkmates**: learn named mating patterns, with difficulty that scales with your rating.
 

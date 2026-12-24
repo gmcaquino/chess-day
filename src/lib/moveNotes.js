@@ -56,17 +56,6 @@ export function moveNote(fen, san) {
   return parts.join(' ');
 }
 
-/**
- * Named positions reached along a line: for each ply, the name of the longest
- * known opening that matches the moves so far (or null).
- */
-export function namesAlong(line, openings) {
-  const byKey = new Map(openings.map((o) => [o.san.join(' '), o.name]));
-  const names = [];
-  for (let i = 1; i <= line.san.length; i++) names.push(byKey.get(line.san.slice(0, i).join(' ')) ?? null);
-  return names;
-}
-
 /** Which side a line is usually studied from: defences as Black, everything else as White. */
 export function studySide(line) {
   if (line?.side === 'white' || line?.side === 'black') return line.side;

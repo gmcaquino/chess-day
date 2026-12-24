@@ -12,12 +12,16 @@
 
   /**
    * Review the opening moves that are due, one position after another.
-   * Props: onclose, only (optional Set of move keys, e.g. one repertoire's moves)
+   * Props: onclose, only (optional Set of move keys, e.g. one repertoire's moves),
+   *        heading (snippet: shown as part of a screen that has its own title and
+   *        Back button), emptyText (what to say when nothing is due)
    */
-  let { onclose = () => {}, only = null } = $props();
+  let { onclose = () => {}, only = null, heading = null, emptyText = 'Nothing is due right now. Learn some moves first, or come back later.' } = $props();
+
+  const scoped = (keys) => keys.filter((k) => !only || only.has(k));
 
   // The due list is fixed when the session starts, so a miss isn't asked again at once.
-  const queue = untrack(() => dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}).filter((k) => !only || only.has(k)));
+  const queue = untrack(() => scoped(dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {})));
   let index = $state(0);
   let right = $state(0);
   let missed = $state(0);
@@ -75,32 +79,41 @@
     }, 700);
   }
 
-  const upcoming = $derived(index >= queue.length ? nextDue(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}) : null);
+  const upcoming = $derived.by(() => {
+    if (index < queue.length) return null;
+    const learned = progress.save.openings.learned ?? {};
+    return nextDue(Object.fromEntries(scoped(Object.keys(learned)).map((k) => [k, learned[k]])), progress.save.openings.reviews ?? {});
+  });
 </script>
 
-<div class="review">
-  <div class="top">
-    <button class="back" onclick={onclose}>&larr; Openings</button>
-  </div>
+<div class="review" class:no-board={!item}>
+  {#if !heading}
+    <div class="top">
+      <button class="back" onclick={onclose}>&larr; Openings</button>
+    </div>
+  {/if}
 
-  {#if !queue.length}
-    <p class="muted center">Nothing is due right now. Learn some moves first, or come back later.</p>
+  {#if !queue.length && !heading}
+    <p class="muted center">{emptyText}</p>
   {:else}
     <TrainLayout>
     {#snippet prompt()}
+    {@render heading?.()}
     <div class="heading">
-      <h2>Review opening moves</h2>
-      <p class="muted">{Math.min(index + 1, queue.length)} of {queue.length} · {right} right · {missed} missed</p>
+      {#if !heading}<h2>Review opening moves</h2>{/if}
+      {#if queue.length}<p class="muted">{Math.min(index + 1, queue.length)} of {queue.length} · {right} right · {missed} missed</p>{/if}
     </div>
     {/snippet}
-    {#snippet verdict()}<BoardVerdict feedback={item ? feedback : null} />{/snippet}
+    {#snippet verdict()}{#if item}<BoardVerdict {feedback} />{/if}{/snippet}
     {#snippet stage()}
     {#if pos}
       <PositionBoard fen={pos.fen} orientation={item?.side ?? 'white'} lastMove={pos.lastMove} {shapes} {movable} onmove={played} />
     {/if}
     {/snippet}
     {#snippet panel()}
-    {#if item}
+    {#if !queue.length}
+      <p class="muted">{emptyText}</p>
+    {:else if item}
       <p class="task"><strong>{item.side === 'white' ? 'White' : 'Black'} to play.</strong> {context}. What's your move?</p>
     {:else}
       <div class="summary" role="status">
@@ -120,6 +133,8 @@
   .top, .heading { max-width: var(--content); width: 100%; margin: 0 auto; }
   h2 { margin: 0; }
   .muted { color: var(--muted); margin: 2px 0 0; font-size: var(--fs-sm); }
+  /* Flip board means nothing without a board. */
+  .no-board :global(.tools) { display: none; }
   .center { text-align: center; }
   .task { margin: 0; overflow-wrap: anywhere; }
   .summary { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }

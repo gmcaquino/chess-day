@@ -19,10 +19,11 @@
   import { progress } from './progress.svelte.js';
   import { shortcutKey, isNext } from './shortcuts.js';
   import { movesText } from './openings.js';
+  import { alsoSafe } from './data/cheese.js';
   import { bookAlternatives, gradeAnswer, nextQuestion, questionPosition, withHint } from './quiz.js';
 
-  /** Best-reply quiz over the study list. Props: lines (study lines), openings (all lines) */
-  let { lines, openings } = $props();
+  /** Best-reply quiz. Props: lines (to ask from), openings (all lines), heading (snippet above the question) */
+  let { lines, openings, heading } = $props();
 
   let el;
   let ground;
@@ -99,7 +100,9 @@
       miss = { ...miss, corrected: true };
       return;
     }
-    const alternatives = bookAlternatives(openings, line.san.slice(0, q.ply));
+    // Trap and Defend it lines stand alone: other book moves would lead away from them.
+    const alternatives = bookAlternatives(line.trap || line.defend ? [line] : openings, line.san.slice(0, q.ply));
+    if (alsoSafe(line, q.ply, m.san)) alternatives.set(m.san, '');
     const known = m.san === p.answer.san || alternatives.has(m.san);
     const hadHint = hinted;
     let loss = null;
@@ -189,6 +192,7 @@
 <div class="quiz">
   <TrainLayout>
   {#snippet prompt()}
+  {@render heading()}
   {#if question && line}
     <p class="prompt">
       <strong>{line.name}</strong><br />
@@ -229,7 +233,7 @@
 </div>
 
 <style>
-  .quiz { max-width: var(--content); margin: 0 auto; display: grid; gap: 10px; }
+  .quiz { width: 100%; max-width: var(--content); margin: 0 auto; display: grid; gap: 10px; }
   p { margin: 0; }
   .prompt { line-height: 1.5; }
   .muted { color: var(--muted); }

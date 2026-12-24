@@ -9,7 +9,9 @@
   import { recordStudy } from './drill.js';
   import { moveNote, studySide } from './moveNotes.js';
   import { alsoSafe, trapNote } from './data/cheese.js';
-  import { movesText } from './openings.js';
+  import { linePgn, movesText } from './openings.js';
+  import { lineUrl } from './lichess.js';
+  import { copyText } from './clipboard.js';
   import { movableDests } from './midgame.js';
   import { DEFAULT_SETTINGS } from './settings.js';
   import { playMove, playResult } from './sound.js';
@@ -29,7 +31,7 @@
    * a move to try another branch. Off-book moves are taken back and an arrow shows
    * the move to play; missing a learned move brings its review forward.
    * Props: line (the opening), openings (all lines), onclose, backLabel,
-   *        startMoves (resume at these moves), nextFor(line) (opens the line after it, or null if none), onstudy(line, mode, moves) to open the drill ('drill') or walkthrough ('walk') for the line so far, then resume Learn at `moves`
+   *        startMoves (resume at these moves), nextFor(line) (opens the line after it, or null if none), onstudy(line, moves) to drill the line so far, then resume Learn at `moves`
    */
   let { line, openings, startMoves = null, onclose = () => {}, backLabel = 'My list', onstudy = () => {}, nextFor = () => null } = $props();
 
@@ -74,16 +76,17 @@
   function play(uci) {
     const next = [...moves, uci];
     playMove(pos.fen, pathPositions(next).at(-1).fen);
+    // The visit counts from your first move, learned or not.
+    if (!logged && moves.length % 2 === (side === 'white' ? 0 : 1)) {
+      logged = true;
+      progress.update((s) => recordStudy(s.openings.progress, line.id, 'learn'));
+    }
     const key = newLearnedKey(next, side, learned);
     if (key) {
       newCount++;
       progress.update((s) => {
         s.openings.learned = { ...(s.openings.learned ?? {}), [key]: Date.now() };
       });
-      if (!logged) {
-        logged = true;
-        progress.update((s) => recordStudy(s.openings.progress, line.id, 'walkthrough'));
-      }
     }
     missed = false;
     moves = next;
@@ -175,6 +178,17 @@
     paneOpen = true;
   }
 
+  let copyState = $state('idle'); // idle | copied | failed
+  let copyTimer;
+  async function copyPgn() {
+    copyState = (await copyText(linePgn({ ...current, san: sans }))) ? 'copied' : 'failed';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => (copyState = 'idle'), 2000);
+  }
+
+  // The drill keeps the side you learned: deeper lines can belong to a family studied from the other one.
+  const drill = () => onstudy({ ...current, side }, [...moves]);
+
   function onkey(e) {
     if (e.target.closest?.('input, textarea, select')) return;
     if (e.key === 'ArrowLeft' && canBack) back();
@@ -205,7 +219,7 @@
   <div class="stage">
     <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
     {#if !auto}
-      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={() => onstudy(current, 'drill', [...moves])} name={current.name} onnext={ended ? nextFor(current) : null} onchoices={onclose} />
+      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={drill} name={current.name} onnext={ended ? nextFor(current) : null} onchoices={onclose} />
     {/if}
   </div>
   {/snippet}
@@ -228,9 +242,14 @@
   </ol>
   <div class="actions">
     <button onclick={back} disabled={!canBack}>&lsaquo; Back a move</button>
-    <button onclick={() => onstudy(current, 'drill', [...moves])}>Drill this line</button>
-    <button onclick={() => onstudy(current, 'walk', [...moves])}>Play this line</button>
+    <button onclick={drill}>Drill this line</button>
   </div>
+  {#if sans.length}
+    <div class="links">
+      <button class="copy" onclick={copyPgn} aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? "Couldn't copy" : 'Copy PGN'}</button>
+      <a class="analyse" href={lineUrl(sans, side)} target="_blank" rel="noopener noreferrer">Open on Lichess &nearr;</a>
+    </div>
+  {/if}
   {/snippet}
   </TrainLayout>
 </div>
@@ -257,4 +276,7 @@
   .move:disabled { opacity: 1; cursor: default; }
   .move.fixed { color: var(--muted); }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .links :global(a.analyse) { margin-top: 0; }
+  .copy { min-height: 32px; padding: 0 10px; font-size: var(--fs-sm); font-weight: 550; }
 </style>

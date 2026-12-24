@@ -2,13 +2,10 @@
   import { href } from '../lib/router.js';
   import { progress } from '../lib/progress.svelte.js';
   import OpeningStudy from '../lib/OpeningStudy.svelte';
-  import OpeningQuiz from '../lib/OpeningQuiz.svelte';
   import OpeningLearn from '../lib/OpeningLearn.svelte';
-  import OpeningReview from '../lib/OpeningReview.svelte';
   import { dueMoves, reviewLine } from '../lib/moveReviews.js';
   import { getOpenings, linesOfFamily, movesText, nextInList, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
-  import { quizLines } from '../lib/quiz.js';
   import { CHEESE_FAMILY, cheeseLines, defendLines, mistakeLabel } from '../lib/data/cheese.js';
 
   const cheese = cheeseLines();
@@ -23,14 +20,11 @@
   let tab = $state(progress.save.openings.studyList.length ? 'mine' : 'browse');
   let query = $state('');
   let family = $state(null);
-  let studying = $state(null);
+  let drilling = $state(null); // the Drill screen: { line, choice, scope }
   let learning = $state(null); // opening open in Learn mode
   let learnFrom = $state(null); // { line, moves } to return to Learn after drilling a line picked there
-  let studyMode = $state('walk'); // how the study screen opens: 'walk' | 'drill'
-  let run = $state(0); // bumped by Next line, so the Learn or study screen starts afresh
-  let reviewing = $state(false); // reviewing due opening moves
-  let studyFrom = $state('mine'); // tab the study or learn screen was opened from, for Back
-  let quizFocus = $state(''); // opening the quiz is narrowed to; '' = all of My list
+  let run = $state(0); // bumped by Next line, so the Learn or Drill screen starts afresh
+  let studyFrom = $state('mine'); // tab the Learn or Drill screen was opened from, for Back
 
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
 
@@ -41,16 +35,15 @@
   const mine = $derived(study.map((id) => byId.get(id)).filter(Boolean));
   const next = $derived(nextToPractise(mine.map((o) => o.id), progress.save.openings.progress));
   const nextLine = $derived(next ? byId.get(next.id) : null);
-  const quizSet = $derived(quizLines(mine, quizFocus));
-  const quizKey = $derived(quizSet.length === 1 && mine.length > 1 ? String(quizSet[0].id) : 'all');
   const results = $derived(data && query.trim() ? searchOpenings([...cheese, ...data.openings], query) : []);
   const popular = $derived(data ? popularFamilies(data.families) : []);
   const familyLines = $derived(family === CHEESE_FAMILY ? cheese : data && family ? linesOfFamily(data.openings, family) : []);
 
-  function play(o, from) {
+  function drill(o, from, choice = 'memory', scope = 'line') {
     studyFrom = from;
     learnFrom = null;
-    studying = o;
+    drilling = { line: o, choice, scope };
+    scrollTo(0, 0); // the row may be far down the list
   }
 
   function learn(o, from) {
@@ -66,10 +59,8 @@
     if (!line) return null;
     return () => {
       learnFrom = null;
-      if (studying) {
-        studyMode = 'drill';
-        studying = line;
-      } else learning = line;
+      if (drilling) drilling = { line, choice: 'memory', scope: 'line' };
+      else learning = line;
       run++;
       scrollTo(0, 0); // the button sits under the board
     };
@@ -77,8 +68,7 @@
 
   /** Back to the list the line was opened from. */
   function toChoices() {
-    learning = studying = learnFrom = null;
-    studyMode = 'walk';
+    learning = drilling = learnFrom = null;
   }
 
   function toggle(id) {
@@ -88,14 +78,14 @@
   }
 </script>
 
-{#snippet line(o, practise = false)}
-  {@const defend = !practise && defending[o.id] ? defence.get(o.id) : null}
+{#snippet line(o, own = false)}
+  {@const defend = !own && defending[o.id] ? defence.get(o.id) : null}
   {@const pick = defend ?? o}
   <li class="line">
     <div class="info">
       <span class="name">{o.name}</span>
       <span class="moves"><span class="chip">{o.eco}</span> {defend ? '' : movesText(o.san)}</span>
-      {#if o.trap && !practise}
+      {#if o.trap && !own}
         <div class="segmented role-pick" role="radiogroup" aria-label="Side to train for {o.name}">
           <button role="radio" aria-checked={!defend} onclick={() => (defending[o.id] = false)}>Spring it</button>
           <button role="radio" aria-checked={!!defend} onclick={() => (defending[o.id] = true)}>Defend it</button>
@@ -107,16 +97,15 @@
         <span class="trap">You play {o.side === 'white' ? 'White' : 'Black'} · mate in {o.mateIn} · their mistake: <strong>{mistakeLabel(o)}</strong></span>
         <span class="trap if-not">If they don't fall for it: {o.trap.ifNot}</span>
       {/if}
-      {#if practise}
+      {#if own}
         {@const s = studySummary(progress.save.openings.progress[o.id])}
         <span class="progress" class:new={s.text === 'New'}>{#if s.known}<span class="known">Known</span>{/if}{s.text}</span>
       {/if}
     </div>
     <div class="actions">
-      <button class="primary" onclick={() => learn(pick, practise ? 'mine' : 'browse')} aria-label="Learn {o.name}">Learn</button>
-      {#if practise}<button onclick={() => play(o, 'mine')}>Practise</button>{/if}
-      {#if !practise}<button onclick={() => play(pick, 'browse')} aria-label="Play {o.name}">Play</button>{/if}
-      {#if practise}
+      <button class="primary" onclick={() => learn(pick, own ? 'mine' : 'browse')} aria-label="Learn {o.name}">Learn</button>
+      <button onclick={() => drill(pick, own ? 'mine' : 'browse')} aria-label="Drill {o.name}">Drill</button>
+      {#if own}
         <button class="remove" onclick={() => toggle(o.id)} aria-label="Remove {o.name} from my list">Remove</button>
       {:else if !defend}
         <button class="toggle" onclick={() => toggle(o.id)} aria-pressed={study.includes(o.id)}>
@@ -132,21 +121,20 @@
   <h1>Openings</h1>
   <span class="rating">Rating {progress.save.ratings.openings.rating}</span>
 </div>
-{#if !studying && !learning && !reviewing}
+{#if !drilling && !learning}
   <a class="rep-link" href={href('repertoire')}>My repertoire: build your own White and Black lines ›</a>
 {/if}
 
-{#if !studying && !learning && !reviewing}
+{#if !drilling && !learning}
 {#if dueLine}
   <div class="due" class:waiting={movesDue > 0}>
     <span>{dueLine}</span>
-    {#if movesDue}<button class="primary" onclick={() => (reviewing = true)}>Review</button>{/if}
+    {#if movesDue && data}<button class="primary" onclick={() => drill(nextLine ?? mine[0] ?? null, tab, 'review', 'all')}>Drill</button>{/if}
   </div>
 {/if}
 <div class="tabs segmented" role="tablist">
-  <button role="tab" aria-selected={tab === 'mine'} onclick={() => { tab = 'mine'; studying = null; learning = null; }}>My list ({study.length})</button>
-  <button role="tab" aria-selected={tab === 'browse'} onclick={() => { tab = 'browse'; studying = null; learning = null; }}>Browse</button>
-  <button role="tab" aria-selected={tab === 'quiz'} onclick={() => { tab = 'quiz'; studying = null; learning = null; }}>Quiz</button>
+  <button role="tab" aria-selected={tab === 'mine'} onclick={() => (tab = 'mine')}>My list ({study.length})</button>
+  <button role="tab" aria-selected={tab === 'browse'} onclick={() => (tab = 'browse')}>Browse</button>
 </div>
 {/if}
 
@@ -154,8 +142,6 @@
   <p class="error">{error}</p>
 {:else if !data}
   <p class="muted">Loading openings...</p>
-{:else if reviewing}
-  <OpeningReview onclose={() => (reviewing = false)} />
 {:else if learning}
   {#key run}
     <OpeningLearn
@@ -165,50 +151,41 @@
       onclose={() => { learning = null; learnFrom = null; }}
       backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
       {nextFor}
-      onstudy={(l, mode, at) => { learnFrom = { line: learning, moves: at }; studyMode = mode; studying = l; learning = null; }}
+      onstudy={(l, at) => { learnFrom = { line: learning, moves: at }; drilling = { line: l, choice: 'memory', scope: 'line' }; learning = null; }}
     />
   {/key}
-{:else if studying}
+{:else if drilling}
+  {@const l = drilling.line}
   {#key run}
     <OpeningStudy
-      line={studying}
-      openings={bookFor(studying)}
-      onclose={() => { studying = null; studyMode = 'walk'; if (learnFrom) learning = learnFrom.line; }}
+      line={l}
+      openings={l ? bookFor(l) : []}
+      bank={data.openings}
+      {mine}
+      startChoice={drilling.choice}
+      startScope={drilling.scope}
+      onclose={() => { drilling = null; if (learnFrom) learning = learnFrom.line; }}
       backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My list'}
-      startMode={studyMode}
-      inList={study.includes(studying.id)}
-      onadd={typeof studying.id === 'number' && !studying.defend ? () => toggle(studying.id) : null}
+      inList={study.includes(l?.id)}
+      onadd={typeof l?.id === 'number' && !l.defend ? () => toggle(l.id) : null}
       onchoices={toChoices}
       {nextFor}
     />
   {/key}
-{:else if tab === 'quiz'}
-  {#if mine.length}
-    {#if mine.length > 1}
-      <label class="focus">
-        <span>Quiz on</span>
-        <select value={quizKey === 'all' ? '' : quizKey} onchange={(e) => (quizFocus = e.currentTarget.value)}>
-          <option value="">All my openings ({mine.length})</option>
-          {#each mine as o (o.id)}<option value={String(o.id)}>{o.name}</option>{/each}
-        </select>
-      </label>
-    {/if}
-    {#key quizKey}<OpeningQuiz lines={quizSet} openings={data.openings} />{/key}
-  {:else}
-    <p class="muted">Add openings to your study list first. The quiz asks for moves from the lines you study.</p>
-    <button onclick={() => (tab = 'browse')}>Browse openings</button>
-  {/if}
 {:else if tab === 'mine'}
   {#if mine.length}
     <p class="list-summary">{listSummary(mine.map((o) => o.id), progress.save.openings.progress)}</p>
     {#if nextLine}
       <section class="suggest" aria-labelledby="next-h">
         <div class="suggest-text">
-          <span class="eyebrow" id="next-h">Practise next</span>
+          <span class="eyebrow" id="next-h">Up next</span>
           <span class="suggest-name">{nextLine.name}</span>
           <span class="suggest-why">{next.reason}</span>
         </div>
-        <button class="primary" onclick={() => play(nextLine, 'mine')}>Practise</button>
+        <div class="actions">
+          <button class="primary" onclick={() => learn(nextLine, 'mine')} aria-label="Learn {nextLine.name}">Learn</button>
+          <button onclick={() => drill(nextLine, 'mine')} aria-label="Drill {nextLine.name}">Drill</button>
+        </div>
       </section>
     {/if}
     <ul class="lines list">
@@ -284,7 +261,7 @@
   .family { display: flex; justify-content: space-between; gap: 8px; padding: 0 14px; min-height: 48px; align-items: center; }
   .count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
   .suggest {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
     max-width: var(--content); margin: 0 auto 16px; padding: 14px 16px;
     border: 1px solid var(--border); border-left: 3px solid rgb(255 255 255 / 0.22);
     border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface);
@@ -293,9 +270,6 @@
   .eyebrow { font-family: var(--font-aside); font-style: italic; color: var(--muted); font-size: 1.05rem; font-weight: 400; }
   .suggest-name { font-weight: 650; font-size: var(--fs-lg); letter-spacing: -0.01em; }
   .suggest-why { color: var(--muted); font-size: var(--fs-sm); }
-  .suggest .primary { flex: none; }
-  .focus { display: flex; align-items: center; gap: 10px; max-width: var(--content); margin: 0 auto 12px; color: var(--muted); font-size: var(--fs-sm); }
-  .focus select { flex: 1; min-width: 0; max-width: 360px; }
   .popular { max-width: var(--content); margin: 0 auto 14px; }
   .pop.cheese { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .trap { color: var(--muted); font-size: var(--fs-sm); }

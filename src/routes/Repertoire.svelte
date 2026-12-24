@@ -25,7 +25,6 @@
   let pasted = $state('');
   let mode = $state('build'); // build | learn | study | review
   let studyLine = $state(null);
-  let studyMode = $state('walk');
   let learnFrom = $state(null);
 
   getOpenings().then((d) => (index = bookIndex(d.openings))).catch(() => (index = new Map()));
@@ -117,11 +116,11 @@
       startMoves={learnFrom}
       backLabel="My repertoire"
       onclose={() => { mode = 'build'; learnFrom = null; }}
-      onstudy={(l, m) => { learnFrom = [...l.uci]; studyLine = { ...l, side }; studyMode = m; mode = 'study'; }}
+      onstudy={(l) => { learnFrom = [...l.uci]; studyLine = { ...l, side }; mode = 'study'; }}
     />
   {/key}
 {:else if mode === 'study' && studyLine}
-  <OpeningStudy line={studyLine} openings={asOpenings(rep)} startMode={studyMode} inList={false} backLabel="Learn" onclose={() => (mode = 'learn')} onchoices={() => { mode = 'build'; learnFrom = null; }} />
+  <OpeningStudy line={studyLine} openings={asOpenings(rep)} choices={false} inList={false} backLabel="Learn" onclose={() => (mode = 'learn')} onchoices={() => { mode = 'build'; learnFrom = null; }} />
 {:else if mode === 'review'}
   <OpeningReview only={keys} onclose={() => (mode = 'build')} />
 {:else}

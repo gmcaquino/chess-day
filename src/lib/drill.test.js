@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LineDrill, daysAgo, listSummary, nextToPractise, recordStudy, studySummary } from './drill.js';
-import { moveNote, namesAlong, studySide } from './moveNotes.js';
+import { LineDrill, daysAgo, lineLearned, listSummary, nextToPractise, recordStudy, studySummary } from './drill.js';
+import { moveNote, studySide } from './moveNotes.js';
 
 const italian = { san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], family: 'Italian Game' };
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -29,9 +29,9 @@ describe('LineDrill', () => {
 });
 
 describe('recordStudy', () => {
-  it('counts walkthroughs, drills and perfect drills', () => {
+  it('counts Learn visits, drills and perfect drills', () => {
     const map = {};
-    recordStudy(map, 7, 'walkthrough', 0, 1);
+    recordStudy(map, 7, 'learn', 0, 1);
     recordStudy(map, 7, 'drill', 0, 2);
     recordStudy(map, 7, 'drill', 2, 3);
     expect(map[7]).toEqual({ walkthroughs: 1, drills: 2, perfectDrills: 1, lastPracticed: 3 });
@@ -48,11 +48,6 @@ describe('move notes', () => {
     expect(moveNote('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'exd5')).toMatch(/Captures the pawn on d5, which can be taken back/);
   });
 
-  it('names positions along a line', () => {
-    const openings = [{ san: ['e4', 'e5'], name: "King's Pawn Game" }, { san: italian.san, name: 'Italian Game' }];
-    expect(namesAlong(italian, openings)).toEqual([null, "King's Pawn Game", null, null, 'Italian Game']);
-  });
-
   it('picks a side to study from', () => {
     expect(studySide({ family: 'Sicilian Defense' })).toBe('black');
     expect(studySide({ family: 'Italian Game' })).toBe('white');
@@ -67,9 +62,9 @@ describe('studySummary', () => {
     expect(studySummary(undefined, now)).toEqual({ text: 'New', known: false });
     expect(studySummary({ walkthroughs: 0, drills: 0, perfectDrills: 0, lastPracticed: null }, now).text).toBe('New');
   });
-  it('counts walkthroughs until the first drill', () => {
+  it('counts Learn visits until the first drill', () => {
     expect(studySummary({ walkthroughs: 2, drills: 0, perfectDrills: 0, lastPracticed: daysBefore(0) }, now)).toEqual({
-      text: 'Walked through 2× · today',
+      text: 'Studied 2× · today',
       known: false,
     });
   });
@@ -108,7 +103,7 @@ describe('nextToPractise', () => {
   });
   it('then the known line studied longest ago', () => {
     const p = { a: rec(2, 1, 1), b: rec(3, 2, 5) };
-    expect(nextToPractise(['a', 'b'], p, now)).toEqual({ id: 'b', reason: 'Last practised 5 days ago' });
+    expect(nextToPractise(['a', 'b'], p, now)).toEqual({ id: 'b', reason: 'Last studied 5 days ago' });
   });
 });
 
@@ -166,5 +161,28 @@ describe('LineDrill variation switching', () => {
     d.advance();
     expect(d.tryMove('h2', 'h3').result).toBe('wrong');
     expect(d.mistakes).toHaveLength(1);
+  });
+});
+
+describe('lineLearned', () => {
+  const line = { uci: ['e2e4', 'e7e5', 'g1f3'] };
+  const learned = {
+    e2e4: 1, // on the way
+    'e2e4 e7e5': 1, // the other side's move
+    'e2e4 e7e5 g1f3': 1, // the last move
+    'e2e4 e7e5 g1f3 b8c6 f1c4': 1, // beyond the end
+    'e2e4 c7c5 g1f3': 1, // another line
+    'g1f3 e7e5 e2e4': 1, // same position, other move order
+    d2d4: 1,
+  };
+  const keys = (l, side) => Object.keys(lineLearned(learned, l, side));
+
+  it("takes the side's moves along the line and beyond it", () => {
+    expect(keys(line, 'white')).toEqual(['e2e4', 'e2e4 e7e5 g1f3', 'e2e4 e7e5 g1f3 b8c6 f1c4']);
+    expect(keys(line, 'black')).toEqual(['e2e4 e7e5']);
+  });
+  it('stops at the end of a trap or Defend it line', () => {
+    expect(keys({ ...line, trap: {} }, 'white')).toEqual(['e2e4', 'e2e4 e7e5 g1f3']);
+    expect(keys({ ...line, defend: {} }, 'white')).toEqual(['e2e4', 'e2e4 e7e5 g1f3']);
   });
 });
