@@ -186,6 +186,9 @@
     copyTimer = setTimeout(() => (copyState = 'idle'), 2000);
   }
 
+  // The drill keeps the side you learned: deeper lines can belong to a family studied from the other one.
+  const drill = () => onstudy({ ...current, side }, [...moves]);
+
   function onkey(e) {
     if (e.target.closest?.('input, textarea, select')) return;
     if (e.key === 'ArrowLeft' && canBack) back();
@@ -216,7 +219,7 @@
   <div class="stage">
     <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
     {#if !auto}
-      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={() => onstudy(current, [...moves])} name={current.name} onnext={ended ? nextFor(current) : null} onchoices={onclose} />
+      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={drill} name={current.name} onnext={ended ? nextFor(current) : null} onchoices={onclose} />
     {/if}
   </div>
   {/snippet}
@@ -239,7 +242,7 @@
   </ol>
   <div class="actions">
     <button onclick={back} disabled={!canBack}>&lsaquo; Back a move</button>
-    <button onclick={() => onstudy(current, [...moves])}>Drill this line</button>
+    <button onclick={drill}>Drill this line</button>
   </div>
   {#if sans.length}
     <div class="links">
