@@ -1,16 +1,18 @@
 <script>
   import { shareText } from './data/popularity.js';
+  import LineComplete from './LineComplete.svelte';
 
   /**
    * The "How would you like to proceed?" pane: a frosted-glass panel that floats
    * over the right side of the board without changing its size. When collapsed
    * it is fully hidden behind a small ‹ button at the board's right edge.
    * On phones it is a strip under the board instead, always shown, so the whole
-   * board stays visible.
+   * board stays visible. Once the line has ended it offers what to do next.
    * Props: open (bindable), options, others (the opponent's other book replies to the last move), onother(uci), title, crumb,
-   *        onpick(uci), onback, ondrill, canBack, ended
+   *        onpick(uci), onback, ondrill, canBack, ended,
+   *        name (the finished line), onnext (null if there is no next line), onchoices
    */
-  let { open = $bindable(true), options = [], others = [], onother = () => {}, title = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false } = $props();
+  let { open = $bindable(true), options = [], others = [], onother = () => {}, title = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false, name = '', onnext = null, onchoices = () => {} } = $props();
 
   // Keep the pane short: the most played moves first, the rest one tap away.
   // Phones show one fewer so the pane and its buttons fit on the board.
@@ -34,12 +36,16 @@
 </script>
 
 <div class="overlay" class:strip bind:this={root}>
-  <aside class="pane" class:open={shown} aria-hidden={!shown} inert={!shown} aria-label="Next move choices">
+  <aside class="pane" class:glass={strip && ended} class:ended class:open={shown} aria-hidden={!shown} inert={!shown} aria-label="Next move choices">
     <div class="head">
       {#if crumb}<p class="crumb">{crumb}</p>{/if}
       {#if !strip}<button class="collapse" onclick={() => (open = false)} aria-label="Hide the move choices">›</button>{/if}
     </div>
-    <h3>{title}</h3>
+    {#if ended}
+      <LineComplete {name} {ondrill} {onnext} {onchoices} />
+    {:else}
+      <h3>{title}</h3>
+    {/if}
     {#if options.length}
       <p class="sub" class:hide={strip}>Tap an option or play it on the board.{' '}{#if options.some((o) => o.share !== null)}<span class="legend">% = share of master games.</span>{/if}</p>
       <ul class="options">
@@ -78,7 +84,7 @@
     {/if}
     <div class="foot">
       <button onclick={onback} disabled={!canBack}>Back a move</button>
-      <button class="primary" onclick={ondrill}>Drill this line</button>
+      {#if !ended}<button class="primary" onclick={ondrill}>Drill this line</button>{/if}
     </div>
   </aside>
   {#if !shown}
@@ -113,6 +119,8 @@
   }
   .pane.open { transform: none; visibility: visible; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
   @media (prefers-reduced-motion: reduce) { .pane, .pane.open { transition: none; } }
+  /* The card must stay readable over the pieces. -webkit- goes first, or the build drops the standard property. */
+  .pane.ended { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
   .head { display: flex; align-items: start; justify-content: space-between; gap: 6px; }
   .crumb { margin: 0; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .collapse { flex: none; margin-left: auto; min-height: 26px; min-width: 26px; padding: 0; border-radius: 50%; font-size: 1.1rem; line-height: 1; background: color-mix(in srgb, var(--surface) 70%, transparent); }
@@ -184,6 +192,8 @@
     -webkit-backdrop-filter: none;
     box-shadow: none;
   }
+  /* A finished line's strip takes the shared glass look; its rim needs a positioned box. */
+  .strip .pane.glass { position: relative; border-color: transparent; border-radius: var(--radius); box-shadow: var(--glass-shadow); }
   @media (max-width: 480px) {
     .pane { width: 62%; padding: 8px; gap: 4px; }
     .option { padding: 3px 6px; }

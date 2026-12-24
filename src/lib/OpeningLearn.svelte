@@ -29,9 +29,9 @@
    * a move to try another branch. Off-book moves are taken back and an arrow shows
    * the move to play; missing a learned move brings its review forward.
    * Props: line (the opening), openings (all lines), onclose, backLabel,
-   *        startMoves (resume at these moves), onstudy(line, mode, moves) to open the drill ('drill') or walkthrough ('walk') for the line so far, then resume Learn at `moves`
+   *        startMoves (resume at these moves), nextFor(line) (opens the line after it, or null if none), onstudy(line, mode, moves) to open the drill ('drill') or walkthrough ('walk') for the line so far, then resume Learn at `moves`
    */
-  let { line, openings, startMoves = null, onclose = () => {}, backLabel = 'My list', onstudy = () => {} } = $props();
+  let { line, openings, startMoves = null, onclose = () => {}, backLabel = 'My list', onstudy = () => {}, nextFor = () => null } = $props();
 
   const side = untrack(() => studySide(line));
   const base = untrack(() => line.uci.length);
@@ -68,9 +68,7 @@
   const lastNote = $derived(moves.length ? (trapNote(line, moves.length - 1) ?? moveNote(positions.at(-2).fen, sans.at(-1))) : '');
   const others = $derived(auto ? [] : otherReplies(index, moves, side, base, popularity));
   const crumb = $derived([line.family || line.name, movesText(sans)].filter(Boolean).join(' › '));
-  const title = $derived(
-    ended ? 'End of the book line' : options.length > 1 ? 'How would you like to proceed?' : yours ? `Your move: ${single?.label}` : 'Book reply',
-  );
+  const title = $derived(options.length > 1 ? 'How would you like to proceed?' : yours ? `Your move: ${single?.label}` : 'Book reply');
 
   /** Play a move, record it if it was yours, then carry on with the opponent's reply. */
   function play(uci) {
@@ -207,7 +205,7 @@
   <div class="stage">
     <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
     {#if !auto}
-      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={() => onstudy(current, 'drill', [...moves])} />
+      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={() => onstudy(current, 'drill', [...moves])} name={current.name} onnext={ended ? nextFor(current) : null} onchoices={onclose} />
     {/if}
   </div>
   {/snippet}

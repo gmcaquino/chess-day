@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesOfFamily, linePgn, movesText, popularFamilies, searchOpenings, toggleStudy } from './openings.js';
+import { linesOfFamily, linePgn, movesText, nextInList, popularFamilies, searchOpenings, toggleStudy } from './openings.js';
 
 const data = [
   { id: 0, eco: 'B20', name: 'Sicilian Defense', family: 'Sicilian Defense', san: ['e4', 'c5'] },
@@ -28,6 +28,23 @@ describe('openings browsing', () => {
 
   it('numbers moves', () => {
     expect(movesText(['e4', 'e5', 'Nf3'])).toBe('1. e4 e5 2. Nf3');
+  });
+});
+
+describe('nextInList', () => {
+  const lines = [{ id: 4 }, { id: 7 }, { id: 9 }];
+
+  it('gives the following line', () => {
+    expect(nextInList(lines, 4)).toEqual({ id: 7 });
+  });
+  it('wraps from the last line to the first', () => {
+    expect(nextInList(lines, 9)).toEqual({ id: 4 });
+  });
+  it('gives nothing for an only line', () => {
+    expect(nextInList([{ id: 4 }], 4)).toBeNull();
+  });
+  it('gives nothing for a line that is not in the list', () => {
+    expect(nextInList(lines, 5)).toBeNull();
   });
 });
 
