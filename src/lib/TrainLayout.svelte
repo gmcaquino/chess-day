@@ -103,6 +103,10 @@
       column-gap: 24px;
       align-items: start;
     }
+    /* A docked Learn pane takes only the height beside the board: the column doesn't stretch the
+       layout, and the pane (not the rest of the panel) shrinks and scrolls when space is short. */
+    .side:has(> :global(.docked)) { display: flex; flex-direction: column; align-self: stretch; contain: size; }
+    .side:has(> :global(.docked)) > :global(:not(.docked)) { flex-shrink: 0; }
     /* The verdict row takes 56px: the board gives it up unless the window is tall enough for both. */
     .train.has-verdict {
       --board-size: min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px));

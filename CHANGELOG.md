@@ -8,6 +8,9 @@
 **Midgame explanations match the verdict**
 - The explanation no longer says a move loses or wins material when the engine's score says otherwise, and it counts material only after an exchange is finished.
 
+**The move choices no longer cover the board**
+- On desktop, the move pane in Openings Learn (and My repertoire) now sits beside the board instead of over it, so you can always play your move without hiding it first. Phones look the same.
+
 **New screens open at the top**
 - Opening a study screen, Home after onboarding or any other new screen now starts at the top instead of part way down.
 

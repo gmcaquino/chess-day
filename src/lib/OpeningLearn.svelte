@@ -1,5 +1,6 @@
 <script>
   import { untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { Chess } from 'chess.js';
   import PositionBoard from './PositionBoard.svelte';
   import TrainLayout from './TrainLayout.svelte';
@@ -47,6 +48,8 @@
   let auto = $state(false); // a book move is about to be played for you
   let feedback = $state(null); // verdict on your last board move, shown above the board
   let paneOpen = $state(true);
+  // TrainLayout's side-by-side query: there the pane has its own room beside the board.
+  const wide = new MediaQuery('(min-width: 900px) and (min-height: 560px)');
   let missed = $state(false); // you missed the move here: its arrow shows even if learned
   let newCount = $state(0);
   let popularity = $state({});
@@ -202,6 +205,10 @@
 
 <svelte:window onkeydown={onkey} />
 
+{#snippet choices()}
+  <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={drill} name={current.name} onnext={ended ? nextFor(current) : null} onchoices={onclose} docked={wide.current} waiting={wide.current && auto} />
+{/snippet}
+
 <div class="learn">
   <div class="top">
     <button class="back" onclick={onclose}>&larr; {backLabel}</button>
@@ -218,12 +225,12 @@
   {#snippet stage()}
   <div class="stage">
     <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
-    {#if !auto}
-      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={drill} name={current.name} onnext={ended ? nextFor(current) : null} onchoices={onclose} />
-    {/if}
+    {#if !wide.current && !auto}{@render choices()}{/if}
   </div>
   {/snippet}
   {#snippet panel()}
+  <!-- Never over the board on desktop: it would hide squares you have to play (KAN-451). -->
+  {#if wide.current}{@render choices()}{/if}
   <p class="now"><span class="label">Now in</span> {current.name}</p>
   {#if lastNote}
     <!-- A defend idea already starts with its move number. -->
@@ -240,10 +247,13 @@
       </li>
     {/each}
   </ol>
-  <div class="actions">
-    <button onclick={back} disabled={!canBack}>&lsaquo; Back a move</button>
-    <button onclick={drill}>Drill this line</button>
-  </div>
+  <!-- The open docked pane has these two already, and the column has no room to spare. -->
+  {#if !(wide.current && paneOpen)}
+    <div class="actions">
+      <button onclick={back} disabled={!canBack}>&lsaquo; Back a move</button>
+      <button onclick={drill}>Drill this line</button>
+    </div>
+  {/if}
   {#if sans.length}
     <div class="links">
       <button class="copy" onclick={copyPgn} aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? "Couldn't copy" : 'Copy PGN'}</button>
