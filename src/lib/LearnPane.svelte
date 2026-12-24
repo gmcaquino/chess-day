@@ -205,13 +205,15 @@
   .strip .pane.glass { position: relative; top: 0; right: 0; border-color: transparent; border-radius: var(--radius); box-shadow: var(--glass-shadow); }
   /* Desktop: a card in the side column (see TrainLayout.svelte). It takes the height it needs and
      scrolls inside itself when the column is short. */
-  .overlay.docked { position: static; overflow: visible; pointer-events: auto; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 180px; }
-  .overlay.docked:has(.reveal) { min-height: auto; flex-shrink: 0; }
+  .overlay.docked { position: static; overflow: visible; pointer-events: auto; display: flex; flex-direction: column; flex: 1 0 auto; height: 0; min-height: 180px; max-height: max-content; }
+  /* Collapsed, finished or waiting, it is just as tall as it is: the Line complete card is never cut. */
+  .overlay.docked:has(.reveal, .ended) { flex: none; height: auto; min-height: auto; }
+  .overlay.docked.waiting { flex: none; max-height: none; }
   .docked .pane { position: static; width: auto; max-height: none; min-height: 0; transform: none; transition: none; border-color: var(--border); box-shadow: none; }
   .docked .pane:not(.open) { display: none; }
   .docked .option { padding: 3px 8px; }
   /* Back a move and Drill stay in view when the pane has to scroll. */
-  .docked .foot { position: sticky; bottom: -10px; margin: 0 -10px -10px; padding: 6px 10px 10px; background: var(--surface-solid); }
+  .docked .pane:not(.ended) .foot { position: sticky; bottom: -10px; margin: 0 -10px -10px; padding: 6px 10px 10px; background: var(--surface-solid); box-shadow: 0 -12px 10px -6px var(--surface-solid); } /* the shadow fades options hidden below */
   .docked .reveal { position: static; transform: none; align-self: start; width: auto; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: none; font-size: var(--fs-sm); }
   .overlay.docked.waiting :is(.pane, .reveal) { visibility: hidden; }
   @media (max-width: 480px) {
