@@ -261,7 +261,7 @@
   .family { display: flex; justify-content: space-between; gap: 8px; padding: 0 14px; min-height: 48px; align-items: center; }
   .count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
   .suggest {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
     max-width: var(--content); margin: 0 auto 16px; padding: 14px 16px;
     border: 1px solid var(--border); border-left: 3px solid rgb(255 255 255 / 0.22);
     border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface);

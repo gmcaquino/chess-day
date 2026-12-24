@@ -86,7 +86,7 @@
   });
 </script>
 
-<div class="review">
+<div class="review" class:no-board={!item}>
   {#if !heading}
     <div class="top">
       <button class="back" onclick={onclose}>&larr; Openings</button>
@@ -133,6 +133,8 @@
   .top, .heading { max-width: var(--content); width: 100%; margin: 0 auto; }
   h2 { margin: 0; }
   .muted { color: var(--muted); margin: 2px 0 0; font-size: var(--fs-sm); }
+  /* Flip board means nothing without a board. */
+  .no-board :global(.tools) { display: none; }
   .center { text-align: center; }
   .task { margin: 0; overflow-wrap: anywhere; }
   .summary { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
