@@ -73,8 +73,10 @@
   async function onMove(from, to, promotion) {
     if (!promotion && needsPromotion(drill.chess.fen(), from, to)) {
       promotion = await picker.ask(color);
+      if (gone) return;
       if (!promotion) return sync();
     }
+    const retried = drill.correcting;
     const r = drill.tryMove(from, to, promotion);
     if (r.result === 'illegal') return sync();
     if (r.result === 'also') {
@@ -82,19 +84,18 @@
       return sync();
     }
     if (r.result === 'wrong') {
+      // Taken back at once; the arrow stays until the player plays the right move.
       const sq = drill.expectedSquares();
       onstatus({ ply: drill.ply, status: 'wrong', expected: r.expected });
-      playResult(false);
-      sync(false);
-      ground.setAutoShapes([{ orig: sq[0], dest: sq[1], brush: 'green' }]);
-      await wait(1400);
-      if (gone) return;
-      ground.setAutoShapes([]);
-      drill.playExpected();
-    } else if (r.result === 'switched') {
+      if (!retried) playResult(false);
+      sync();
+      return ground.setAutoShapes([{ orig: sq[0], dest: sq[1], brush: 'green' }]);
+    }
+    ground.setAutoShapes([]);
+    if (r.result === 'switched') {
       onstatus({ ply: drill.ply, status: 'switched', line: r.line });
     } else {
-      onstatus({ ply: drill.ply, status: 'correct' });
+      onstatus({ ply: drill.ply, status: retried ? 'corrected' : r.result });
     }
     sync(false);
     await opponent();

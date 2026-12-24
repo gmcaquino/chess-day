@@ -30,18 +30,24 @@
   let question = $state(null);
   let pos = $state(null);
   let result = $state(null); // { played, grade, note, change }
-  let checking = $state(false);
+  let miss = $state(null); // { played, corrected } once a first answer is off the line and not a book move
   let hinted = $state(false);
   let tally = $state(EMPTY_TALLY);
   const line = $derived(question ? lines.find((l) => l.id === question.lineId) : null);
   const TONES = { book: 'good', alternative: 'ok', sound: 'ok', mistake: 'bad', shown: 'bad' };
-  const feedback = $derived(
-    result && {
+  const correcting = $derived(!!miss && !miss.corrected); // the line's move is still to be played
+  const checking = $derived(!!miss && !result); // the engine is still grading it
+  const feedback = $derived.by(() => {
+    if (!miss && !result) return null;
+    const carryOn = correcting ? ` Play ${pos.answer.san} to carry on.` : '';
+    // Not graded yet: it may still turn out to be a sound move.
+    if (!result) return { tone: 'ok', headline: `${miss.played}.`, detail: `Not the line's move.${carryOn}` };
+    return {
       tone: TONES[result.grade.kind],
       headline: result.grade.kind === 'shown' ? 'Answer shown.' : `${result.played}.`,
-      detail: result.grade.verdict,
-    },
-  );
+      detail: result.grade.verdict + carryOn,
+    };
+  });
 
   async function engineLoss(fen, answerUci, playedUci) {
     try {
@@ -54,49 +60,84 @@
     }
   }
 
+  const arrow = (answer) => ({ orig: answer.from, dest: answer.to, brush: 'green' });
+
+  /** The board asking for the current question's move; also takes a move back. */
+  function asking() {
+    const c = new Chess(pos.fen);
+    return {
+      fen: pos.fen,
+      turnColor: question.side,
+      lastMove: pos.lastMove,
+      check: c.inCheck(),
+      movable: { color: question.side, dests: legalDests(c) },
+    };
+  }
+
+  const LOCKED = { color: undefined, dests: new Map() };
+
   async function onMove(from, to) {
+    // The question can't change while grading, but the screen can be left.
+    const q = question;
+    const p = pos;
     let promotion;
-    if (needsPromotion(pos.fen, from, to)) {
-      promotion = await picker.ask(question.side);
-      if (!promotion) {
-        ground.set({ fen: pos.fen, movable: { color: question.side, dests: legalDests(new Chess(pos.fen)) } });
-        return;
-      }
+    if (needsPromotion(p.fen, from, to)) {
+      promotion = await picker.ask(q.side);
+      if (question !== q || (result && !miss)) return; // skipped or shown meanwhile
+      if (!promotion) return ground.set(asking());
     }
-    const chess = new Chess(pos.fen);
+    const chess = new Chess(p.fen);
     const m = chess.move({ from, to, promotion: promotion ?? 'q' });
-    playMove(pos.fen, chess.fen());
-    ground.set({ movable: { color: undefined, dests: new Map() } });
-    const prefix = line.san.slice(0, question.ply);
-    const alternatives = bookAlternatives(openings, prefix);
-    let loss = null;
     const played = m.from + m.to + (m.promotion || '');
-    if (m.san !== pos.answer.san && !alternatives.has(m.san)) {
-      checking = true;
-      loss = await engineLoss(pos.fen, pos.answer.uci, played);
-      checking = false;
+    const after = { fen: chess.fen(), turnColor: chess.turn() === 'w' ? 'white' : 'black', lastMove: [m.from, m.to], check: chess.inCheck(), movable: LOCKED };
+    if (miss) {
+      // Only the line's move carries on; the first answer is the one that counts.
+      if (played !== p.answer.uci) return ground.set(asking());
+      playMove(p.fen, after.fen);
+      ground.setAutoShapes([]);
+      ground.set(after);
+      miss = { ...miss, corrected: true };
+      return;
     }
-    const raw = gradeAnswer({ playedSan: m.san, answerSan: pos.answer.san, alternatives, engineLoss: loss });
-    const grade = hinted ? withHint(raw) : raw;
-    const change = progress.record('openings', question, grade.score);
-    playResult(grade.kind === 'book' || grade.score >= 0.5);
-    tally = addAnswer(tally, grade.kind === 'book' || grade.score >= 0.5);
-    ground.setAutoShapes(grade.kind === 'book' ? [] : [{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
-    result = { played: m.san, grade, change, note: moveNote(pos.fen, pos.answer.san) };
+    const alternatives = bookAlternatives(openings, line.san.slice(0, q.ply));
+    const known = m.san === p.answer.san || alternatives.has(m.san);
+    const hadHint = hinted;
+    let loss = null;
+    if (known) {
+      playMove(p.fen, after.fen);
+      ground.set({ movable: LOCKED });
+    } else {
+      // Take it back and show the move now; grading runs behind.
+      miss = { played: m.san, corrected: false };
+      playResult(false);
+      ground.set(asking());
+      ground.setAutoShapes([arrow(p.answer)]);
+      loss = await engineLoss(p.fen, p.answer.uci, played);
+    }
+    const raw = gradeAnswer({ playedSan: m.san, answerSan: p.answer.san, alternatives, engineLoss: loss });
+    const grade = hadHint ? withHint(raw) : raw;
+    const change = progress.record('openings', q, grade.score);
+    const right = grade.kind === 'book' || grade.score >= 0.5;
+    if (known) {
+      playResult(right);
+      ground.setAutoShapes(grade.kind === 'book' ? [] : [arrow(p.answer)]);
+    }
+    tally = addAnswer(tally, right);
+    result = { played: m.san, grade, change, note: moveNote(p.fen, p.answer.san) };
   }
 
   /** Nudge: highlight the piece that moves next. Caps the answer at half credit. */
   function hint() {
-    if (!question || result || checking || hinted) return;
+    if (!question || result || miss || hinted) return;
     hinted = true;
     ground.setAutoShapes([{ orig: pos.answer.from, brush: 'green' }]);
   }
 
   /** Give up on this question: show the book move and count it as a miss. */
   function reveal() {
-    if (!question || result || checking) return;
-    ground.set({ movable: { color: undefined, dests: new Map() } });
-    ground.setAutoShapes([{ orig: pos.answer.from, dest: pos.answer.to, brush: 'green' }]);
+    if (!question || result || miss) return;
+    ground.set({ movable: LOCKED });
+    ground.setAutoShapes([arrow(pos.answer)]);
     const change = progress.record('openings', question, 0);
     playResult(false);
     tally = addAnswer(tally, false);
@@ -105,22 +146,15 @@
 
   function load() {
     result = null;
+    miss = null;
     hinted = false;
     resetFlip();
     question = nextQuestion(lines, progress.save.solved);
     if (!question) return;
     const l = lines.find((x) => x.id === question.lineId);
     pos = questionPosition(l, question.ply);
-    const c = new Chess(pos.fen);
     ground?.setAutoShapes([]);
-    ground?.set({
-      fen: pos.fen,
-      orientation: question.side,
-      turnColor: question.side,
-      lastMove: pos.lastMove,
-      check: c.inCheck(),
-      movable: { color: question.side, dests: legalDests(c) },
-    });
+    ground?.set({ ...asking(), orientation: question.side });
   }
 
   $effect(() => {
@@ -141,7 +175,7 @@
 
   function onkey(e) {
     const k = shortcutKey(e);
-    if (!k || checking || !question) return;
+    if (!k || correcting || checking || !question) return;
     if (isNext(k)) load(); // next question, or skip it unrated before answering
     else if (k === 's' && !result) reveal();
     else if (k === 'h' && !result) hint();
@@ -173,11 +207,11 @@
       <p class="muted">Checking your move...</p>
     {:else if result}
       {#if result.grade.name}<p>{result.played} is the {result.grade.name}.</p>{/if}
-      {#if result.grade.kind !== 'book'}<p>The line continues <strong>{pos.answer.san}</strong> (green arrow).</p>{/if}
+      {#if result.grade.kind !== 'book'}<p>The line continues <strong>{pos.answer.san}</strong>{miss?.corrected ? '' : ' (green arrow)'}.</p>{/if}
       <p>{pos.answer.san}: {result.note}</p>
       <div class="row">
         <RatingChange label="Openings" {...result.change} />
-        <button class="primary" onclick={load}>Next question <kbd class="key">N</kbd></button>
+        {#if !correcting}<button class="primary" onclick={load}>Next question <kbd class="key">N</kbd></button>{/if}
       </div>
       <SessionScore {tally} />
     {:else if question}
