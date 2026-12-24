@@ -193,7 +193,7 @@
     box-shadow: none;
   }
   /* A finished line's strip takes the shared glass look; its rim needs a positioned box. */
-  .strip .pane.glass { position: relative; border-color: transparent; border-radius: var(--radius); box-shadow: var(--glass-shadow); }
+  .strip .pane.glass { position: relative; top: 0; right: 0; border-color: transparent; border-radius: var(--radius); box-shadow: var(--glass-shadow); }
   @media (max-width: 480px) {
     .pane { width: 62%; padding: 8px; gap: 4px; }
     .option { padding: 3px 6px; }

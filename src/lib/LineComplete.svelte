@@ -19,7 +19,7 @@
 <style>
   .complete { display: grid; gap: 6px; }
   h3 { margin: 0; font-size: 0.95rem; letter-spacing: -0.01em; }
-  p { margin: 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+  p { margin: 0; font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; }
   .choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   button { flex: 1 1 auto; white-space: nowrap; }
   @media (max-width: 480px) { h3 { font-size: 0.85rem; } }
