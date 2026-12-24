@@ -12,8 +12,10 @@
   import { movesText } from './openings.js';
   import { movableDests } from './midgame.js';
   import { DEFAULT_SETTINGS } from './settings.js';
-  import { playMove } from './sound.js';
-  import { autoReply, backTarget, learnArrow, learnOptions, learnPaths, learnTree, newLearnedKey, openingProgress, pathPositions, pathSan, plyLabel } from './learn.js';
+  import { playMove, playResult } from './sound.js';
+  import { logActivity } from './streak.js';
+  import { answerMove } from './moveReviews.js';
+  import { autoReply, backTarget, learnArrow, learnOptions, learnPaths, learnTree, newLearnedKey, moveKey, openingProgress, pathPositions, pathSan, plyLabel } from './learn.js';
   import { bookIndex, bookOptions, lineAt, otherReplies } from './book.js';
   import { loadPopularity } from './data/popularity.js';
 
@@ -24,7 +26,8 @@
    * then the most common book reply (Other replies lets them switch to
    * another). At each of the player's branches the pane asks how to proceed, listing each book move with how often masters
    * play it. Pick one (or play it on the board) and the line carries on; Back
-   * a move to try another branch. Off-book moves are taken back with a hint.
+   * a move to try another branch. Off-book moves are taken back and an arrow shows
+   * the move to play; missing a learned move brings its review forward.
    * Props: line (the opening), openings (all lines), onclose, backLabel,
    *        startMoves (resume at these moves), onstudy(line, mode, moves) to open the drill ('drill') or walkthrough ('walk') for the line so far, then resume Learn at `moves`
    */
@@ -42,6 +45,7 @@
   let auto = $state(false); // a book move is about to be played for you
   let feedback = $state(null); // verdict on your last board move, shown above the board
   let paneOpen = $state(true);
+  let missed = $state(false); // you missed the move here: its arrow shows even if learned
   let newCount = $state(0);
   let popularity = $state({});
   let timer;
@@ -58,7 +62,7 @@
   const ended = $derived(!auto && options.length === 0);
   const current = $derived(moves.length < base ? line : lineAt(index, moves));
   const single = $derived(options.length === 1 ? options[0] : null);
-  const shapes = $derived(auto ? [] : learnArrow(paths, moves, side, options, learned));
+  const shapes = $derived(auto ? [] : learnArrow(paths, moves, side, options, missed ? {} : learned));
   const canBack = $derived(backTarget(moves.length - 1, side) < moves.length);
   const movable = $derived(!auto && options.length ? { color: turn, dests: movableDests(pos.fen) } : null);
   const lastNote = $derived(moves.length ? (trapNote(line, moves.length - 1) ?? moveNote(positions.at(-2).fen, sans.at(-1))) : '');
@@ -83,6 +87,7 @@
         progress.update((s) => recordStudy(s.openings.progress, line.id, 'walkthrough'));
       }
     }
+    missed = false;
     moves = next;
     forward();
   }
@@ -125,14 +130,37 @@
   function onboard(from, to) {
     const uci = options.find((o) => o.uci.slice(0, 4) === from + to)?.uci;
     if (uci) {
+      const retried = missed;
       play(uci);
-      return say('good', 'Correct.');
+      if (retried) feedback = null; // no praise for the move you were shown
+      else say('good', 'Correct.');
+      return;
     }
     const also = line.defend && alsoSafe(line, moves.length, new Chess(pos.fen).move({ from, to }).san);
     if (also) say('ok', also);
-    else if (options.length > 1) say('bad', "That one isn't a book move here.", 'Try one of these lines instead.');
-    else say('bad', 'Not quite.', `The book move here is ${single?.label}.`);
+    else miss();
     paneOpen = true;
+  }
+
+  // The arrow's move is the one to play; any other book move still carries on.
+  function miss() {
+    const [arrow] = learnArrow(paths, moves, side, options);
+    const move = options.find((o) => o.uci.slice(0, 4) === arrow.orig + arrow.dest);
+    if (!missed) {
+      missed = true;
+      playResult(false);
+      // A learned move counts as missed for reviews, as in Review.
+      const key = moveKey([...moves, move.uci], moves.length);
+      if (learned[key]) {
+        progress.update((s) => {
+          s.openings.reviews ??= {};
+          answerMove(s.openings.reviews, key, false, Date.now(), s.openings.learned);
+          logActivity(s);
+        });
+      }
+    }
+    if (options.length > 1) say('bad', 'Not a book move.', `Play ${move.label}, or another listed move, to carry on.`);
+    else say('bad', 'Not quite.', `The book move is ${move.label}: play it to carry on.`);
   }
 
   function back() {
@@ -144,6 +172,7 @@
     clearTimeout(timer);
     auto = false;
     feedback = null;
+    missed = false;
     moves = moves.slice(0, backTarget(n, side));
     paneOpen = true;
   }

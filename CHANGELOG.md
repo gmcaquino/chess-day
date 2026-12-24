@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Play the right move yourself**
+- In Openings Learn, Memory drill and Quiz, a wrong move is now taken back at once and an arrow shows the right one; you play it to carry on. It still counts as a miss, and in Learn a learned move you miss comes back for review in 4 hours.
+
 **Right or wrong, above the board**
 - In Openings Learn, Memory drill, Quiz and Review, whether your move was right now shows at the top edge of the board instead of below it, so you see it without scrolling. The board doesn't move when it appears, and a finished Memory drill now lists its line under the board.
 

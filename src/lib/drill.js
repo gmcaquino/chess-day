@@ -27,6 +27,11 @@ export class LineDrill {
     return !this.done && (this.chess.turn() === 'w') === (this.color === 'white');
   }
 
+  /** A mistake was made here and the right move is still to be played. */
+  get correcting() {
+    return this.mistakes.at(-1)?.ply === this.ply;
+  }
+
   /** Play the opponent's moves until it is the player's turn. Returns the moves played. */
   autoPlay() {
     const played = [];
@@ -45,8 +50,9 @@ export class LineDrill {
    * The player tries a move. Returns { result: 'correct' | 'also' | 'switched' | 'wrong' | 'illegal', expected }.
    * 'also': another safe move at a defend line's last ply; taken back, not a mistake (`note` says why).
    * 'switched': another book move, so the drill now follows that line (returned as `line`).
-   * On a wrong move the mistake is recorded and the board is left unchanged so
-   * the UI can show the right move and then call playExpected().
+   * On a wrong move the mistake is recorded and the board is left unchanged, so
+   * the UI can show the right move for the player to play. Until they do, no other
+   * move switches line or counts again (`correcting`).
    */
   tryMove(from, to, promotion = 'q') {
     const expected = this.line.san[this.ply];
@@ -66,7 +72,7 @@ export class LineDrill {
       this.chess.undo();
       return { result: 'also', expected, note };
     }
-    if (this.switchLine) {
+    if (this.switchLine && !this.correcting) {
       const uci = this.chess.history({ verbose: true }).map((x) => x.from + x.to + (x.promotion ?? ''));
       const next = this.switchLine(uci);
       if (next && next.san.length > this.ply && next.san[this.ply] === m.san) {
@@ -77,13 +83,8 @@ export class LineDrill {
       }
     }
     this.chess.undo();
-    this.mistakes.push({ ply: this.ply, expected, played: m.san });
+    if (!this.correcting) this.mistakes.push({ ply: this.ply, expected, played: m.san });
     return { result: 'wrong', expected };
-  }
-
-  /** After a mistake: play the correct move so the drill can continue. */
-  playExpected() {
-    return this.advance();
   }
 
   /** The expected move as [from, to], for highlighting. */

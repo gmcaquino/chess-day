@@ -13,7 +13,7 @@ describe('LineDrill', () => {
     expect(d.autoPlay().map((m) => m.san)).toEqual(['e5']);
     expect(d.tryMove('d2', 'd4')).toEqual({ result: 'wrong', expected: 'Nf3' });
     expect(d.expectedSquares()).toEqual(['g1', 'f3']);
-    d.playExpected();
+    expect(d.tryMove('g1', 'f3').result).toBe('correct');
     d.autoPlay();
     expect(d.tryMove('f1', 'c4').result).toBe('correct');
     expect(d.done).toBe(true);
@@ -146,6 +146,18 @@ describe('LineDrill variation switching', () => {
     expect(r.line).toBe(closed);
     expect(d.mistakes).toEqual([]);
     expect(d.autoPlay().map((m) => m.san)).toEqual(['Nc6']);
+  });
+
+  it('counts one mistake and never switches while the right move is still owed', () => {
+    const d = new LineDrill(najdorf, 'white', switchLine);
+    d.tryMove('e2', 'e4');
+    d.advance();
+    d.tryMove('h2', 'h3');
+    expect(d.tryMove('b1', 'c3')).toEqual({ result: 'wrong', expected: 'Nf3' });
+    expect(d.line).toBe(najdorf);
+    expect(d.tryMove('g1', 'f3').result).toBe('correct');
+    expect(d.correcting).toBe(false);
+    expect(d.mistakes).toEqual([{ ply: 2, expected: 'Nf3', played: 'h3' }]);
   });
 
   it('still counts a non-book move as a mistake', () => {

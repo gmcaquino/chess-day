@@ -85,10 +85,11 @@
   // 'your-move' and 'done' say nothing about a move, so the last verdict stays.
   function onstatus(s) {
     if (s.line) drillLine = s.line;
-    if (s.status === 'wrong') feedback = { tone: 'bad', headline: 'Not quite.', detail: `The line continues ${s.expected}.` };
+    if (s.status === 'wrong') feedback = { tone: 'bad', headline: 'Not quite.', detail: `The line continues ${s.expected}: play it to carry on.` };
     else if (s.status === 'also') feedback = { tone: 'ok', headline: s.note };
     else if (s.status === 'switched') feedback = { tone: 'good', headline: 'Book move.', detail: "You've switched variation.", switchedTo: s.line.name };
     else if (s.status === 'correct') feedback = { tone: 'good', headline: 'Correct.' };
+    else if (s.status === 'corrected') feedback = null; // no praise for the move you were shown
   }
 
   function finishDrill({ mistakes }) {
