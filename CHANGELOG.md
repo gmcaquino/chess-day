@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Midgame explanations match the verdict**
+- The explanation no longer says a move loses or wins material when the engine's score says otherwise, and it counts material only after an exchange is finished.
+
 **New screens open at the top**
 - Opening a study screen, Home after onboarding or any other new screen now starts at the top instead of part way down.
 
