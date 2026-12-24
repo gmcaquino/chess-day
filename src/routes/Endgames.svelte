@@ -12,6 +12,7 @@
   import { needsPromotion } from '../lib/promotion.js';
   import { ENDGAMES, LEVELS } from '../lib/data/endgames.js';
   import { HOLD, checkGoal, endgameSummary, mastered, recordEndgame } from '../lib/endgame.js';
+  import { topOnNewScreen } from '../lib/screen.svelte.js';
 
   // Full strength, capped so a reply takes about a second on a phone.
   const REPLY = { depth: 20, movetime: 800 };
@@ -26,6 +27,7 @@
   let hinting = $state(false);
   let picker = $state();
   let gen = 0;
+  topOnNewScreen(() => eg?.id);
 
   const color = $derived(eg ? (eg.fen.split(' ')[1] === 'w' ? 'white' : 'black') : 'white');
   const fen = $derived(eg ? replay(san).fen() : '');

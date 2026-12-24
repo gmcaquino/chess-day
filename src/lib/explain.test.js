@@ -37,7 +37,7 @@ describe('explainCandidate', () => {
   });
 
   it('compares weaker moves with the best', () => {
-    const e = explainCandidate(fen, { uci: 'e1e2', san: 'Ke2', score: { cp: 0 }, pv: ['e1e2', 'd5c3', 'e2d3', 'c3d1'], loss: 1200, best: false });
+    const e = explainCandidate(fen, { uci: 'e1e2', san: 'Ke2', score: { cp: -900 }, pv: ['e1e2', 'd5c3', 'e2d3', 'c3d1'], loss: 1200, best: false });
     expect(e.summary).toContain('Loses the queen.');
     expect(e.summary).toContain('Far worse than the best move.');
   });
@@ -49,6 +49,92 @@ describe('explainCandidate', () => {
 
   it('replays lines safely', () => {
     expect(playLine(fen, ['d1d5', 'zzzz']).san).toEqual(['Qxd5']);
+  });
+});
+
+describe('explainCandidate material phrase', () => {
+  // Quiet moves, then queens come off at ply 6 and the rook recaptures at ply 7.
+  const trade = '3q2k1/5ppp/8/8/8/8/5PPP/R2Q2K1 w - - 0 1';
+  const cut = ['h2h3', 'h7h6', 'g2g3', 'g7g6', 'g1g2', 'd8d1'];
+  const explain = (fen, pv, cp, more = {}) =>
+    explainCandidate(fen, { uci: pv[0], score: { cp }, pv, loss: 0, best: true, ...more }).summary;
+
+  it('plays on past ply 6 until a queen exchange is complete', () => {
+    const e = explainCandidate(trade, { uci: 'h2h3', score: { cp: -131 }, pv: [...cut, 'a1d1'], loss: 150, best: false });
+    expect(e.summary).not.toContain('Loses the queen.');
+    expect(e.summary).toBe('Leaves you slightly worse. About 1.5 pawns worse than the best move.');
+    expect(e.line).toBe('1. h3 h6 2. g3 g6 3. Kg2 Qxd1');
+  });
+
+  it('counts no material when the line stops before the recapture', () => {
+    expect(explain(trade, cut, -131)).toBe('Leaves you slightly worse.');
+  });
+
+  // The white queen is left to be taken by the knight.
+  const fen = '4k3/8/8/3n4/8/8/8/3QK3 w - - 0 1';
+  const hang = ['e1e2', 'd5c3', 'e2d3', 'c3d1'];
+
+  it('does not say a winning best move loses material', () => {
+    expect(explain(fen, hang, 645)).toBe('Keeps a clear advantage.');
+  });
+
+  it('says a real loss on a bad move', () => {
+    expect(explain(fen, hang, -900, { loss: 1500, best: false })).toBe('Loses the queen. Far worse than the best move.');
+  });
+
+  it('says a real win on a best or decent move', () => {
+    expect(explain(fen, ['d1d5', 'e8e7'], 300)).toBe('Wins a knight.');
+    expect(explain(fen, ['d1d5', 'e8e7'], 300, { loss: 80, best: false })).toContain('Wins a knight.');
+  });
+
+  it('does not praise a mistake that grabs material', () => {
+    const pawn = '4k3/8/8/3p4/8/8/8/3QK3 w - - 0 1';
+    expect(explain(pawn, ['d1d5', 'e8e7'], 0, { loss: 470, best: false })).toBe('Roughly level. About 4.7 pawns worse than the best move.');
+  });
+
+  it('treats a loss above 200 as a mistake', () => {
+    expect(explain(fen, ['d1d5', 'e8e7'], 0, { loss: 200, best: false })).toContain('Wins a knight.');
+    expect(explain(fen, ['d1d5', 'e8e7'], 0, { loss: 201, best: false })).not.toContain('Wins');
+  });
+
+  it('switches between win and loss phrases at -50', () => {
+    expect(explain(fen, ['d1d5', 'e8e7'], -49)).toBe('Wins a knight.');
+    expect(explain(fen, ['d1d5', 'e8e7'], -50)).toBe('Leaves you slightly worse.');
+    expect(explain(fen, hang, -50)).toBe('Loses the queen.');
+    expect(explain(fen, hang, -49)).toBe('Roughly level.');
+  });
+
+  // Two quiet moves each, so the fifth and sixth plies decide where the line is cut.
+  const quiet = ['h2h3', 'h7h6', 'g2g3', 'g7g6'];
+
+  it('counts a recapture at ply 7', () => {
+    const rookTrade = '3r2k1/5ppp/8/8/8/8/5PPP/R2Q2K1 w - - 0 1';
+    const pv = [...quiet, 'g1g2', 'd8d1', 'a1d1'];
+    expect(explain(rookTrade, pv, -400, { loss: 450, best: false })).toBe(
+      'Loses 4 points of material. About 4.5 pawns worse than the best move.',
+    );
+  });
+
+  it('plays on past a check at ply 6', () => {
+    const check = '3r2k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1';
+    expect(explain(check, [...quiet, 'f2f3', 'd8d1', 'b1d1'], 500)).toBe('Wins a rook.');
+  });
+
+  // Black's a-pawn promotes at ply 6 and the white rook can take the new queen.
+  const promotion = '6k1/5ppp/8/8/8/8/p4PPP/1R4K1 w - - 0 1';
+  const promote = [...quiet, 'f2f3', 'a2a1q'];
+
+  it('plays on past a promotion at ply 6', () => {
+    expect(explain(promotion, [...promote, 'b1a1'], 500)).toBe('Wins a pawn.');
+  });
+
+  it('counts no material when the line ends on a promotion that can be taken back', () => {
+    expect(explain(promotion, promote, -100)).toBe('Leaves you slightly worse.');
+  });
+
+  it('copes with a missing score', () => {
+    const c = { uci: 'd1d5', score: null, pv: ['d1d5', 'e8e7'], loss: 470, best: false };
+    expect(explainCandidate(fen, c).summary).toBe('About 4.7 pawns worse than the best move.');
   });
 });
 

@@ -6,6 +6,7 @@
   import { playResult } from '../lib/sound.js';
   import { BOARD_THEMES, boardTheme } from '../lib/settings.js';
   import VoiceButton from '../lib/VoiceButton.svelte';
+  import { topOnNewScreen } from '../lib/screen.svelte.js';
   import { DURATION, MODES, ORIENTATIONS, bestKey, choices, isLight, nextSquare, recordRun, scoreRun, squareAt } from '../lib/vision.js';
 
   const FLASH_MS = 260;
@@ -20,6 +21,8 @@
   let left = $state(DURATION);
   let flash = $state(null); // { sq, ok, picked }
   let result = $state(null); // { correct, wrong, accuracy, best, isNew }
+  // The run's result shows under the same board, so only setup and run are screens.
+  topOnNewScreen(() => (phase === 'setup' ? 'setup' : 'run'));
 
   let timer = null;
   let flashTimer = null;

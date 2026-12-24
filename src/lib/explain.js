@@ -81,6 +81,26 @@ export function numberLine(fen, san) {
 }
 
 /**
+ * The line to count material on: six plies, then on for as long as the last move
+ * is a capture, promotion or check. `open` is true when it still ends on a
+ * capture or promotion that the opponent can take back.
+ */
+function settleLine(fen, pv) {
+  let plies = 6;
+  for (;;) {
+    const line = playLine(fen, pv, plies);
+    const last = line.chess.history({ verbose: true }).at(-1);
+    const swung = Boolean(last?.captured || last?.promotion);
+    if (line.san.length === plies && plies < pv.length && (swung || line.chess.inCheck())) {
+      plies++;
+      continue;
+    }
+    const open = swung && line.chess.moves({ verbose: true }).some((m) => m.to === last.to && m.captured);
+    return { ...line, open };
+  }
+}
+
+/**
  * Explain one graded candidate ({ uci, san, score, pv, loss, best }) in a position.
  * Returns { evaluation, line, summary }.
  */
@@ -88,20 +108,26 @@ export function explainCandidate(fen, c) {
   const before = new Chess(fen);
   const me = before.turn();
   const startMat = material(before, me);
-  // Look six plies ahead: long enough for most recaptures to settle.
-  const { san, chess, captures } = playLine(fen, c.pv, 6);
-  const diff = material(chess, me) - startMat;
+  // The line shown is six plies; material is counted once the exchanges are over.
+  const { san, chess: shown } = playLine(fen, c.pv, 6);
+  const { chess, captures, open } = settleLine(fen, c.pv);
+  const diff = open ? 0 : material(chess, me) - startMat;
   const won = captures.filter((x) => x.by === me).map((x) => x.type);
   const lost = captures.filter((x) => x.by !== me).map((x) => x.type);
+
+  // A material phrase must not contradict the evaluation or the verdict.
+  const cp = c.score?.cp;
+  const mistake = !c.best && c.loss > 200;
+  const sayWin = diff >= 1 && !mistake && !(cp <= -50);
+  const sayLoss = diff <= -1 && !(cp > -50);
 
   const parts = [];
   if (c.score?.mate > 0) parts.push(`Forces mate in ${c.score.mate}.`);
   else if (c.score?.mate < 0) parts.push(`Allows mate in ${-c.score.mate}.`);
-  else if (chess.isCheckmate()) parts.push('Delivers checkmate.');
-  else if (diff >= 1) parts.push(`Wins ${describeMaterial(diff, won)}.`);
-  else if (diff <= -1) parts.push(`Loses ${describeMaterial(diff, lost)}.`);
+  else if (shown.isCheckmate()) parts.push('Delivers checkmate.');
+  else if (sayWin) parts.push(`Wins ${describeMaterial(diff, won)}.`);
+  else if (sayLoss) parts.push(`Loses ${describeMaterial(diff, lost)}.`);
   else if (c.score) {
-    const cp = c.score.cp;
     if (cp >= 150) parts.push('Keeps a clear advantage.');
     else if (cp >= 50) parts.push('Keeps a small edge.');
     else if (cp > -50) parts.push('Roughly level.');

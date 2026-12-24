@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Midgame explanations match the verdict**
+- The explanation no longer says a move loses or wins material when the engine's score says otherwise, and it counts material only after an exchange is finished.
+
+**New screens open at the top**
+- Opening a study screen, Home after onboarding or any other new screen now starts at the top instead of part way down.
+
 **Openings: just Learn and Drill**
 - Every line now has two training buttons, Learn and Drill. Drill holds Memory drill, Quiz and Review, and the Quiz tab is gone. Play, Practise, Walkthrough and "Play this line" are gone too; Copy PGN and Open on Lichess moved into Learn. A line you have only learned now reads "Studied 2×", and your progress carries over.
 
