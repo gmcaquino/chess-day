@@ -13,13 +13,15 @@
   import { lineUrl } from './lichess.js';
   import { copyText } from './clipboard.js';
   import { otherBookMoves } from './quiz.js';
+  import LineComplete from './LineComplete.svelte';
 
   /**
    * Walkthrough and memory drill for one opening line.
    * Props: line, openings (all lines), onclose, backLabel (where Back goes),
-   *        inList (is the line in My list), onadd (add it; shown when not in the list)
+   *        inList (is the line in My list), onadd (add it; shown when not in the list),
+   *        onchoices (leave for the list after a drill), nextFor(line) (opens the line after it, or null if none)
    */
-  let { line, openings, onclose = () => {}, backLabel = 'My list', inList = true, onadd = null, startMode = 'walk' } = $props();
+  let { line, openings, onclose = () => {}, backLabel = 'My list', inList = true, onadd = null, startMode = 'walk', onchoices = onclose, nextFor = () => null } = $props();
   let addedHere = $state(false); // added from this screen, so keep showing the confirmation
 
   let mode = $state(untrack(() => startMode)); // 'walk' | 'drill'
@@ -197,6 +199,11 @@
     {/key}
     {/snippet}
     {#snippet panel()}
+    {#if drillResult}
+      <div class="glass complete-card">
+        <LineComplete name={line.name} ondrill={startDrill} onnext={nextFor(line)} {onchoices} />
+      </div>
+    {/if}
     <div class="note" aria-live="polite">
       {#if drillResult}
         {#if drillLine}<p class="muted">You finished in {drillLine.name}.</p>{/if}
@@ -209,10 +216,6 @@
           </ul>
         {/if}
         {#if line.defend}<p>{line.defend.idea}</p>{/if}
-        <div class="row">
-          <button class="primary" onclick={startDrill}>Drill again</button>
-          <button onclick={() => { mode = 'walk'; go(0); }}>Back to walkthrough</button>
-        </div>
       {:else}
         <p>Play your side of the line from memory. Your opponent's moves are played for you.</p>
         {#if feedback?.switchedTo}<p>You're now in {feedback.switchedTo}; the drill follows it from here.</p>{/if}
@@ -243,7 +246,7 @@
   .added { color: var(--good); font-weight: 600; font-size: var(--fs-sm); }
   .muted { color: var(--muted); }
   .small { font-size: 0.85rem; }
-  .controls, .row, .side-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .controls, .side-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .controls { justify-content: center; }
   .count { min-width: 60px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
   .note { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-height: 72px; }
@@ -258,4 +261,5 @@
   .named { font-weight: 400; color: var(--accent); }
   .done { font-weight: 600; }
   .misses { margin: 0; padding-left: 18px; }
+  .complete-card { padding: 12px; }
 </style>

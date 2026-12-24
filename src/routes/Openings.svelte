@@ -6,7 +6,7 @@
   import OpeningLearn from '../lib/OpeningLearn.svelte';
   import OpeningReview from '../lib/OpeningReview.svelte';
   import { dueMoves, reviewLine } from '../lib/moveReviews.js';
-  import { getOpenings, linesOfFamily, movesText, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
+  import { getOpenings, linesOfFamily, movesText, nextInList, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { quizLines } from '../lib/quiz.js';
   import { CHEESE_FAMILY, cheeseLines, defendLines, mistakeLabel } from '../lib/data/cheese.js';
@@ -27,6 +27,7 @@
   let learning = $state(null); // opening open in Learn mode
   let learnFrom = $state(null); // { line, moves } to return to Learn after drilling a line picked there
   let studyMode = $state('walk'); // how the study screen opens: 'walk' | 'drill'
+  let run = $state(0); // bumped by Next line, so the Learn or study screen starts afresh
   let reviewing = $state(false); // reviewing due opening moves
   let studyFrom = $state('mine'); // tab the study or learn screen was opened from, for Back
   let quizFocus = $state(''); // opening the quiz is narrowed to; '' = all of My list
@@ -56,6 +57,28 @@
     studyFrom = from;
     learnFrom = null;
     learning = o;
+  }
+
+  /** Opens the line after `o`, in the order its list shows them, in the mode you are in; null if there is none. */
+  function nextFor(o) {
+    const list = o.defend ? defendLines() : o.trap ? cheese : linesOfFamily(data.openings, o.family);
+    const line = nextInList(list, o.id);
+    if (!line) return null;
+    return () => {
+      learnFrom = null;
+      if (studying) {
+        studyMode = 'drill';
+        studying = line;
+      } else learning = line;
+      run++;
+      scrollTo(0, 0); // the button sits under the board
+    };
+  }
+
+  /** Back to the list the line was opened from. */
+  function toChoices() {
+    learning = studying = learnFrom = null;
+    studyMode = 'walk';
   }
 
   function toggle(id) {
@@ -134,26 +157,31 @@
 {:else if reviewing}
   <OpeningReview onclose={() => (reviewing = false)} />
 {:else if learning}
-  {#key learning.id}
+  {#key run}
     <OpeningLearn
       line={learning}
       openings={bookFor(learning)}
       startMoves={learnFrom?.line === learning ? learnFrom.moves : null}
       onclose={() => { learning = null; learnFrom = null; }}
       backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
+      {nextFor}
       onstudy={(l, mode, at) => { learnFrom = { line: learning, moves: at }; studyMode = mode; studying = l; learning = null; }}
     />
   {/key}
 {:else if studying}
-  <OpeningStudy
-    line={studying}
-    openings={bookFor(studying)}
-    onclose={() => { studying = null; studyMode = 'walk'; if (learnFrom) learning = learnFrom.line; }}
-    backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My list'}
-    startMode={studyMode}
-    inList={study.includes(studying.id)}
-    onadd={typeof studying.id === 'number' && !studying.defend ? () => toggle(studying.id) : null}
-  />
+  {#key run}
+    <OpeningStudy
+      line={studying}
+      openings={bookFor(studying)}
+      onclose={() => { studying = null; studyMode = 'walk'; if (learnFrom) learning = learnFrom.line; }}
+      backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My list'}
+      startMode={studyMode}
+      inList={study.includes(studying.id)}
+      onadd={typeof studying.id === 'number' && !studying.defend ? () => toggle(studying.id) : null}
+      onchoices={toChoices}
+      {nextFor}
+    />
+  {/key}
 {:else if tab === 'quiz'}
   {#if mine.length}
     {#if mine.length > 1}

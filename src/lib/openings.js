@@ -32,6 +32,12 @@ export function linesOfFamily(openings, family) {
   return openings.filter((o) => o.family === family).sort((a, b) => a.san.length - b.san.length || a.name.localeCompare(b.name));
 }
 
+/** The line after `id` in `lines`, wrapping round; null if there is no other line or `id` isn't there. */
+export function nextInList(lines, id) {
+  const i = lines.findIndex((l) => l.id === id);
+  return i < 0 || lines.length < 2 ? null : lines[(i + 1) % lines.length];
+}
+
 /** Toggle an opening id in a study list (returns a new array). */
 export function toggleStudy(list, id) {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];

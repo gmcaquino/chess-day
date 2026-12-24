@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Line complete card**
+- Reaching the end of a line in Openings Learn or a Memory drill now shows a "Line complete" card: Drill it, Next line or Back to choices. It replaces "End of the book line", "Drill again" and "Back to walkthrough".
+
 **Play the right move yourself**
 - In Openings Learn, Memory drill and Quiz, a wrong move is now taken back at once and an arrow shows the right one; you play it to carry on. It still counts as a miss, and in Learn a learned move you miss comes back for review in 4 hours.
 

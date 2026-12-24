@@ -121,7 +121,7 @@
     />
   {/key}
 {:else if mode === 'study' && studyLine}
-  <OpeningStudy line={studyLine} openings={asOpenings(rep)} startMode={studyMode} inList={false} backLabel="Learn" onclose={() => (mode = 'learn')} />
+  <OpeningStudy line={studyLine} openings={asOpenings(rep)} startMode={studyMode} inList={false} backLabel="Learn" onclose={() => (mode = 'learn')} onchoices={() => { mode = 'build'; learnFrom = null; }} />
 {:else if mode === 'review'}
   <OpeningReview only={keys} onclose={() => (mode = 'build')} />
 {:else}
