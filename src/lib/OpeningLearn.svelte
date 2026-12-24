@@ -58,7 +58,7 @@
   const current = $derived(moves.length < base ? line : lineAt(index, moves));
   const single = $derived(options.length === 1 ? options[0] : null);
   const shapes = $derived(auto ? [] : learnArrow(paths, moves, side, options, learned));
-  const canBack = $derived(backTarget(moves.length - 1, side, base) < moves.length);
+  const canBack = $derived(backTarget(moves.length - 1, side) < moves.length);
   const movable = $derived(!auto && options.length ? { color: turn, dests: movableDests(pos.fen) } : null);
   const lastNote = $derived(moves.length ? (trapNote(line, moves.length - 1) ?? moveNote(positions.at(-2).fen, sans.at(-1))) : '');
   const others = $derived(auto ? [] : otherReplies(index, moves, side, base, popularity));
@@ -123,12 +123,12 @@
     if (canBack) backTo(moves.length - 1);
   }
 
-  /** Jump back to an earlier move (inside the opening's own moves, to your turn). */
+  /** Jump back to an earlier move, always onto your own turn. `n` is the number of plies kept. */
   function backTo(n) {
     clearTimeout(timer);
     auto = false;
     note = '';
-    moves = moves.slice(0, backTarget(n, side, base));
+    moves = moves.slice(0, backTarget(n, side));
     paneOpen = true;
   }
 
@@ -178,7 +178,7 @@
     {#each sans as san, i (i)}
       <li class:black={i % 2 === 1}>
         {#if i % 2 === 0}<span class="num">{i / 2 + 1}.</span>{/if}
-        <button class="move" class:fixed={i < base} disabled={i + 1 === moves.length || backTarget(i + 1, side, base) >= moves.length} onclick={() => backTo(i + 1)}>{san}</button>
+        <button class="move" class:fixed={i < base} disabled={backTarget(i + 1, side) >= moves.length} onclick={() => backTo(i + 1)}>{san}</button>
       </li>
     {/each}
   </ol>

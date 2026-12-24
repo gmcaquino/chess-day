@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Back in Learn always lands on your own turn**
+- In Openings Learn, Back a move, the left arrow and tapping a move in the list now always land on your own turn, so you never pick the opponent's move. Back from your turn undoes your last move and the reply before it.
+
 **Defend it**
 - Every cheese trap now has a "Defend it" side next to "Spring it": play the side being trapped, find the safe reply at the critical move, and read why it works, in Learn and Drill.
 
