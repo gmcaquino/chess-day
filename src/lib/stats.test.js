@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { areaStats, lastTrainedArea, trainingSummary, weekChange, weekChangeText, yRange } from './stats.js';
+import { areaStats, lastTrainedArea, trainingSummary, weekChange, weekChangeText, yRange, nearestIndex } from './stats.js';
 
 describe('areaStats', () => {
   it('handles an area with no results', () => {
@@ -20,6 +20,17 @@ describe('areaStats', () => {
     expect(s.best).toBe(1214);
     expect(s.streak).toBe(2);
     expect(s.points.map((p) => p.r)).toEqual([1200, 1210, 1195, 1205, 1214]);
+  });
+});
+
+describe('nearestIndex', () => {
+  it('picks the nearest point and clamps at both ends', () => {
+    expect(nearestIndex(0, 100, 5)).toBe(0);
+    expect(nearestIndex(37, 100, 5)).toBe(1);
+    expect(nearestIndex(38, 100, 5)).toBe(2);
+    expect(nearestIndex(-40, 100, 5)).toBe(0);
+    expect(nearestIndex(140, 100, 5)).toBe(4);
+    expect(nearestIndex(50, 100, 1)).toBe(0);
   });
 });
 

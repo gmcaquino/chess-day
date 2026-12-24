@@ -48,6 +48,12 @@ export function weekChangeText(delta) {
   return `${sign}${Math.abs(n)} this week`;
 }
 
+/** Index of the chart point nearest `px`, for `count` points evenly spread over 0..`span`. */
+export function nearestIndex(px, span, count) {
+  if (count < 2 || span <= 0) return 0;
+  return Math.max(0, Math.min(count - 1, Math.round((px / span) * (count - 1))));
+}
+
 /** Rounded y-axis range with a little headroom, on steps of `step`. */
 export function yRange(values, step = 25) {
   if (!values.length) return [0, step];
