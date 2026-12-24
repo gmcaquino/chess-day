@@ -10,6 +10,7 @@
   import { needsPromotion } from '../lib/promotion.js';
   import { SITES, analyseGame, download, findMistakes, gameFromPgn, judge, moveLabel, pawns, sanOf, splitPgn } from '../lib/mygames.js';
   import { addAnalysis, answer, loadGames, queue, writeGames } from '../lib/mygamesStore.js';
+  import { topOnNewScreen } from '../lib/screen.svelte.js';
 
   const COUNTS = [20, 30, 50];
   // Phones analyse a little shallower so a batch of games stays quick.
@@ -33,6 +34,8 @@
   let result = $state(null); // { correct, san }
   let checking = $state(false);
   let picker = $state();
+  // The list or a puzzle; Next mistake stays on the puzzle screen.
+  topOnNewScreen(() => (puzzle ? 'puzzle' : 'list'));
 
   const games = $derived(Object.values(data.games).sort((a, b) => (b.date || '').localeCompare(a.date || '')));
   const todo = $derived(queue(data));

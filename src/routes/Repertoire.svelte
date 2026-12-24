@@ -13,6 +13,7 @@
   import { loadPopularity, shareText } from '../lib/data/popularity.js';
   import { dueMoves } from '../lib/moveReviews.js';
   import { copyText } from '../lib/clipboard.js';
+  import { topOnNewScreen } from '../lib/screen.svelte.js';
   import { needsPromotion } from '../lib/promotion.js';
   import { addMove, asOpenings, deleteBranch, importPgn, isMine, movesAt, myMoveKeys, repertoires, size, toPgn, treeRows } from '../lib/repertoire.js';
 
@@ -26,6 +27,7 @@
   let mode = $state('build'); // build | learn | study | review
   let studyLine = $state(null);
   let learnFrom = $state(null);
+  topOnNewScreen(() => mode);
 
   getOpenings().then((d) => (index = bookIndex(d.openings))).catch(() => (index = new Map()));
   loadPopularity().then((p) => (popularity = p));
