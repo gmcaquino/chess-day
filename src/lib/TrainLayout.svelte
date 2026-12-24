@@ -4,12 +4,13 @@
    * Phones: prompt, board and panel stacked.
    * Desktop (wide enough): board on the left, prompt and panel on the right,
    * sized so the whole screen fits without scrolling.
-   * Snippets: prompt (shown above the board on phones), stage (the board), panel (buttons, feedback).
+   * Snippets: prompt (shown above the board on phones), stage (the board), panel (buttons, feedback),
+   * verdict (optional, a BoardVerdict directly above the board).
    */
   import { toggleFlip } from './flip.svelte.js';
   import { shortcutKey, SHORTCUT_HELP } from './shortcuts.js';
 
-  let { prompt, stage, panel } = $props();
+  let { prompt, stage, panel, verdict } = $props();
   let helpOpen = $state(false);
   let closeBtn = $state();
 
@@ -35,9 +36,9 @@
 
 <svelte:window onkeydown={onkey} />
 
-<div class="train">
+<div class="train" class:has-verdict={!!verdict}>
   {#if prompt}<div class="top">{@render prompt()}</div>{/if}
-  <div class="board-cell">{@render stage()}</div>
+  <div class="board-cell">{@render verdict?.()}{@render stage()}</div>
   <div class="side">
     {@render panel()}
     <div class="tools">
@@ -72,6 +73,9 @@
     max-width: var(--content);
     margin: 0 auto;
   }
+  /* The screens are grids, where auto margins shrink the layout to its content; keep it full width
+     so the board doesn't move or resize when the panel text changes. */
+  .train.has-verdict { width: 100%; }
   .top { grid-area: top; }
   .board-cell { grid-area: board; min-width: 0; }
   .side { grid-area: side; display: grid; gap: 10px; align-content: start; min-width: 0; }
@@ -98,6 +102,11 @@
       grid-template-areas: 'board top' 'board side';
       column-gap: 24px;
       align-items: start;
+    }
+    /* The verdict row takes 56px: the board gives it up unless the window is tall enough for both. */
+    .train.has-verdict {
+      --board-size: min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px));
+      --board-size: round(down, min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px)), 8px);
     }
   }
 </style>

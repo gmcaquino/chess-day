@@ -4,6 +4,7 @@
   import PositionBoard from './PositionBoard.svelte';
   import DrillBoard from './DrillBoard.svelte';
   import TrainLayout from './TrainLayout.svelte';
+  import BoardVerdict from './BoardVerdict.svelte';
   import { progress } from './progress.svelte.js';
   import { recordStudy } from './drill.js';
   import { moveNote, namesAlong, studySide } from './moveNotes.js';
@@ -25,7 +26,7 @@
   let side = $state(studySide(line));
   let ply = $state(0);
   let drillKey = $state(0);
-  let drillStatus = $state(null);
+  let feedback = $state(null); // verdict above the board; stays until your next move
   let drillResult = $state(null);
   let drillLine = $state(null); // the variation the drill switched into, if any
   let walkLogged = false;
@@ -46,7 +47,8 @@
   const step = $derived(steps[ply]);
   const record = $derived(progress.save.openings.progress[line.id]);
   const others = $derived(ply > 0 ? otherBookMoves(openings, line, ply - 1) : []);
-  // A running memory drill must not spell out the line; it shows again once the drill ends.
+  // A running memory drill must not spell out the line; it shows once the drill ends,
+  // under the board: more text above it would push the board down.
   const lineText = $derived(
     mode !== 'drill' ? movesText(line.san) : drillResult ? movesText((drillLine ?? line).san) : ''
   );
@@ -72,7 +74,7 @@
   function startDrill() {
     mode = 'drill';
     drillLine = null;
-    drillStatus = null;
+    feedback = null;
     drillResult = null;
     drillKey++;
     // Starting from the button under the walkthrough can leave the board scrolled out of view.
@@ -80,8 +82,20 @@
     if (top < 0) studyEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
+  // 'your-move' and 'done' say nothing about a move, so the last verdict stays.
+  function onstatus(s) {
+    if (s.line) drillLine = s.line;
+    if (s.status === 'wrong') feedback = { tone: 'bad', headline: 'Not quite.', detail: `The line continues ${s.expected}.` };
+    else if (s.status === 'also') feedback = { tone: 'ok', headline: s.note };
+    else if (s.status === 'switched') feedback = { tone: 'good', headline: 'Book move.', detail: "You've switched variation.", switchedTo: s.line.name };
+    else if (s.status === 'correct') feedback = { tone: 'good', headline: 'Correct.' };
+  }
+
   function finishDrill({ mistakes }) {
     drillResult = mistakes;
+    feedback = mistakes.length
+      ? { tone: 'ok', headline: `Line finished with ${mistakes.length} ${mistakes.length === 1 ? 'mistake' : 'mistakes'}.` }
+      : { tone: 'good', headline: 'Perfect.', detail: 'You played the whole line from memory.' };
     progress.update((s) => {
       recordStudy(s.openings.progress, line.id, 'drill', mistakes.length);
     });
@@ -113,7 +127,7 @@
   {#snippet heading()}
   <div class="heading">
     <h2>{line.name}</h2>
-    {#if line.eco || lineText}<p class="muted">{[line.eco, lineText].filter(Boolean).join(' · ')}</p>{/if}
+    {#if line.eco || mode === 'walk'}<p class="muted">{[line.eco, mode === 'walk' ? lineText : ''].filter(Boolean).join(' · ')}</p>{/if}
     <div class="tabs segmented" role="tablist">
       <button role="tab" aria-selected={mode === 'walk'} onclick={() => (mode = 'walk')}>Walkthrough</button>
       <button role="tab" aria-selected={mode === 'drill'} onclick={startDrill}>Memory drill</button>
@@ -175,19 +189,18 @@
     </div>
     {/if}
     {/snippet}
+    {#snippet verdict()}<BoardVerdict {feedback} />{/snippet}
     {#snippet stage()}
     {#key drillKey}
-      <DrillBoard {line} {openings} color={side} onfinish={finishDrill} onstatus={(s) => { if (s.line) drillLine = s.line; drillStatus = s; }} />
+      <DrillBoard {line} {openings} color={side} onfinish={finishDrill} {onstatus} />
     {/key}
     {/snippet}
     {#snippet panel()}
     <div class="note" aria-live="polite">
       {#if drillResult}
         {#if drillLine}<p class="muted">You finished in {drillLine.name}.</p>{/if}
-        {#if drillResult.length === 0}
-          <p class="result good">Perfect. <span class="detail">You played the whole line from memory.</span></p>
-        {:else}
-          <p class="result ok">Line finished with {drillResult.length} {drillResult.length === 1 ? 'mistake' : 'mistakes'}.</p>
+        <p class="muted small">{lineText}</p>
+        {#if drillResult.length}
           <ul class="misses">
             {#each drillResult as m}
               <li>Move {Math.floor(m.ply / 2) + 1}.{m.ply % 2 ? '..' : ''} {m.expected}: you played {m.played}</li>
@@ -199,16 +212,9 @@
           <button class="primary" onclick={startDrill}>Drill again</button>
           <button onclick={() => { mode = 'walk'; go(0); }}>Back to walkthrough</button>
         </div>
-      {:else if drillStatus?.status === 'wrong'}
-        <p class="result bad">Not quite. <span class="detail">The line continues {drillStatus.expected} (shown by the arrow).</span></p>
-      {:else if drillStatus?.status === 'also'}
-        <p class="result ok">{drillStatus.note}</p>
-      {:else if drillStatus?.status === 'switched'}
-        <p class="result good">Book move. <span class="detail">You're now in {drillStatus.line.name}; the drill follows it from here.</span></p>
-      {:else if drillStatus?.status === 'correct'}
-        <p class="result good">Correct.</p>
       {:else}
         <p>Play your side of the line from memory. Your opponent's moves are played for you.</p>
+        {#if feedback?.switchedTo}<p>You're now in {feedback.switchedTo}; the drill follows it from here.</p>{/if}
       {/if}
     </div>
     {/snippet}

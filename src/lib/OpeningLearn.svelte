@@ -3,6 +3,7 @@
   import { Chess } from 'chess.js';
   import PositionBoard from './PositionBoard.svelte';
   import TrainLayout from './TrainLayout.svelte';
+  import BoardVerdict from './BoardVerdict.svelte';
   import LearnPane from './LearnPane.svelte';
   import { progress } from './progress.svelte.js';
   import { recordStudy } from './drill.js';
@@ -39,7 +40,7 @@
 
   let moves = $state(untrack(() => startMoves ?? [])); // UCI moves on the board
   let auto = $state(false); // a book move is about to be played for you
-  let note = $state(''); // gentle correction after an off-book move
+  let feedback = $state(null); // verdict on your last board move, shown above the board
   let paneOpen = $state(true);
   let newCount = $state(0);
   let popularity = $state({});
@@ -83,8 +84,17 @@
       }
     }
     moves = next;
-    note = '';
     forward();
+  }
+
+  function say(tone, headline, detail) {
+    feedback = { tone, headline, detail };
+  }
+
+  /** An option tapped in the pane: no verdict to give. */
+  function pickOption(uci) {
+    feedback = null;
+    play(uci);
   }
 
   // After a move: the opponent's reply is played for you; on your turn a choice opens the pane.
@@ -107,15 +117,21 @@
   function switchReply(uci) {
     clearTimeout(timer);
     auto = false;
+    feedback = null;
     moves = moves.slice(0, -1);
     play(uci);
   }
 
   function onboard(from, to) {
     const uci = options.find((o) => o.uci.slice(0, 4) === from + to)?.uci;
-    if (uci) return play(uci);
+    if (uci) {
+      play(uci);
+      return say('good', 'Correct.');
+    }
     const also = line.defend && alsoSafe(line, moves.length, new Chess(pos.fen).move({ from, to }).san);
-    note = also || (options.length > 1 ? "That one isn't a book move here. Try one of these lines instead." : `Not quite. The book move here is ${single?.label}.`);
+    if (also) say('ok', also);
+    else if (options.length > 1) say('bad', "That one isn't a book move here.", 'Try one of these lines instead.');
+    else say('bad', 'Not quite.', `The book move here is ${single?.label}.`);
     paneOpen = true;
   }
 
@@ -127,7 +143,7 @@
   function backTo(n) {
     clearTimeout(timer);
     auto = false;
-    note = '';
+    feedback = null;
     moves = moves.slice(0, backTarget(n, side));
     paneOpen = true;
   }
@@ -157,11 +173,12 @@
     <p class="muted">You play {side === 'white' ? 'White' : 'Black'} · {overall.learned} of {overall.total} moves learned</p>
   </div>
   {/snippet}
+  {#snippet verdict()}<BoardVerdict {feedback} />{/snippet}
   {#snippet stage()}
   <div class="stage">
     <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} {shapes} {movable} onmove={onboard} />
     {#if !auto}
-      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {note} {crumb} {ended} {canBack} onpick={play} onback={back} ondrill={() => onstudy(current, 'drill', [...moves])} />
+      <LearnPane bind:open={paneOpen} {options} {others} onother={switchReply} {title} {crumb} {ended} {canBack} onpick={pickOption} onback={back} ondrill={() => onstudy(current, 'drill', [...moves])} />
     {/if}
   </div>
   {/snippet}
@@ -197,7 +214,8 @@
   .heading { max-width: var(--content); margin: 0 auto 8px; }
   h2 { margin: 0; }
   .muted { color: var(--muted); margin: 2px 0 0; font-size: var(--fs-sm); }
-  .stage { position: relative; width: var(--board-size); margin: 0 auto; }
+  /* scroll-margin keeps the verdict row in view when a pick scrolls to the board. */
+  .stage { position: relative; width: var(--board-size); margin: 0 auto; scroll-margin-top: 56px; }
   .now { margin: 0; font-weight: 650; }
   .now .label { margin-right: 6px; color: var(--muted); font-weight: 450; font-size: var(--fs-sm); }
   .note { margin: 0; color: var(--muted); font-size: var(--fs-sm); }

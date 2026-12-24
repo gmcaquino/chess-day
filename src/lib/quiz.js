@@ -72,7 +72,7 @@ export function bookAlternatives(openings, prefix) {
 export function gradeAnswer({ playedSan, answerSan, alternatives, engineLoss = null }) {
   if (playedSan === answerSan) return { score: 1, kind: 'book', verdict: 'Correct: that is the line.' };
   if (alternatives.has(playedSan)) {
-    return { score: 0.6, kind: 'alternative', verdict: `A known alternative (${alternatives.get(playedSan)}), but not the line you are studying.` };
+    return { score: 0.6, kind: 'alternative', verdict: 'A known alternative, but not this line.', name: alternatives.get(playedSan) };
   }
   if (engineLoss != null && engineLoss <= 30) {
     return { score: 0.4, kind: 'sound', verdict: 'A sound move, but it leaves the book line.' };

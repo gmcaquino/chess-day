@@ -7,10 +7,10 @@
    * it is fully hidden behind a small ‹ button at the board's right edge.
    * On phones it is a strip under the board instead, always shown, so the whole
    * board stays visible.
-   * Props: open (bindable), options, others (the opponent's other book replies to the last move), onother(uci), title, note (gentle correction), crumb,
+   * Props: open (bindable), options, others (the opponent's other book replies to the last move), onother(uci), title, crumb,
    *        onpick(uci), onback, ondrill, canBack, ended
    */
-  let { open = $bindable(true), options = [], others = [], onother = () => {}, title = '', note = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false } = $props();
+  let { open = $bindable(true), options = [], others = [], onother = () => {}, title = '', crumb = '', onpick = () => {}, onback = () => {}, ondrill = () => {}, canBack = false, ended = false } = $props();
 
   // Keep the pane short: the most played moves first, the rest one tap away.
   // Phones show one fewer so the pane and its buttons fit on the board.
@@ -39,7 +39,6 @@
       {#if crumb}<p class="crumb">{crumb}</p>{/if}
       {#if !strip}<button class="collapse" onclick={() => (open = false)} aria-label="Hide the move choices">›</button>{/if}
     </div>
-    {#if note}<p class="note" role="status">{note}</p>{/if}
     <h3>{title}</h3>
     {#if options.length}
       <p class="sub" class:hide={strip}>Tap an option or play it on the board.{' '}{#if options.some((o) => o.share !== null)}<span class="legend">% = share of master games.</span>{/if}</p>
@@ -119,7 +118,6 @@
   .collapse { flex: none; margin-left: auto; min-height: 26px; min-width: 26px; padding: 0; border-radius: 50%; font-size: 1.1rem; line-height: 1; background: color-mix(in srgb, var(--surface) 70%, transparent); }
   h3 { margin: 0; font-size: 0.95rem; letter-spacing: -0.01em; }
   .sub { margin: -2px 0 0; font-size: 0.72rem; color: var(--muted); }
-  .note { margin: 0; padding: 6px 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; background: color-mix(in srgb, var(--warn, #b7791f) 18%, transparent); }
   .options { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .option {
     width: 100%;

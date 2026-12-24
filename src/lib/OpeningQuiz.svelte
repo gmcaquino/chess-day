@@ -9,6 +9,7 @@
   import SessionScore from './SessionScore.svelte';
   import { EMPTY_TALLY, addAnswer } from './session.js';
   import TrainLayout from './TrainLayout.svelte';
+  import BoardVerdict from './BoardVerdict.svelte';
   import { legalDests } from './chess.js';
   import { needsPromotion } from './promotion.js';
   import PromotionPicker from './PromotionPicker.svelte';
@@ -33,6 +34,14 @@
   let hinted = $state(false);
   let tally = $state(EMPTY_TALLY);
   const line = $derived(question ? lines.find((l) => l.id === question.lineId) : null);
+  const TONES = { book: 'good', alternative: 'ok', sound: 'ok', mistake: 'bad', shown: 'bad' };
+  const feedback = $derived(
+    result && {
+      tone: TONES[result.grade.kind],
+      headline: result.grade.kind === 'shown' ? 'Answer shown.' : `${result.played}.`,
+      detail: result.grade.verdict,
+    },
+  );
 
   async function engineLoss(fen, answerUci, playedUci) {
     try {
@@ -154,6 +163,7 @@
     </p>
   {/if}
   {/snippet}
+  {#snippet verdict()}<BoardVerdict {feedback} />{/snippet}
   {#snippet stage()}
   <div class="board-wrap"><div class="board" bind:this={el}></div><PromotionPicker bind:this={picker} /></div>
   {/snippet}
@@ -162,13 +172,7 @@
     {#if checking}
       <p class="muted">Checking your move...</p>
     {:else if result}
-      {#if result.grade.kind === 'shown'}
-      <p class="result bad">Answer shown. <span class="detail">{result.grade.verdict}</span></p>
-      {:else}
-      <p class="result" class:good={result.grade.kind === 'book'} class:ok={result.grade.kind === 'alternative' || result.grade.kind === 'sound'} class:bad={result.grade.kind === 'mistake'}>
-        {result.played}. <span class="detail">{result.grade.verdict}</span>
-      </p>
-      {/if}
+      {#if result.grade.name}<p>{result.played} is the {result.grade.name}.</p>{/if}
       {#if result.grade.kind !== 'book'}<p>The line continues <strong>{pos.answer.san}</strong> (green arrow).</p>{/if}
       <p>{pos.answer.san}: {result.note}</p>
       <div class="row">
