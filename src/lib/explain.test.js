@@ -104,6 +104,34 @@ describe('explainCandidate material phrase', () => {
     expect(explain(fen, hang, -49)).toBe('Roughly level.');
   });
 
+  // Two quiet moves each, so the fifth and sixth plies decide where the line is cut.
+  const quiet = ['h2h3', 'h7h6', 'g2g3', 'g7g6'];
+
+  it('counts a recapture at ply 7', () => {
+    const rookTrade = '3r2k1/5ppp/8/8/8/8/5PPP/R2Q2K1 w - - 0 1';
+    const pv = [...quiet, 'g1g2', 'd8d1', 'a1d1'];
+    expect(explain(rookTrade, pv, -400, { loss: 450, best: false })).toBe(
+      'Loses 4 points of material. About 4.5 pawns worse than the best move.',
+    );
+  });
+
+  it('plays on past a check at ply 6', () => {
+    const check = '3r2k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1';
+    expect(explain(check, [...quiet, 'f2f3', 'd8d1', 'b1d1'], 500)).toBe('Wins a rook.');
+  });
+
+  // Black's a-pawn promotes at ply 6 and the white rook can take the new queen.
+  const promotion = '6k1/5ppp/8/8/8/8/p4PPP/1R4K1 w - - 0 1';
+  const promote = [...quiet, 'f2f3', 'a2a1q'];
+
+  it('plays on past a promotion at ply 6', () => {
+    expect(explain(promotion, [...promote, 'b1a1'], 500)).toBe('Wins a pawn.');
+  });
+
+  it('counts no material when the line ends on a promotion that can be taken back', () => {
+    expect(explain(promotion, promote, -100)).toBe('Leaves you slightly worse.');
+  });
+
   it('copes with a missing score', () => {
     const c = { uci: 'd1d5', score: null, pv: ['d1d5', 'e8e7'], loss: 470, best: false };
     expect(explainCandidate(fen, c).summary).toBe('About 4.7 pawns worse than the best move.');
