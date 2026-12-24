@@ -6,12 +6,14 @@
   import { MATING_PATTERNS } from '../lib/data/patterns.js';
   import { adjacentPatterns, patternRecord, suggestPattern } from '../lib/weakness.js';
   import { dueReviews } from '../lib/reviews.js';
+  import { topOnNewScreen } from '../lib/screen.svelte.js';
 
   let tab = $state('rated'); // 'rated' | 'patterns'
   let pattern = $state(null); // selected pattern when practising one
   let mateIn = $state(0); // 0 = pick by rating, 1-4 = chosen mate length
   const LENGTHS = [0, 1, 2, 3, 4];
   let reviewing = $state(false);
+  topOnNewScreen(() => pattern?.theme);
 
   const rating = $derived(progress.save.ratings.checkmate.rating);
   const stats = $derived(progress.save.checkmate.patternsSeen);
