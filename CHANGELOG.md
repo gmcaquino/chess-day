@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Right or wrong, above the board**
+- In Openings Learn, Memory drill, Quiz and Review, whether your move was right now shows at the top edge of the board instead of below it, so you see it without scrolling. The board doesn't move when it appears, and a finished Memory drill now lists its line under the board.
+
 **Back in Learn always lands on your own turn**
 - In Openings Learn, Back a move, the left arrow and tapping a move in the list now always land on your own turn, so you never pick the opponent's move. Back from your turn undoes your last move and the reply before it.
 

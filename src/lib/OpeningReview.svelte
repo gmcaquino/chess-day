@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import PositionBoard from './PositionBoard.svelte';
   import TrainLayout from './TrainLayout.svelte';
+  import BoardVerdict from './BoardVerdict.svelte';
   import { progress } from './progress.svelte.js';
   import { movableDests } from './midgame.js';
   import { playMove, playResult } from './sound.js';
@@ -21,7 +22,7 @@
   let right = $state(0);
   let missed = $state(0);
   let slipped = $state(false); // the current move was missed: show the arrow and ask for it again
-  let message = $state('');
+  let feedback = $state(null); // verdict above the board; stays until the next answer
   let after = $state(null); // position after a correct move, shown briefly
 
   const item = $derived(index < queue.length ? reviewItem(queue[index]) : null);
@@ -49,7 +50,7 @@
         playResult(false);
       }
       slipped = true;
-      message = `Not quite. The move is ${plyLabel(ply, sans[ply])}: play it to carry on. It comes back in 4 hours.`;
+      feedback = { tone: 'bad', headline: 'Not quite.', detail: `The move is ${plyLabel(ply, sans[ply])}: play it to carry on. It comes back in 4 hours.` };
       return;
     }
     if (!slipped) {
@@ -61,10 +62,10 @@
         logActivity(s);
       });
       playResult(true);
-      message = `Right. ${plyLabel(ply, sans[ply])} is next due ${dueIn(next.due)}.`;
+      feedback = { tone: 'good', headline: 'Right.', detail: `${plyLabel(ply, sans[ply])} is next due ${dueIn(next.due)}.` };
     } else {
       playMove(positions[ply].fen, positions[ply + 1].fen);
-      message = '';
+      feedback = null;
     }
     after = positions[ply + 1];
     setTimeout(() => {
@@ -92,6 +93,7 @@
       <p class="muted">{Math.min(index + 1, queue.length)} of {queue.length} · {right} right · {missed} missed</p>
     </div>
     {/snippet}
+    {#snippet verdict()}<BoardVerdict feedback={item ? feedback : null} />{/snippet}
     {#snippet stage()}
     {#if pos}
       <PositionBoard fen={pos.fen} orientation={item?.side ?? 'white'} lastMove={pos.lastMove} {shapes} {movable} onmove={played} />
@@ -100,7 +102,6 @@
     {#snippet panel()}
     {#if item}
       <p class="task"><strong>{item.side === 'white' ? 'White' : 'Black'} to play.</strong> {context}. What's your move?</p>
-      {#if message}<p class="message" class:slip={slipped} aria-live="polite">{message}</p>{/if}
     {:else}
       <div class="summary" role="status">
         <h3>Reviews done</h3>
@@ -121,8 +122,6 @@
   .muted { color: var(--muted); margin: 2px 0 0; font-size: var(--fs-sm); }
   .center { text-align: center; }
   .task { margin: 0; overflow-wrap: anywhere; }
-  .message { margin: 0; font-weight: 600; }
-  .message.slip { color: var(--warn); }
   .summary { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   .summary h3, .summary p { margin: 0; }
   .summary button { justify-self: start; }
