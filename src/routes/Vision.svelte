@@ -212,6 +212,10 @@
   .bests thead th { color: var(--muted); font-weight: 600; }
 
   .run { width: var(--board-size); max-width: 100%; }
+  /* Where training screens have two columns, the nav moves into the room right of this board too. */
+  @media (min-width: 900px) and (min-height: 560px) {
+    :global(:root:has(.run > .board)) { --dock-x: calc(round(down, min(560px, max(280px, 100dvh - 290px)), 8px) / 2); }
+  }
   .bar { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .ask { font-size: 1.15rem; }
   .target { font-size: 1.6rem; font-variant-numeric: tabular-nums; }

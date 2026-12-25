@@ -167,7 +167,7 @@
       {:else if !book.length && !here.length}
         <p class="muted small">Out of book here. Play a move on the board to add it.</p>
       {/if}
-      <div class="row">
+      <div class="row moves">
         <button onclick={() => (path = path.slice(0, -1))} disabled={!path.length}>Back a move</button>
         <button class="primary" onclick={() => { learnFrom = null; mode = 'learn'; }} disabled={!size(rep)}>Learn</button>
         <button onclick={() => (mode = 'review')} disabled={!due}>Review{due ? ` (${due})` : ''}</button>
@@ -226,4 +226,8 @@
   .tree { list-style: none; margin: 0; padding: 0; columns: 2 220px; font-variant-numeric: tabular-nums; }
   .tree li { break-inside: avoid; }
   .tree li.mine :global(button) { font-weight: 700; }
+  /* With two columns the nav is under this one, so Back a move and Learn stay above it when the replies run long. */
+  @media (min-width: 900px) and (min-height: 560px) {
+    .moves { position: sticky; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 66px); border-radius: var(--pill); background: var(--surface-solid); box-shadow: 0 0 0 6px var(--surface-solid); }
+  }
 </style>
