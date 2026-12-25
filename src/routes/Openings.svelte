@@ -244,7 +244,7 @@
         </div>
       </section>
     {/if}
-    <button class="more all-openings" aria-expanded={allOpen} onclick={() => (allOpen = !allOpen)}>All openings ({data.families.length})</button>
+    <button class="more" aria-expanded={allOpen} onclick={() => (allOpen = !allOpen)}>All openings ({data.families.length})</button>
     {#if allOpen}
       <ul class="families list">
         {#each data.families as f (f.name)}
@@ -271,8 +271,6 @@
   .search { display: block; width: 100%; margin-bottom: 12px; }
   .back { display: block; }
   .more { display: block; width: 100%; max-width: var(--content); margin: 10px auto; }
-  /* Opening the full list adds a scrollbar; keep its space so the chips and button stay put. */
-  :global(html:has(.all-openings)) { scrollbar-gutter: stable; }
   .line { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
   .info { display: grid; gap: 4px; flex: 1; min-width: 0; }
   .name { font-weight: 600; }
