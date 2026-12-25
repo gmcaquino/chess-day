@@ -65,6 +65,7 @@ describe('splitFamily', () => {
     const lines = [row(9, 'Z'), row(8, 'B'), row(7, 'B2', 4), row(3, 'A', 4), row(2, 'C', 6), row(1, 'D', 8)];
     expect(ids(splitFamily(lines, {}).top)).toEqual([8, 9, 3, 7, 2]);
     expect(ids(splitFamily([row(5, 'A'), row(4, 'A')], {}).top)).toEqual([4, 5]);
+    expect(ids(splitFamily([row(4, 'B'), row(5, 'A')], {}).top)).toEqual([5, 4]); // name beats id
     expect(ids(splitFamily(lines, { 1: 1 }).top)[0]).toBe(1);
   });
 
