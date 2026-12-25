@@ -10,6 +10,7 @@
   import { DEFAULT_SETTINGS } from '../lib/settings.js';
   import { ENDGAMES } from '../lib/data/endgames.js';
   import { endgameSummary } from '../lib/endgame.js';
+  import { savedOpenings } from '../lib/savedOpenings.svelte.js';
 
   const AREAS = [
     { key: 'openings', title: 'Openings', unit: 'quiz question' },
@@ -19,7 +20,8 @@
   ];
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const stats = $derived(AREAS.map((a) => ({ ...a, s: areaStats(progress.save.ratings[a.key]), week: weekChange(progress.save.ratings[a.key]) })));
-  const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS, Date.now(), TACTIC_THEMES));
+  const saved = savedOpenings(() => progress.save);
+  const summary = $derived(trainingSummary(progress.save, MATING_PATTERNS, Date.now(), TACTIC_THEMES, saved.byId));
   const days = $derived(recentDays(progress.save));
   const streakLine = $derived(streakText(trainingStreak(progress.save).streak, longestStreak(progress.save)));
   const endgames = $derived(endgameSummary(progress.save, ENDGAMES));

@@ -15,10 +15,11 @@
   import { copyText } from '../lib/clipboard.js';
   import { topOnNewScreen } from '../lib/screen.svelte.js';
   import { needsPromotion } from '../lib/promotion.js';
-  import { addMove, asOpenings, deleteBranch, importPgn, isMine, movesAt, myMoveKeys, repertoires, size, toPgn, treeRows } from '../lib/repertoire.js';
+  import { addMove, asOpenings, deleteBranch, importPgn, isMine, movesAt, myMoveKeys, ownId, parseEditHash, repertoires, size, toPgn, treeRows } from '../lib/repertoire.js';
 
-  let side = $state('white');
-  let path = $state([]);
+  const start = parseEditHash(location.hash, repertoires(progress.save.repertoire)); // Edit opens a line
+  let side = $state(start.side);
+  let path = $state(start.path);
   let index = $state(null);
   let popularity = $state({});
   let note = $state('');
@@ -116,9 +117,9 @@
       line={learnLine}
       openings={asOpenings(rep)}
       startMoves={learnFrom}
-      backLabel="My repertoire"
+      backLabel="Build your lines"
       onclose={() => { mode = 'build'; learnFrom = null; }}
-      onstudy={(l) => { learnFrom = [...l.uci]; studyLine = { ...l, side }; mode = 'study'; }}
+      onstudy={(l) => { learnFrom = [...l.uci]; studyLine = { ...l, id: ownId(side, l.uci), side }; mode = 'study'; }}
     />
   {/key}
 {:else if mode === 'study' && studyLine}
@@ -126,8 +127,8 @@
 {:else if mode === 'review'}
   <OpeningReview only={keys} onclose={() => (mode = 'build')} />
 {:else}
-  <a class="back-link" href={href('openings')}>&larr; Openings</a>
-  <h1>My repertoire</h1>
+  <a class="back-link" href={href('openings')}>&larr; My openings</a>
+  <h1>Build your lines</h1>
   <div class="tabs segmented" role="tablist">
     <button role="tab" aria-selected={side === 'white'} onclick={() => switchSide('white')}>White ({size(reps.white)})</button>
     <button role="tab" aria-selected={side === 'black'} onclick={() => switchSide('black')}>Black ({size(reps.black)})</button>
@@ -135,7 +136,7 @@
 
   <TrainLayout>
     {#snippet prompt()}
-      <label class="name"><span class="sr">Repertoire name</span><input value={rep.name} onchange={rename} aria-label="Repertoire name" /></label>
+      <label class="name"><span class="sr">Name of these lines</span><input value={rep.name} onchange={rename} aria-label="Name of these lines" /></label>
     {/snippet}
     {#snippet stage()}
       <PositionBoard fen={pos.fen} orientation={side} lastMove={pos.lastMove} movable={{ color: pos.fen.split(' ')[1] === 'w' ? 'white' : 'black', dests: movableDests(pos.fen) }} {onmove} {shapes} />

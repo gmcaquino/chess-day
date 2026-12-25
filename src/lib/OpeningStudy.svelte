@@ -10,25 +10,26 @@
   import { lineLearned, recordStudy } from './drill.js';
   import { studySide } from './moveNotes.js';
   import { movesText } from './openings.js';
+  import { ownId } from './repertoire.js';
   import { dueIn, dueMoves, nextDue } from './moveReviews.js';
   import { resetFlip } from './flip.svelte.js';
   import { topOnNewScreen } from './screen.svelte.js';
 
   /**
    * Drill one opening line from memory: Memory drill, Quiz or Review.
-   * Props: line (null only for a Review of all due moves with My list empty),
+   * Props: line (null only for a Review of all due moves with My openings empty),
    *        openings (the lines a memory drill may switch to), bank (all lines, for the quiz),
-   *        mine (My list lines), choices (false: memory drill only),
+   *        mine (My openings lines), choices (false: memory drill only),
    *        startChoice ('memory' | 'review'), startScope ('line' | 'all', for Review),
    *        onclose, backLabel (where Back goes),
-   *        inList (is the line in My list), onadd (add it; shown when not in the list),
+   *        inList (is the line saved in My openings), onadd (add it; shown when not in the list),
    *        onchoices (leave for the list after a drill), nextFor(line) (opens the line after it, or null if none)
    */
-  let { line, openings = [], bank = openings, mine = [], choices = true, startChoice = 'memory', startScope = 'line', onclose = () => {}, backLabel = 'My list', inList = true, onadd = null, onchoices = onclose, nextFor = () => null } = $props();
+  let { line, openings = [], bank = openings, mine = [], choices = true, startChoice = 'memory', startScope = 'line', onclose = () => {}, backLabel = 'My openings', inList = true, onadd = null, onchoices = onclose, nextFor = () => null } = $props();
   let addedHere = $state(false); // added from this screen, so keep showing the confirmation
 
   let choice = $state(untrack(() => startChoice)); // 'memory' | 'quiz' | 'review'
-  let quizScope = $state('line'); // 'line' | 'all' (My list)
+  let quizScope = $state('line'); // 'line' | 'all' (My openings)
   let reviewScope = $state(untrack(() => (line ? startScope : 'all'))); // 'line' | 'all'
   let side = $state(untrack(() => line && studySide(line)));
   let drillKey = $state(0);
@@ -101,8 +102,10 @@
     feedback = mistakes.length
       ? { tone: 'ok', headline: `Line finished with ${mistakes.length} ${mistakes.length === 1 ? 'mistake' : 'mistakes'}.` }
       : { tone: 'good', headline: 'Perfect.', detail: 'You played the whole line from memory.' };
+    // An own line's record follows the moves played, so a switch of variation counts for that one.
+    const id = drillLine && String(line.id).startsWith('own:') ? ownId(studySide(line), drillLine.uci) : line.id;
     progress.update((s) => {
-      recordStudy(s.openings.progress, line.id, 'drill', mistakes.length);
+      recordStudy(s.openings.progress, id, 'drill', mistakes.length);
     });
   }
 </script>
@@ -111,9 +114,9 @@
   <div class="top">
     <button class="back" onclick={onclose}>&larr; {backLabel}</button>
     {#if onadd && !inList}
-      <button class="add" onclick={() => { addedHere = true; onadd(); }}>Add to my list</button>
+      <button class="add" onclick={() => { addedHere = true; onadd(); }}>Add to my openings</button>
     {:else if addedHere}
-      <span class="added" aria-live="polite">Added to my list</span>
+      <span class="added" aria-live="polite">Added to my openings</span>
     {/if}
   </div>
 
@@ -128,7 +131,7 @@
         <button role="tab" aria-selected={choice === 'review'} onclick={() => choose('review')}>Review</button>
       </div>
     {/if}
-    {#if !line}<p class="muted small">Add an opening to My list to use Memory drill and Quiz.</p>{/if}
+    {#if !line}<p class="muted small">Add an opening to My openings to use Memory drill and Quiz.</p>{/if}
     {#if choice === 'quiz' && moreInList}
       <label class="scope">
         <span>Quiz on</span>
@@ -161,7 +164,7 @@
     <TrainLayout>
     {#snippet prompt()}
     {@render heading()}
-    {#if !line.defend}
+    {#if !line.defend && !line.own}
     <div class="side-pick">
       Play as
       <button class:on={side === 'white'} onclick={() => { side = 'white'; drillAgain(); }}>White</button>

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**My list and My repertoire are now one place: My openings**
+- The first tab on Openings shows your saved book lines and your own White and Black lines together, each with Learn and Drill. Build your lines, the old tree screen, is one tap away from it, and Edit opens it at that line. Nothing saved is changed or lost.
+
 **The full openings list is folded away**
 - Browse now leads with the Popular openings. Every other family is one tap away under "All openings", and search still finds them all.
 

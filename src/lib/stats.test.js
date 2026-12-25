@@ -55,14 +55,14 @@ describe('trainingSummary', () => {
 
   it('describes an empty save', () => {
     expect(trainingSummary({}, patterns, now)).toEqual({
-      openings: 'No openings in your list yet',
+      openings: 'No saved openings yet',
       midgame: 'Review queue empty',
       checkmate: '0 of 3 mating patterns practised',
       tactics: '0 of 0 themes practised',
     });
   });
 
-  it('counts list, known lines, reviews due and patterns practised', () => {
+  it('counts saved openings, known lines, reviews due and patterns practised', () => {
     const save = {
       openings: { studyList: [1, 2, 3], progress: { 1: { perfectDrills: 2 }, 2: { perfectDrills: 0 }, 9: { perfectDrills: 1 } } },
       midgame: { reviews: [{ due: now - 1 }, { due: now + 1000 }] },
@@ -72,7 +72,7 @@ describe('trainingSummary', () => {
       },
     };
     expect(trainingSummary(save, patterns, now)).toEqual({
-      openings: '3 openings in your list · 1 known',
+      openings: '3 saved openings · 1 known',
       midgame: '2 positions to review · 1 due today',
       checkmate: '1 of 3 mating patterns practised · 1 puzzle to review · 1 due today',
       tactics: '0 of 0 themes practised',
@@ -88,7 +88,7 @@ describe('trainingSummary', () => {
   it('uses the singular for one', () => {
     const save = { openings: { studyList: [1] }, midgame: { reviews: [{ due: now }] } };
     const s = trainingSummary(save, [{ theme: 'x' }], now);
-    expect(s.openings).toBe('1 opening in your list · 0 known');
+    expect(s.openings).toBe('1 saved opening · 0 known');
     expect(s.midgame).toBe('1 position to review · 1 due today');
     expect(s.checkmate).toBe('0 of 1 mating pattern practised');
   });
@@ -131,5 +131,18 @@ describe('weekChange', () => {
     expect(weekChangeText(-12)).toBe('\u221212 this week');
     expect(weekChangeText(0)).toBe('\u00b10 this week');
     expect(weekChangeText(null)).toBe('');
+  });
+});
+
+describe('trainingSummary with book and own lines', () => {
+  const save = {
+    openings: { studyList: [1], progress: { 'own:white:e2e4': { perfectDrills: 1 } } },
+    repertoire: { white: { moves: { '': ['e2e4'] } } },
+  };
+  const byId = new Map([[1, { id: 1, family: 'Test', uci: ['d2d4'] }]]);
+
+  it('says no number until the openings data is there, then the merged count', () => {
+    expect(trainingSummary(save, [], 0).openings).toBe('Your saved openings');
+    expect(trainingSummary(save, [], 0, [], byId).openings).toBe('2 saved openings · 1 known');
   });
 });

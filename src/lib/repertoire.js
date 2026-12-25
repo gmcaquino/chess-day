@@ -8,13 +8,25 @@ import { Chess } from 'chess.js';
 
 export const SIDES = ['white', 'black'];
 
+export const defaultName = (side) => (side === 'white' ? 'My White lines' : 'My Black lines');
+
 export function emptyRepertoire(side) {
-  return { name: side === 'white' ? 'My White repertoire' : 'My Black repertoire', side, moves: {} };
+  return { name: defaultName(side), side, moves: {} };
 }
+
+/** Saves hold the earlier default name; it reads as today's. A typed name is kept. */
+const oldDefault = (side) => (side === 'white' ? 'My White repertoire' : 'My Black repertoire');
 
 /** A fresh { white, black } pair, keeping any saved ones. */
 export function repertoires(saved = {}) {
-  return Object.fromEntries(SIDES.map((s) => [s, saved?.[s]?.moves ? { ...emptyRepertoire(s), ...saved[s], side: s } : emptyRepertoire(s)]));
+  return Object.fromEntries(
+    SIDES.map((s) => {
+      if (!saved?.[s]?.moves) return [s, emptyRepertoire(s)];
+      const rep = { ...emptyRepertoire(s), ...saved[s], side: s };
+      if (rep.name === oldDefault(s)) rep.name = defaultName(s);
+      return [s, rep];
+    }),
+  );
 }
 
 const keyOf = (path) => path.join(' ');
@@ -101,9 +113,27 @@ function sanLine(path) {
   return path.map((u) => c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san);
 }
 
+/** Study record id of an own line: built from its side and moves, so it never moves to another line. */
+export const ownId = (side, uci) => `own:${side}:${uci.join(' ')}`;
+
+/** The editor's address for a side at a position: "#/repertoire/white/e2e4_e7e5". */
+export const editHash = (side, uci) => `#/repertoire/${side}/${uci.join('_')}`;
+
+/** Where an editor address points: { side, path }. Anything not in the tree starts that side over. */
+export function parseEditHash(hash, reps) {
+  const [, s, moves] = /^#\/?repertoire\/([^/?]*)(?:\/([^/?]*))?/.exec(hash ?? '') ?? [];
+  const side = SIDES.includes(s) ? s : 'white';
+  const path = [];
+  for (const m of side === s && moves ? moves.split('_') : []) {
+    if (!movesAt(reps[side], path).includes(m)) return { side, path: [] };
+    path.push(m);
+  }
+  return { side, path };
+}
+
 /** The repertoire as pseudo "openings" lines, so Learn can run on it. */
 export function asOpenings(rep) {
-  return lines(rep).map((uci, i) => ({ id: `rep:${rep.side}:${i}`, eco: '', name: rep.name, family: rep.name, variation: '', side: rep.side, uci, san: sanLine(uci) }));
+  return lines(rep).map((uci) => ({ id: ownId(rep.side, uci), eco: '', name: rep.name, family: rep.name, variation: '', side: rep.side, uci, san: sanLine(uci) }));
 }
 
 /** Indented tree for display: [{ path, uci, san, label, depth, mine }] in order. */

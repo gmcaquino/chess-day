@@ -5,6 +5,9 @@
   import OpeningLearn from '../lib/OpeningLearn.svelte';
   import { dueMoves, reviewLine } from '../lib/moveReviews.js';
   import { getOpenings, linesOfFamily, movesText, familyOrder, nextInList, popularFamilies, searchOpenings, splitFamily, toggleStudy } from '../lib/openings.js';
+  import { linesById, myOpenings, ownCount } from '../lib/myOpenings.js';
+  import { bookIndex } from '../lib/book.js';
+  import { editHash } from '../lib/repertoire.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { topOnNewScreen } from '../lib/screen.svelte.js';
   import { loadLineGames } from '../lib/data/popularity.js';
@@ -14,12 +17,12 @@
   // Each trap's "Defend it" side, by the trap's id; `defending` holds the rows switched to it.
   const defence = new Map(defendLines().map((d) => [d.id - 10000, d]));
   let defending = $state({});
-  // Trap lines learn and drill on their own: other book moves would lead away from the trap.
-  const bookFor = (o) => (o.trap || o.defend ? [o] : data.openings);
+  // Trap and own lines learn and drill on their own: other book moves would lead away from them.
+  const bookFor = (o) => (o.trap || o.defend || o.own ? [o] : data.openings);
 
-  let data = $state(null);
+  let data = $state.raw(null);
   let error = $state('');
-  let tab = $state(progress.save.openings.studyList.length ? 'mine' : 'browse');
+  let tab = $state(progress.save.openings.studyList.length || ownCount(progress.save.repertoire) ? 'mine' : 'browse');
   let query = $state('');
   let family = $state(null);
   let more = $state(false); // the open family's other lines are showing
@@ -30,6 +33,7 @@
   let learnFrom = $state(null); // { line, moves } to return to Learn after drilling a line picked there
   let run = $state(0); // bumped by Next line, so the Learn or Drill screen starts afresh
   let studyFrom = $state('mine'); // tab the Learn or Drill screen was opened from, for Back
+  let moreOwn = $state(false); // own lines past the first few are showing
 
   // Learn, Drill, the next line and a family's line list each open at the top.
   topOnNewScreen(() => `${learning?.id}:${drilling && (drilling.line?.id ?? 'due')}:${run}:${family}`);
@@ -41,10 +45,18 @@
   const study = $derived(progress.save.openings.studyList);
   const movesDue = $derived(dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}).length);
   const dueLine = $derived(reviewLine(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}));
-  const byId = $derived(data ? new Map([...data.openings, ...cheese].map((o) => [o.id, o])) : new Map());
-  const mine = $derived(study.map((id) => byId.get(id)).filter(Boolean));
+  const byId = $derived(data ? linesById(data.openings) : new Map());
+  const names = $derived(data ? bookIndex(data.openings) : null);
+  // Strings, so the rows (and their names and SAN) are rebuilt only when what is saved changes,
+  // not on every progress write.
+  const listKey = $derived(JSON.stringify(study));
+  const repKey = $derived(JSON.stringify(progress.save.repertoire ?? {}));
+  const rows = $derived(data ? myOpenings(JSON.parse(listKey), byId, JSON.parse(repKey), names) : []);
+  const bookRows = $derived(rows.filter((o) => !o.own));
+  const ownRows = $derived(rows.filter((o) => o.own));
+  const mine = $derived(rows.filter((o) => !o.noMove)); // what can be learned, drilled and quizzed
   const next = $derived(nextToPractise(mine.map((o) => o.id), progress.save.openings.progress));
-  const nextLine = $derived(next ? byId.get(next.id) : null);
+  const nextLine = $derived(next ? mine.find((o) => o.id === next.id) : null);
   const results = $derived(data && query.trim() ? searchOpenings([...cheese, ...data.openings], query) : []);
   const popular = $derived(data ? popularFamilies(data.families) : []);
   const split = $derived(data && games && family && family !== CHEESE_FAMILY ? splitFamily(linesOfFamily(data.openings, family), games) : null);
@@ -68,7 +80,7 @@
 
   /** Opens the line after `o`, in the order its list shows them, in the mode you are in; null if there is none. */
   function nextFor(o) {
-    const list = o.defend ? defendLines() : o.trap ? cheese : games && familyOrder(linesOfFamily(data.openings, o.family), games); // none until popularity has settled
+    const list = o.own ? mine.filter((l) => l.own) : o.defend ? defendLines() : o.trap ? cheese : games && familyOrder(linesOfFamily(data.openings, o.family), games); // none until popularity has settled
     const line = list && nextInList(list, o.id);
     if (!line) return null;
     return () => {
@@ -84,6 +96,8 @@
     learning = drilling = learnFrom = null;
   }
 
+  const edit = (o) => (location.hash = editHash(o.side ?? o.also, o.uci));
+
   function toggle(id) {
     progress.update((s) => {
       s.openings.studyList = toggleStudy(s.openings.studyList, id);
@@ -97,7 +111,12 @@
   <li class="line">
     <div class="info">
       <span class="name">{o.name}</span>
-      <span class="moves"><span class="chip">{o.eco}</span> {defend ? '' : movesText(o.san)}</span>
+      <span class="moves">{#if o.eco}<span class="chip">{o.eco}</span>{/if} {defend ? '' : movesText(o.san)}</span>
+      {#if o.own}
+        <span class="trap">You play {o.side === 'white' ? 'White' : 'Black'}{o.linesName ? ` · ${o.linesName}` : ''}</span>
+      {:else if own && o.also}
+        <span class="trap">Also in your {o.also === 'white' ? 'White' : 'Black'} lines</span>
+      {/if}
       {#if o.trap && !own}
         <div class="segmented role-pick" role="radiogroup" aria-label="Side to train for {o.name}">
           <button role="radio" aria-checked={!defend} onclick={() => (defending[o.id] = false)}>Spring it</button>
@@ -110,19 +129,26 @@
         <span class="trap">You play {o.side === 'white' ? 'White' : 'Black'} · mate in {o.mateIn} · their mistake: <strong>{mistakeLabel(o)}</strong></span>
         <span class="trap if-not">If they don't fall for it: {o.trap.ifNot}</span>
       {/if}
-      {#if own}
+      {#if o.noMove}
+        <span class="progress">No move of yours yet</span>
+      {:else if own}
         {@const s = studySummary(progress.save.openings.progress[o.id])}
         <span class="progress" class:new={s.text === 'New'}>{#if s.known}<span class="known">Known</span>{/if}{s.text}</span>
       {/if}
     </div>
     <div class="actions">
-      <button class="primary" onclick={() => learn(pick, own ? 'mine' : 'browse')} aria-label="Learn {o.name}">Learn</button>
-      <button onclick={() => drill(pick, own ? 'mine' : 'browse')} aria-label="Drill {o.name}">Drill</button>
-      {#if own}
-        <button class="remove" onclick={() => toggle(o.id)} aria-label="Remove {o.name} from my list">Remove</button>
-      {:else if !defend}
-        <button class="toggle" onclick={() => toggle(o.id)} aria-pressed={study.includes(o.id)}>
-          {study.includes(o.id) ? 'In my list' : 'Add'}
+      {#if !o.noMove}
+        <button class="primary" onclick={() => learn(pick, own ? 'mine' : 'browse')} aria-label="Learn {o.name}">Learn</button>
+        <button onclick={() => drill(pick, own ? 'mine' : 'browse')} aria-label="Drill {o.name}">Drill</button>
+      {/if}
+      {#if own && (o.own || o.also)}
+        <button onclick={() => edit(o)} aria-label="Edit {o.name}, {movesText(o.san)}">Edit</button>
+      {/if}
+      {#if own && !o.own}
+        <button class="remove" onclick={() => toggle(o.id)} aria-label="Remove {o.name} from my openings">Remove</button>
+      {:else if !own && !defend}
+        <button class="toggle" onclick={() => toggle(o.id)} aria-pressed={study.includes(o.id)} aria-label={study.includes(o.id) ? `Remove ${o.name} from my openings` : undefined}>
+          {study.includes(o.id) ? 'Saved' : 'Add'}
         </button>
       {/if}
     </div>
@@ -135,10 +161,6 @@
   <span class="rating">Rating {progress.save.ratings.openings.rating}</span>
 </div>
 {#if !drilling && !learning}
-  <a class="rep-link" href={href('repertoire')}>My repertoire: build your own White and Black lines ›</a>
-{/if}
-
-{#if !drilling && !learning}
 {#if dueLine}
   <div class="due" class:waiting={movesDue > 0}>
     <span>{dueLine}</span>
@@ -146,7 +168,7 @@
   </div>
 {/if}
 <div class="tabs segmented" role="tablist">
-  <button role="tab" aria-selected={tab === 'mine'} onclick={() => (tab = 'mine')}>My list ({study.length})</button>
+  <button role="tab" aria-selected={tab === 'mine'} onclick={() => (tab = 'mine')}>My openings{data ? ` (${rows.length})` : ''}</button>
   <button role="tab" aria-selected={tab === 'browse'} onclick={() => (tab = 'browse')}>Browse</button>
 </div>
 {/if}
@@ -162,7 +184,7 @@
       openings={bookFor(learning)}
       startMoves={learnFrom?.line === learning ? learnFrom.moves : null}
       onclose={() => { learning = null; learnFrom = null; }}
-      backLabel={studyFrom === 'browse' ? 'Browse' : 'My list'}
+      backLabel={studyFrom === 'browse' ? 'Browse' : 'My openings'}
       {nextFor}
       onstudy={(l, at) => { learnFrom = { line: learning, moves: at }; drilling = { line: l, choice: 'memory', scope: 'line' }; learning = null; }}
     />
@@ -178,7 +200,7 @@
       startChoice={drilling.choice}
       startScope={drilling.scope}
       onclose={() => { drilling = null; if (learnFrom) learning = learnFrom.line; }}
-      backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My list'}
+      backLabel={learnFrom ? 'Learn' : studyFrom === 'browse' ? 'Browse' : 'My openings'}
       inList={study.includes(l?.id)}
       onadd={typeof l?.id === 'number' && !l.defend ? () => toggle(l.id) : null}
       onchoices={toChoices}
@@ -186,13 +208,14 @@
     />
   {/key}
 {:else if tab === 'mine'}
-  {#if mine.length}
-    <p class="list-summary">{listSummary(mine.map((o) => o.id), progress.save.openings.progress)}</p>
+  {#if rows.length}
+    {#if mine.length}<p class="list-summary">{listSummary(mine.map((o) => o.id), progress.save.openings.progress)}</p>{/if}
     {#if nextLine}
       <section class="suggest" aria-labelledby="next-h">
         <div class="suggest-text">
           <span class="eyebrow" id="next-h">Up next</span>
           <span class="suggest-name">{nextLine.name}</span>
+          {#if nextLine.own}<span class="suggest-why">{movesText(nextLine.san)}</span>{/if}
           <span class="suggest-why">{next.reason}</span>
         </div>
         <div class="actions">
@@ -202,11 +225,23 @@
       </section>
     {/if}
     <ul class="lines list">
-      {#each mine as o (o.id)}{@render line(o, true)}{/each}
+      {#each [...bookRows, ...ownRows.slice(0, 5)] as o (o.id)}{@render line(o, true)}{/each}
     </ul>
+    {#if ownRows.length > 5}
+      <button class="more" aria-expanded={moreOwn} onclick={() => (moreOwn = !moreOwn)}>More lines ({ownRows.length - 5})</button>
+      {#if moreOwn}
+        <ul class="lines list">
+          {#each ownRows.slice(5) as o (o.id)}{@render line(o, true)}{/each}
+        </ul>
+      {/if}
+    {/if}
+    <p class="build"><a href={href('repertoire')}>Build your own lines ›</a></p>
   {:else}
-    <p class="muted">Your study list is empty. Browse openings and add the ones you play.</p>
-    <button onclick={() => (tab = 'browse')}>Browse openings</button>
+    <p class="muted">You haven't saved any openings yet. Browse openings and add the ones you play, or build your own lines.</p>
+    <p class="build">
+      <button onclick={() => (tab = 'browse')}>Browse openings</button>
+      <a href={href('repertoire')}>Build your own lines ›</a>
+    </p>
   {/if}
 {:else}
   <input class="search" type="search" placeholder="Search: Sicilian, Najdorf, C50, e4 c5..." bind:value={query} oninput={() => (family = null)} />
@@ -256,7 +291,8 @@
 {/if}
 
 <style>
-  .rep-link { display: inline-block; margin: -4px 0 10px; font-size: var(--fs-sm); font-weight: 600; }
+  .build { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; margin-bottom: 0; }
+  .build a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; }
   .due { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: var(--content); margin: 0 auto 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); font-size: var(--fs-sm); }
   .due.waiting { color: var(--text); font-weight: 600; border-color: var(--accent); }
   .list-summary { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
@@ -266,6 +302,7 @@
   h2 { margin: 12px auto 10px; }
   .rating { font-weight: 600; color: var(--text); }
   .tabs { margin-bottom: 16px; }
+  .tabs button { white-space: nowrap; }
   .muted { color: var(--muted); }
   .error { color: var(--bad); }
   .search { display: block; width: 100%; margin-bottom: 12px; }
@@ -310,6 +347,6 @@
   .pop { min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 550; }
   @media (max-width: 420px) {
     .line { flex-wrap: wrap; }
-    .actions { width: 100%; justify-content: flex-end; }
+    .actions { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
   }
 </style>

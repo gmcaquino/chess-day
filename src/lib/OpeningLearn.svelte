@@ -34,7 +34,7 @@
    * Props: line (the opening), openings (all lines), onclose, backLabel,
    *        startMoves (resume at these moves), nextFor(line) (opens the line after it, or null if none), onstudy(line, moves) to drill the line so far, then resume Learn at `moves`
    */
-  let { line, openings, startMoves = null, onclose = () => {}, backLabel = 'My list', onstudy = () => {}, nextFor = () => null } = $props();
+  let { line, openings, startMoves = null, onclose = () => {}, backLabel = 'My openings', onstudy = () => {}, nextFor = () => null } = $props();
 
   const side = untrack(() => studySide(line));
   const base = untrack(() => line.uci.length);

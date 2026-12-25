@@ -1,5 +1,6 @@
 // Summary numbers and chart points for one training area, from the rating
 // history saved in the browser (the last 50 results per area).
+import { savedTotals } from './myOpenings.js';
 
 /**
  * @param {{ rating: number, games: number, history?: { t: number, r: number, d: number }[] }} entry
@@ -73,15 +74,16 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 /**
  * One line per area on what the player has built up, beyond ratings:
  * { openings, midgame, checkmate, tactics }. `patterns` is the list of named mating
- * patterns ({ theme }) and `themes` the tactic themes; passed in so this stays free of data imports.
+ * patterns ({ theme }) and `themes` the tactic themes. `byId` is the openings data
+ * by id, or null until it is loaded (see savedTotals).
  */
-export function trainingSummary(save, patterns = [], now = Date.now(), themes = []) {
-  const list = save.openings?.studyList ?? [];
-  const records = save.openings?.progress ?? {};
-  const known = list.filter((id) => (records[id]?.perfectDrills ?? 0) > 0).length;
-  const openings = list.length
-    ? `${plural(list.length, 'opening')} in your list · ${known} known`
-    : 'No openings in your list yet';
+export function trainingSummary(save, patterns = [], now = Date.now(), themes = [], byId = null) {
+  const saved = savedTotals(save, byId);
+  const openings = !saved
+    ? 'Your saved openings'
+    : saved.count
+      ? `${plural(saved.count, 'saved opening')} · ${saved.known} known`
+      : 'No saved openings yet';
 
   const queue = save.midgame?.reviews ?? [];
   const due = queue.filter((r) => r.due <= now).length;

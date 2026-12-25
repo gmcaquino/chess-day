@@ -10,13 +10,16 @@
   import { DEFAULT_SETTINGS } from '../lib/settings.js';
   import { downloadBackup, readBackup, puzzlesPlayed } from '../lib/backup.js';
   import { lastTrainedArea } from '../lib/stats.js';
+  import { savedTotals } from '../lib/myOpenings.js';
+  import { savedOpenings } from '../lib/savedOpenings.svelte.js';
 
   const save = $derived(progress.save);
   const reviewsDue = $derived(dueReviews(save.midgame.reviews).length);
   const mateReviewsDue = $derived(dueReviews(save.checkmate.reviews ?? []).length);
   const tacticReviewsDue = $derived(dueReviews(save.tactics?.reviews ?? []).length);
   const themesSeen = $derived(Object.keys(save.tactics?.themesSeen ?? {}).length);
-  const listSize = $derived(save.openings.studyList.length);
+  const openingData = savedOpenings(() => progress.save);
+  const saved = $derived(savedTotals(save, openingData.byId)); // null: the number isn't known yet
   const movesDue = $derived(dueMoves(save.openings.learned ?? {}, save.openings.reviews ?? {}).length);
   const patternsSeen = $derived(Object.keys(save.checkmate.patternsSeen ?? {}).length);
   const day = $derived(trainingStreak(save));
@@ -30,7 +33,13 @@
       route: 'openings',
       title: 'Openings',
       piece: 'knight',
-      next: movesDue ? `${plural(movesDue, 'move')} due for review` : listSize ? `${plural(listSize, 'opening')} in your list` : 'Pick the openings you want to learn',
+      next: movesDue
+        ? `${plural(movesDue, 'move')} due for review`
+        : !saved
+          ? 'Your saved openings'
+          : saved.count
+            ? plural(saved.count, 'saved opening')
+            : 'Pick the openings you want to learn',
       waiting: movesDue > 0,
     },
     {
