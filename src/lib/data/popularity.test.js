@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { linesOfFamily, splitFamily } from '../openings.js';
 import { branchLineGames, explorerPosition, unfetchedLines } from './popularity.js';
 
 const line = (id, moves) => ({ id, uci: moves.split(' ') });
@@ -109,5 +110,24 @@ describe('loading popularity.json', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(got).toEqual({});
     expect(await load.loadLineGames(reply())).toEqual(file.lines);
+  });
+});
+
+describe('popularity.json lines', () => {
+  const read = (f) => JSON.parse(readFileSync(resolve('public/data', f), 'utf8'));
+  const { openings } = read('openings.json');
+  const data = read('popularity.json');
+
+  it('has a whole count for every opening, matching positions where the line ends at a branch', () => {
+    expect(Object.keys(data.lines)).toHaveLength(openings.length);
+    expect(openings.filter((o) => !Number.isInteger(data.lines[o.id]) || data.lines[o.id] < 0)).toEqual([]);
+    expect(data.lines).toMatchObject(branchLineGames(openings, data.positions));
+  });
+
+  it.each([
+    ['French Defense', [1604, 1629, 1701, 1675, 1763]],
+    ['Sicilian Defense', [1195, 1451, 1466, 1358, 1569]],
+  ])('puts the most played %s lines on top', (family, ids) => {
+    expect(splitFamily(linesOfFamily(openings, family), data.lines).top.map((o) => o.id)).toEqual(ids);
   });
 });
