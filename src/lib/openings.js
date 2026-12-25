@@ -32,6 +32,32 @@ export function linesOfFamily(openings, family) {
   return openings.filter((o) => o.family === family).sort((a, b) => a.san.length - b.san.length || a.name.localeCompare(b.name));
 }
 
+/**
+ * A family's rows as its list shows them: `top`, the `n` most played with
+ * different names (each name's most played row), and `rest`, every other row.
+ * Fewer than `n` names are filled up with the next most played rows.
+ * `lines` comes in linesOfFamily order, which `rest` keeps. `games` is
+ * popularity.json's `lines` ({} when it couldn't be loaded).
+ */
+export function splitFamily(lines, games = {}, n = 5) {
+  const ranked = [...lines].sort(
+    (a, b) => (games[b.id] ?? 0) - (games[a.id] ?? 0) || a.san.length - b.san.length || a.name.localeCompare(b.name) || a.id - b.id,
+  );
+  const names = new Set();
+  const picked = new Set(ranked.filter((l) => !names.has(l.name) && names.add(l.name)).slice(0, n));
+  for (const l of ranked) {
+    if (picked.size >= n) break;
+    picked.add(l);
+  }
+  return { top: ranked.filter((l) => picked.has(l)), rest: lines.filter((l) => !picked.has(l)) };
+}
+
+/** A family's rows in the order its list shows them: the top ones, then the rest. */
+export function familyOrder(lines, games) {
+  const { top, rest } = splitFamily(lines, games);
+  return [...top, ...rest];
+}
+
 /** The line after `id` in `lines`, wrapping round; null if there is no other line or `id` isn't there. */
 export function nextInList(lines, id) {
   const i = lines.findIndex((l) => l.id === id);

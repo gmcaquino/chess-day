@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Openings families show the top 5 lines**
+- Opening a family now shows its 5 most played lines, by master games. The rest are one tap away under "More lines", and Next line follows the same order.
+
 **The bottom bar no longer covers the board**
 - On laptop and desktop screens with a board, the bottom bar now sits to the right of the board instead of over its lowest squares. Other screens and phones look the same.
 
