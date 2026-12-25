@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**The full openings list is folded away**
+- Browse now leads with the Popular openings. Every other family is one tap away under "All openings", and search still finds them all.
+
 **Openings families show the top 5 lines**
 - Opening a family now shows its 5 most played lines, by master games. The rest are one tap away under "More lines", and Next line follows the same order.
 

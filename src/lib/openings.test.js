@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { familyOrder, splitFamily, linesOfFamily, linePgn, movesText, nextInList, popularFamilies, searchOpenings, toggleStudy } from './openings.js';
+import { cheeseLines } from './data/cheese.js';
 
 const data = [
   { id: 0, eco: 'B20', name: 'Sicilian Defense', family: 'Sicilian Defense', san: ['e4', 'c5'] },
@@ -113,6 +114,15 @@ describe('splitFamily', () => {
       expect(rest).toEqual(lines.filter((o) => !top.includes(o)));
       expect(new Set(top.map((o) => o.name)).size).toBe(Math.min(5, new Set(lines.map((o) => o.name)).size));
     }
+  });
+});
+
+describe('family search', () => {
+  it('finds a line of every real family by typing its name, alongside the cheese lines', () => {
+    const { openings, families } = JSON.parse(readFileSync('public/data/openings.json', 'utf8'));
+    const all = [...cheeseLines(), ...openings]; // what the Browse search box searches
+    const missed = families.filter(({ name }) => !searchOpenings(all, name).some((o) => o.family === name));
+    expect(missed).toEqual([]);
   });
 });
 

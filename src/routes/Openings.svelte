@@ -23,6 +23,7 @@
   let query = $state('');
   let family = $state(null);
   let more = $state(false); // the open family's other lines are showing
+  let allOpen = $state(false); // the full family list is showing; kept while this screen is open
   let games = $state(null); // games per line id; null until popularity has loaded or failed
   let drilling = $state(null); // the Drill screen: { line, choice, scope }
   let learning = $state(null); // opening open in Learn mode
@@ -243,11 +244,14 @@
         </div>
       </section>
     {/if}
-    <ul class="families list">
-      {#each data.families as f (f.name)}
-        <li><button class="row-button family" onclick={() => openFamily(f.name)}><span>{f.name}</span><span class="count">{f.count}</span></button></li>
-      {/each}
-    </ul>
+    <button class="more" aria-expanded={allOpen} onclick={() => (allOpen = !allOpen)}>All openings ({data.families.length})</button>
+    {#if allOpen}
+      <ul class="families list">
+        {#each data.families as f (f.name)}
+          <li><button class="row-button family" onclick={() => openFamily(f.name)}><span>{f.name}</span><span class="count">{f.count}</span></button></li>
+        {/each}
+      </ul>
+    {/if}
   {/if}
 {/if}
 
