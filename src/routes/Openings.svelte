@@ -4,9 +4,10 @@
   import OpeningStudy from '../lib/OpeningStudy.svelte';
   import OpeningLearn from '../lib/OpeningLearn.svelte';
   import { dueMoves, reviewLine } from '../lib/moveReviews.js';
-  import { getOpenings, linesOfFamily, movesText, nextInList, popularFamilies, searchOpenings, toggleStudy } from '../lib/openings.js';
+  import { getOpenings, linesOfFamily, movesText, familyOrder, nextInList, popularFamilies, searchOpenings, splitFamily, toggleStudy } from '../lib/openings.js';
   import { listSummary, nextToPractise, studySummary } from '../lib/drill.js';
   import { topOnNewScreen } from '../lib/screen.svelte.js';
+  import { loadLineGames } from '../lib/data/popularity.js';
   import { CHEESE_FAMILY, cheeseLines, defendLines, mistakeLabel } from '../lib/data/cheese.js';
 
   const cheese = cheeseLines();
@@ -21,6 +22,8 @@
   let tab = $state(progress.save.openings.studyList.length ? 'mine' : 'browse');
   let query = $state('');
   let family = $state(null);
+  let more = $state(false); // the open family's other lines are showing
+  let games = $state(null); // games per line id; null until popularity has loaded or failed
   let drilling = $state(null); // the Drill screen: { line, choice, scope }
   let learning = $state(null); // opening open in Learn mode
   let learnFrom = $state(null); // { line, moves } to return to Learn after drilling a line picked there
@@ -32,6 +35,8 @@
 
   getOpenings().then((d) => (data = d)).catch(() => (error = 'Could not load the openings. Check your connection and try again.'));
 
+  loadLineGames().then((g) => (games = g));
+
   const study = $derived(progress.save.openings.studyList);
   const movesDue = $derived(dueMoves(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}).length);
   const dueLine = $derived(reviewLine(progress.save.openings.learned ?? {}, progress.save.openings.reviews ?? {}));
@@ -41,7 +46,12 @@
   const nextLine = $derived(next ? byId.get(next.id) : null);
   const results = $derived(data && query.trim() ? searchOpenings([...cheese, ...data.openings], query) : []);
   const popular = $derived(data ? popularFamilies(data.families) : []);
-  const familyLines = $derived(family === CHEESE_FAMILY ? cheese : data && family ? linesOfFamily(data.openings, family) : []);
+  const split = $derived(data && games && family && family !== CHEESE_FAMILY ? splitFamily(linesOfFamily(data.openings, family), games) : null);
+
+  function openFamily(name) {
+    family = name;
+    more = false;
+  }
 
   function drill(o, from, choice = 'memory', scope = 'line') {
     studyFrom = from;
@@ -57,8 +67,8 @@
 
   /** Opens the line after `o`, in the order its list shows them, in the mode you are in; null if there is none. */
   function nextFor(o) {
-    const list = o.defend ? defendLines() : o.trap ? cheese : linesOfFamily(data.openings, o.family);
-    const line = nextInList(list, o.id);
+    const list = o.defend ? defendLines() : o.trap ? cheese : games && familyOrder(linesOfFamily(data.openings, o.family), games); // none until popularity has settled
+    const line = list && nextInList(list, o.id);
     if (!line) return null;
     return () => {
       learnFrom = null;
@@ -209,21 +219,33 @@
   {:else if family}
     <button class="back" onclick={() => (family = null)}>&larr; All families</button>
     <h2>{family}</h2>
-    {#if family === CHEESE_FAMILY}<p class="muted">Fast traps that often work below about 1000. Each line plays out to checkmate if your opponent falls for it, shortest first.</p>{/if}
-    <ul class="lines list">{#each familyLines as o (o.id)}{@render line(o)}{/each}</ul>
+    {#if family === CHEESE_FAMILY}
+      <p class="muted">Fast traps that often work below about 1000. Each line plays out to checkmate if your opponent falls for it, shortest first.</p>
+      <ul class="lines list">{#each cheese as o (o.id)}{@render line(o)}{/each}</ul>
+    {:else if !split}
+      <p class="muted">Loading lines...</p>
+    {:else}
+      <ul class="lines list">{#each split.top as o (o.id)}{@render line(o)}{/each}</ul>
+      {#if split.rest.length}
+        <button class="more" aria-expanded={more} onclick={() => (more = !more)}>More lines ({split.rest.length})</button>
+        {#if more}
+          <ul class="lines list">{#each split.rest as o (o.id)}{@render line(o)}{/each}</ul>
+        {/if}
+      {/if}
+    {/if}
   {:else}
     {#if popular.length}
       <section class="popular" aria-labelledby="popular-h">
         <h2 id="popular-h" class="eyebrow">Popular</h2>
         <div class="chips">
-          <button class="pop cheese" onclick={() => (family = CHEESE_FAMILY)}>{CHEESE_FAMILY}</button>
-          {#each popular as name (name)}<button class="pop" onclick={() => (family = name)}>{name}</button>{/each}
+          <button class="pop cheese" onclick={() => openFamily(CHEESE_FAMILY)}>{CHEESE_FAMILY}</button>
+          {#each popular as name (name)}<button class="pop" onclick={() => openFamily(name)}>{name}</button>{/each}
         </div>
       </section>
     {/if}
     <ul class="families list">
       {#each data.families as f (f.name)}
-        <li><button class="row-button family" onclick={() => (family = f.name)}><span>{f.name}</span><span class="count">{f.count}</span></button></li>
+        <li><button class="row-button family" onclick={() => openFamily(f.name)}><span>{f.name}</span><span class="count">{f.count}</span></button></li>
       {/each}
     </ul>
   {/if}
@@ -244,6 +266,7 @@
   .error { color: var(--bad); }
   .search { display: block; width: 100%; margin-bottom: 12px; }
   .back { display: block; }
+  .more { display: block; width: 100%; max-width: var(--content); margin: 10px auto; }
   .line { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
   .info { display: grid; gap: 4px; flex: 1; min-width: 0; }
   .name { font-weight: 600; }
