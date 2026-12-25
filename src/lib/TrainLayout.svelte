@@ -93,24 +93,31 @@
   .sheet > button { justify-self: end; }
 
   @media (min-width: 900px) and (min-height: 560px) {
-    .train {
+    /* The board sizes live on the root so the nav can be placed from the same values. */
+    :global(:root) {
+      --train-gap: 24px;
       /* Board fills the height left under the header; the panel gets the rest. */
-      --board-size: min(560px, 100dvh - 190px, 100vw - 32px - 380px);
-      --board-size: round(down, min(560px, 100dvh - 190px, 100vw - 32px - 380px), 8px);
+      --train-board: min(560px, 100dvh - 190px, 100vw - 32px - 380px);
+      --train-board: round(down, min(560px, 100dvh - 190px, 100vw - 32px - 380px), 8px);
+      /* The verdict row takes 56px: the board gives it up unless the window is tall enough for both. */
+      --train-board-verdict: min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px));
+      --train-board-verdict: round(down, min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px)), 8px);
+    }
+    /* The nav sits in the middle of the right column, clear of the board (see Nav.svelte). */
+    :global(:root:has(.train)) { --dock-x: calc((var(--train-board) + var(--train-gap)) / 2); }
+    :global(:root:has(.train.has-verdict)) { --dock-x: calc((var(--train-board-verdict) + var(--train-gap)) / 2); }
+    .train {
+      --board-size: var(--train-board);
       grid-template-columns: var(--board-size) minmax(300px, 1fr);
       grid-template-rows: auto 1fr;
       grid-template-areas: 'board top' 'board side';
-      column-gap: 24px;
+      column-gap: var(--train-gap);
       align-items: start;
     }
     /* A docked Learn pane fills only the room beside the board and scrolls inside itself (see
        LearnPane.svelte). The column still counts in the page height, so nothing ends up under the nav. */
     .side:has(> :global(.docked)) { display: flex; flex-direction: column; align-self: stretch; }
     .side:has(> :global(.docked)) > :global(:not(.docked)) { flex-shrink: 0; }
-    /* The verdict row takes 56px: the board gives it up unless the window is tall enough for both. */
-    .train.has-verdict {
-      --board-size: min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px));
-      --board-size: round(down, min(560px, 100vw - 32px - 380px, max(min(560px, 100dvh - 190px) - 56px, 100dvh - 390px)), 8px);
-    }
+    .train.has-verdict { --board-size: var(--train-board-verdict); }
   }
 </style>

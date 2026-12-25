@@ -247,6 +247,10 @@
   @media (min-width: 700px) {
     .example { grid-template-columns: minmax(0, 420px) 1fr; }
   }
+  /* The example board is on the left here, so the nav moves into the room beside it (see Nav.svelte). */
+  @media (min-width: 900px) and (min-height: 560px) {
+    :global(:root:has(.example-board)) { --dock-x: calc((420px + 16px) / 2); }
+  }
   @media (min-width: 900px) {
     .patterns { display: grid; grid-template-columns: 1fr 1fr; }
     .patterns > li + li { border-top: none; }

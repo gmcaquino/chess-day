@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**The bottom bar no longer covers the board**
+- On laptop and desktop screens with a board, the bottom bar now sits to the right of the board instead of over its lowest squares. Other screens and phones look the same.
+
 **Rating chart on phones**
 - Tapping the chart on Your progress now shows that result's rating and date until you tap elsewhere, and the note says Best covers the recent results only.
 

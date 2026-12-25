@@ -60,7 +60,8 @@
     left: 50%;
     bottom: max(16px, env(safe-area-inset-bottom));
     z-index: 40;
-    transform: translateX(-50%);
+    /* --dock-x is set by board layouts with room beside the board, to keep the nav off it. */
+    transform: translateX(calc(-50% + var(--dock-x, 0px)));
     transition: transform 320ms var(--ease), opacity 240ms ease;
   }
   .dock.hidden { transform: translate(-50%, calc(100% + 32px)); opacity: 0; pointer-events: none; }
